@@ -44,16 +44,33 @@ Regras do envelope:
 - `eventId` é único e imutável; o evento não é alterado após persistido — correções
   geram um novo evento com `eventVersion` incrementada e referência ao anterior.
 - `correlationId` conecta eventos relacionados na mesma jornada (ex.: uma sessão).
-- `dataClassification` indica se o evento contém (ou fazia referência a) dado
-  classificado como sensível antes da tokenização. **Implementação atual (Fase 4):**
-  até o módulo `dataprotection` existir (Fase 9), todo evento normalizado recebe
-  `INTERNAL` como valor provisório e documentado — ver
-  [ADR-013](../adr/ADR-013-pipeline-ingestao-normalizacao.md).
-- Campos sensíveis nunca aparecem em texto puro neste envelope — são referenciados por
-  token (ver [Fase 9 — Proteção de Dados](../roadmap.md)). O endereço IP de origem é um
-  primeiro exemplo disso já em vigor desde a Fase 4: chega à ingestão em texto puro e é
-  irreversivelmente transformado em `networkContext.ipHash` (SHA-256) pela
-  normalização, antes de qualquer persistência ou publicação.
+- `dataClassification` indica o nível do dado sensível que o evento continha antes da
+  tokenização. Desde a Fase 9 é calculada pelo módulo `dataprotection`: o maior nível
+  entre os campos sensíveis encontrados, com piso `INTERNAL` (evento sem dado sensível).
+  `RESTRICTED`: CPF, cartão, conta bancária, chave PIX; `SENSITIVE`: e-mail, telefone,
+  nome de pessoa, CNPJ, agência; `INTERNAL`: IP. Ver
+  [ADR-018](../adr/ADR-018-protecao-de-dados-implementacao.md).
+- Campos sensíveis nunca aparecem em texto puro neste envelope. Antes de qualquer
+  persistência em `security_events` ou publicação em `security.normalized-events`, a
+  normalização envia `actor.userId`, `actor.unit`, `target.resourceId`,
+  `device.deviceId` e todo `metadata.*` ao módulo `dataprotection`, que troca cada valor
+  sensível (identificado pelo nome do campo ou pelo formato do valor) por um token
+  determinístico no formato `tok_<tipo>_<32 caracteres>` — ex.: `tok_cpf_…`,
+  `tok_email_…`, `tok_card_…`, `tok_phone_…`, `tok_acct_…`, `tok_agency_…`, `tok_pix_…`,
+  `tok_name_…`, `tok_cnpj_…`, `tok_ip_…`. O mesmo valor gera sempre o mesmo token, o que
+  preserva a correlação entre eventos; o valor original fica apenas cifrado no cofre
+  `token_vault` e só volta em claro por destokenização autorizada, justificada e
+  auditada. Campos não sensíveis (ex.: `hourOfDay`, `httpStatus`, `recordCount`) seguem
+  inalterados.
+- O endereço IP de origem chega à ingestão em texto puro e é irreversivelmente
+  transformado em `networkContext.ipHash` (SHA-256) pela normalização desde a Fase 4.
+
+Exemplo de `metadata` antes e depois da proteção:
+
+```json
+{ "customerCpf": "529.982.247-25", "customerEmail": "ana@example.com", "recordCount": "1" }
+{ "customerCpf": "tok_cpf_Xb3…", "customerEmail": "tok_email_9Qa…", "recordCount": "1" }
+```
 
 ## 2. Tipos de Evento Iniciais
 
@@ -88,7 +105,7 @@ Regras do envelope:
 | `security.detection-alerts` | Correspondências de regra explicáveis (regra, evidências, MITRE, limite) | Real desde a Fase 6 (produtor `detection`, consumidor `risk` desde a Fase 7) |
 | `security.risk-scores` | Pontuação de risco final (0–100) com os quatro fatores explícitos | Real desde a Fase 7 (`risk`); consumidor `alert` chega na Fase 8 |
 | `security.incidents` | Eventos de ciclo de vida de incidentes | Criado na Fase 8 (`incident`) |
-| `security.audit-events` | Eventos de auditoria (ações privilegiadas, destokenização) | Sem fase associada ainda; `audit` persiste em MongoDB desde a Fase 3 (ver [ADR-012](../adr/ADR-012-mongodb-real-fase-3.md)) |
+| `security.audit-events` | Eventos de auditoria (ações privilegiadas, destokenização) | Sem fase associada ainda; `audit` persiste em MongoDB desde a Fase 3 (ver [ADR-012](../adr/ADR-012-mongodb-real-fase-3.md)); destokenizações (`DETOKENIZATION_GRANTED`/`DETOKENIZATION_DENIED`) são auditadas em `audit_logs` desde a Fase 9 |
 
 Ver [ADR-013](../adr/ADR-013-pipeline-ingestao-normalizacao.md) para a justificativa de
 criar apenas os tópicos com produtor/consumidor real em cada fase.
