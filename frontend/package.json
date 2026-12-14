@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
+    "sbom": "cyclonedx-npm --omit dev --spec-version 1.6 --output-reproducible --output-format JSON --output-file sbom/frontend-bom.json",
     "sync:data": "node scripts/sync-sample-data.mjs",
     "gen:globe": "node scripts/generate-land-points.mjs",
     "gen:countries": "node scripts/generate-country-centroids.mjs",
@@ -28,6 +29,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@playwright/test": "^1.66.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
