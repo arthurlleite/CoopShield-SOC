@@ -6,6 +6,7 @@ import com.coopshield.soc.accesscontrol.infrastructure.RestAuthenticationEntryPo
 import com.coopshield.soc.sharedkernel.identity.Role;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.Customizer;
@@ -59,6 +60,13 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/audit/log-audits", "/api/v1/audit/log-audits/**")
                         .hasAnyRole(Role.AUDITOR.name(), Role.SOC_MANAGER.name())
                         .requestMatchers("/api/v1/audit/**").hasRole(Role.AUDITOR.name())
+                        // Protecao de dados (Fase 9): historico de destokenizacao e trilha de auditoria,
+                        // lida pelo auditor e pela gestao do SOC; destokenizacao e pre-visualizacao de
+                        // classificacao para quem a matriz de perfis permite solicitar destokenizacao.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/data-protection/detokenizations")
+                        .hasAnyRole(Role.AUDITOR.name(), Role.SOC_MANAGER.name())
+                        .requestMatchers("/api/v1/data-protection/**")
+                        .hasAnyRole(Role.SOC_ANALYST.name(), Role.SOC_MANAGER.name(), Role.AUDITOR.name())
                         .requestMatchers("/api/v1/soc/**").hasAnyRole(Role.SOC_ANALYST.name(), Role.SOC_MANAGER.name())
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptionHandling -> exceptionHandling
