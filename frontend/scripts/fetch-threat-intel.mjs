@@ -14,6 +14,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makePlace, parseIpCountryTable, parseIpList, radarArcs, tallyOrigins, topOrigins, topPorts } from './lib/threat-intel.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(here, '../public/live/threat-intel.json');
@@ -27,56 +28,19 @@ async function getJson(url, headers = {}) {
   return response.json();
 }
 
-const place = (code) => {
-  const c = CENTROIDS[code?.toUpperCase?.()];
-  return c ? { code: code.toUpperCase(), name: c[2], lat: c[0], lon: c[1] } : null;
-};
+const place = makePlace(CENTROIDS);
 
 async function cloudflareRadar(token) {
   const url = 'https://api.cloudflare.com/client/v4/radar/attacks/layer7/top/attacks?limit=40&dateRange=1d&limitDirection=ORIGIN&limitPerLocation=4&format=json';
   const body = await getJson(url, { Authorization: `Bearer ${token}` });
-  const rows = body?.result?.top_0 ?? [];
-  const meta = body?.result?.meta ?? {};
-  const arcs = [];
-  for (const row of rows) {
-    const from = place(row.originCountryAlpha2);
-    const to = place(row.targetCountryAlpha2);
-    if (!from || !to || from.code === to.code) continue;
-    arcs.push({ from, to, share: Number(row.value) });
-  }
-  return {
-    arcs,
-    window: meta.dateRange?.[0] ?? null,
-    lastUpdated: meta.lastUpdated ?? null,
-  };
+  return radarArcs(body, place);
 }
 
 /** Base publica IP->pais (CC0, ip-location-db / geo-whois-asn-country), consultada localmente. */
 async function loadIpCountryTable() {
   const response = await fetch(GEO_DB_URL, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(60000) });
   if (!response.ok) throw new Error(`${response.status} ao baixar a base IP->pais`);
-  const rows = (await response.text()).trim().split('\n');
-  const starts = new Float64Array(rows.length);
-  const ends = new Float64Array(rows.length);
-  const codes = new Array(rows.length);
-  rows.forEach((line, i) => {
-    const [start, end, cc] = line.split(',');
-    starts[i] = Number(start);
-    ends[i] = Number(end);
-    codes[i] = cc?.trim();
-  });
-  return (ip) => {
-    const n = ip.split('.').reduce((acc, octet) => acc * 256 + Number(octet), 0);
-    let lo = 0;
-    let hi = starts.length - 1;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      if (n < starts[mid]) hi = mid - 1;
-      else if (n > ends[mid]) lo = mid + 1;
-      else return codes[mid];
-    }
-    return null;
-  };
+  return parseIpCountryTable(await response.text());
 }
 
 /** blocklist.de: IPs reportados nas ultimas 48 h por atacar servidores, por tipo de servico. */
@@ -96,26 +60,16 @@ async function blocklistDe(countryOf) {
   for (const [id, label] of BLOCKLIST_CATEGORIES) {
     const response = await fetch(`https://lists.blocklist.de/lists/${id}.txt`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(60000) });
     if (!response.ok) continue;
-    const ips = (await response.text()).split('\n').map((l) => l.trim()).filter((l) => /^\d+\.\d+\.\d+\.\d+$/.test(l));
+    const ips = parseIpList(await response.text());
     categories.push({ id, label, ips: ips.length });
-    for (const ip of ips) {
-      const where = place(countryOf(ip));
-      if (!where) continue;
-      const current = byCountry.get(where.code) ?? { ...where, attacks: 0, byCategory: {} };
-      current.attacks++;
-      current.byCategory[id] = (current.byCategory[id] ?? 0) + 1;
-      byCountry.set(where.code, current);
-    }
+    tallyOrigins(byCountry, id, ips, countryOf, place);
   }
   if (categories.length === 0) throw new Error('nenhuma lista do blocklist.de respondeu');
-  return { origins: [...byCountry.values()].sort((x, y) => y.attacks - x.attacks).slice(0, 60), categories };
+  return { origins: topOrigins(byCountry, 60), categories };
 }
 
 async function dshieldPorts() {
-  const top = await getJson('https://isc.sans.edu/api/topports/records/10?json');
-  return Object.values(top)
-    .filter((p) => p && typeof p === 'object' && 'targetport' in p)
-    .map((p) => ({ port: p.targetport, records: p.records, sources: p.sources }));
+  return topPorts(await getJson('https://isc.sans.edu/api/topports/records/10?json'));
 }
 
 const snapshot = { generatedAt: new Date().toISOString(), sources: [], arcs: [], origins: [], categories: [], ports: [], window: null };
