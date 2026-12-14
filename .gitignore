@@ -40,7 +40,7 @@ coverage/
 *.local.yml
 
 # Pastas de trabalho da auditoria periodica de logs (perfil local)
-data/
+/data/
 backend/data/
 backend/app/data/
 
