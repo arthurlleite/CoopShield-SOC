@@ -14,6 +14,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/lib/**/*.ts', 'scripts/lib/**/*.mjs'],
+      // globe.ts so declara tipos (nada executavel para medir); testes nao contam.
+      exclude: ['src/lib/globe.ts', '**/*.test.*'],
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportsDirectory: './coverage',
       thresholds: {
