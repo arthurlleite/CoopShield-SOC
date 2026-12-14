@@ -30,7 +30,8 @@ class CorsIntegrationTest extends AbstractIntegrationTest {
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(response.getHeaders().getAccessControlAllowOrigin()).isEqualTo("https://arthurlleite.github.io");
         assertThat(response.getHeaders().getAccessControlAllowCredentials()).isFalse();
-        assertThat(response.getHeaders().getAccessControlAllowHeaders()).contains("Authorization");
+        // Nomes de cabecalho HTTP nao diferenciam maiusculas; o Spring ecoa o que o navegador pediu.
+        assertThat(response.getHeaders().getAccessControlAllowHeaders()).anyMatch("authorization"::equalsIgnoreCase);
     }
 
     @Test
