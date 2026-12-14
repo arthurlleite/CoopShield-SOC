@@ -37,8 +37,9 @@ que:
 
 - aplica SHA-256 ao IP de origem (`IpHasher`, mesmo padrão de
   `RefreshTokenSecretHasher` do módulo `identity`) antes de construir `NetworkContext`;
-- atribui `DataClassification.INTERNAL` como valor **provisório e documentado** a todo
-  evento, até `dataprotection` (Fase 9) assumir essa responsabilidade de verdade;
+- atribuía `DataClassification.INTERNAL` como valor **provisório e documentado** a todo
+  evento, até `dataprotection` (Fase 9) assumir essa responsabilidade de verdade (feito em
+  [ADR-018](ADR-018-protecao-de-dados-implementacao.md));
 - persiste de forma idempotente (ver abaixo) e publica em
   `security.normalized-events`.
 
@@ -143,7 +144,10 @@ tópicos Kafka.
 - Quando `dataprotection` (Fase 9) for implementado, `EventNormalizationService`
   precisará delegar a classificação a uma porta nova (`DataClassifier` ou similar) em
   vez do valor fixo `DataClassification.INTERNAL` — mudança pontual e já isolada em um
-  único ponto do código.
+  único ponto do código. **Atualização (Fase 9):** implementado conforme
+  [ADR-018](ADR-018-protecao-de-dados-implementacao.md) — a porta é
+  `EventDataProtection`, do módulo `dataprotection`, chamada antes da persistência e da
+  publicação; `INTERNAL` deixou de ser fixo e passou a ser o piso da classificação.
 
 ## Referências
 

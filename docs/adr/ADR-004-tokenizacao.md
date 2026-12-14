@@ -2,6 +2,7 @@
 
 - **Status:** Aceito
 - **Data:** 2026-08-05
+- **Implementação:** [ADR-018](ADR-018-protecao-de-dados-implementacao.md) (Fase 9) — detalha derivação de tokens, cofre AES-GCM, chaves e destokenização
 
 ## Contexto
 
