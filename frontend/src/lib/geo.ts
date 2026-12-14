@@ -1,3 +1,4 @@
+import type { GlobeData } from './globe';
 import type { LogAuditReport } from './report';
 
 export const HQ = { city: 'Curitiba (sede)', lat: -25.4284, lon: -49.2733 };
@@ -40,4 +41,20 @@ export function externalOrigins(report: LogAuditReport): GeoOrigin[] {
   return [...byCity.values()]
     .filter((o) => Math.hypot(o.lat - HQ.lat, o.lon - HQ.lon) > 0.5)
     .sort((a, b) => Number(b.hostile) - Number(a.hostile) || b.events - a.events);
+}
+
+/** Cenario da auditoria: arcos das origens externas ate a sede. */
+export function scenarioToGlobe(origins: GeoOrigin[]): GlobeData {
+  return {
+    arcs: origins.map((o) => ({
+      id: o.key,
+      from: { lat: o.lat, lon: o.lon },
+      to: { lat: HQ.lat, lon: HQ.lon },
+      tone: o.hostile ? 'hostile' : 'legit',
+      weight: o.hostile ? 1 : 0.5,
+    })),
+    hotspots: [],
+    showHq: true,
+    spin: false,
+  };
 }
