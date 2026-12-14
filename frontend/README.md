@@ -83,7 +83,7 @@ que o mesmo build sirva na raiz (Nginx/Docker) e em subcaminho (Pages).
 
 ```bash
 docker build -t coopshield-soc-frontend -f frontend/Dockerfile frontend
-docker run -p 8081:80 coopshield-soc-frontend
+docker run -p 8081:8080 coopshield-soc-frontend
 ```
 
 ## Limitações

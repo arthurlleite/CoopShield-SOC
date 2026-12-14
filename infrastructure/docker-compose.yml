@@ -99,7 +99,7 @@ services:
     container_name: coopshield-frontend
     restart: unless-stopped
     ports:
-      - "${FRONTEND_HTTP_PORT:-8081}:80"
+      - "${FRONTEND_HTTP_PORT:-8081}:8080"
     networks:
       - coopshield-net
     depends_on:
