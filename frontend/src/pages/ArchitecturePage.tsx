@@ -1,96 +1,154 @@
-const MODULES: Array<{ name: string; responsibility: string }> = [
-  { name: 'identity', responsibility: 'Autenticação, usuários, refresh tokens, política de senha e bloqueio' },
-  { name: 'accesscontrol', responsibility: 'Autorização por perfil (RBAC), verificação de permissões' },
-  { name: 'eventingestion', responsibility: 'Recepção e validação inicial de eventos brutos (API/Kafka)' },
-  { name: 'eventnormalization', responsibility: 'Normalização de eventos para o modelo comum' },
-  { name: 'dataprotection', responsibility: 'Classificação, tokenização, mascaramento e destokenização' },
-  { name: 'detection', responsibility: 'Carregamento de regras YAML e avaliação de eventos normalizados' },
-  { name: 'risk', responsibility: 'Cálculo de pontuação de risco explicável' },
-  { name: 'alert', responsibility: 'Ciclo de vida de alertas' },
-  { name: 'incident', responsibility: 'Ciclo de vida de incidentes, evidências, linha do tempo' },
-  { name: 'playbook', responsibility: 'Playbooks defensivos simulados e ações simuladas' },
-  { name: 'audit', responsibility: 'Trilha de auditoria de ações sensíveis e privilegiadas' },
-  { name: 'observability', responsibility: 'Métricas, health checks, correlação de logs' },
-  { name: 'simulation', responsibility: 'Geração de personagens, cenários e eventos sintéticos' },
-  { name: 'sharedkernel', responsibility: 'Tipos e contratos comuns entre módulos' },
+import { useState } from 'react';
+import { Reveal, SectionHead } from '../components/ui';
+import { blob } from '../data/site';
+import { prefersReducedMotion } from '../lib/format';
+import { NetworkScene, SceneSlot } from '../three/Scene';
+
+const MODULES = [
+  ['identity · accesscontrol', 'Autenticação JWT e RBAC por perfil (analista, gestor SOC, auditor, TI, colaborador).'],
+  ['eventingestion', 'Recebe eventos e publica no Kafka com validação e idempotência.'],
+  ['eventnormalization', 'Normaliza para um modelo comum e tokeniza dados sensíveis.'],
+  ['detection', 'Regras explicáveis em YAML mapeadas ao MITRE ATT&CK, gerando alertas.'],
+  ['risk', 'Score de risco determinístico e explicável por alerta (fatores ponderados).'],
+  ['logaudit', 'Auditoria automatizada de logs: parsers, 14 detectores, KRIs, matriz e relatórios.'],
+  ['audit', 'Trilha de auditoria imutável da própria plataforma (quem fez o quê, quando).'],
+  ['simulation', 'Gerador de cenários sintéticos determinísticos para testes e demonstração.'],
+];
+
+const SEGMENTS = [
+  ['VLAN 10', '10.10.10.0/24', 'Servidores: DC, arquivos, core, banco, backup', 'Alta'],
+  ['VLAN 20', '10.10.20.0/24', 'Estações de atendimento', 'Média'],
+  ['VLAN 30', '10.10.30.0/24', 'Estações do financeiro', 'Média'],
+  ['VLAN 40', '10.10.40.0/24', 'Estações de TI', 'Média-alta'],
+  ['VLAN 50', '172.16.50.0/24', 'DMZ: VPN, web, bastion RDP', 'Exposta'],
+  ['VLAN 99', '10.10.99.0/24', 'Quarentena / visitantes: só internet', 'Não confiável'],
+  ['Pool VPN', '10.10.200.0/24', 'Clientes remotos: sem SMB/RDP direto', 'Condicional'],
 ];
 
 export function ArchitecturePage() {
+  const [attack, setAttack] = useState(true);
+  const [labels, setLabels] = useState(true);
+  const animate = !prefersReducedMotion();
   return (
-    <div className="container" style={{ padding: '2.5rem 1.25rem' }}>
-      <h1>Arquitetura</h1>
-      <p style={{ color: 'var(--color-text-muted)', maxWidth: 760 }}>
-        O CoopShield SOC adota um monólito modular orientado a eventos, estruturado
-        internamente com arquitetura hexagonal (portas e adaptadores) e princípios de
-        Domain-Driven Design. Cada módulo mantém seu domínio isolado de detalhes de
-        infraestrutura (REST, Kafka, MongoDB), permitindo, no futuro, extrair um
-        módulo para um microsserviço independente sem reescrever sua lógica de
-        negócio.
-      </p>
+    <>
+      <header className="page-head">
+        <div className="container">
+          <div className="eyebrow">Arquitetura</div>
+          <h1>Rede, módulos e fluxo de dados.</h1>
+          <p className="lead">
+            Uma rede de referência com LAN segmentada em VLANs, DMZ, VPN e links WAN redundantes. É de onde nascem os logs que a
+            plataforma audita.
+          </p>
+        </div>
+      </header>
 
-      <section className="card" style={{ margin: '1.5rem 0' }}>
-        <h2 style={{ marginTop: 0 }}>Fluxo Orientado a Eventos</h2>
-        <p style={{ fontFamily: 'var(--mono)', fontSize: '0.9rem', overflowX: 'auto' }}>
-          simulator → eventingestion → eventnormalization → dataprotection → detection
-          → risk → alert → incident
-        </p>
-        <p>
-          Cada evento carrega um <code>correlationId</code>, permitindo reconstruir a
-          jornada completa entre ingestão, detecção, alerta e incidente. Dados
-          sensíveis sintéticos são tokenizados pelo módulo <code>dataprotection</code>
-          {' '}antes de qualquer persistência ou publicação para análise.
-        </p>
-      </section>
-
-      <section style={{ marginBottom: '1.5rem' }}>
-        <h2>Módulos do Backend</h2>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: 'left', borderBottom: '1px solid var(--color-border)', padding: '0.5rem' }}>Módulo</th>
-                <th style={{ textAlign: 'left', borderBottom: '1px solid var(--color-border)', padding: '0.5rem' }}>Responsabilidade</th>
-              </tr>
-            </thead>
-            <tbody>
-              {MODULES.map((module) => (
-                <tr key={module.name}>
-                  <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--color-border)' }}>
-                    <code>{module.name}</code>
-                  </td>
-                  <td style={{ padding: '0.5rem', borderBottom: '1px solid var(--color-border)' }}>
-                    {module.responsibility}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="section-tight">
+        <div className="container">
+          <div className="toolbar">
+            <label className="chip" style={{ cursor: 'pointer' }}>
+              <input type="checkbox" checked={attack} onChange={(e) => setAttack(e.target.checked)} /> Mostrar caminho do ataque
+            </label>
+            <label className="chip" style={{ cursor: 'pointer' }}>
+              <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} /> Rótulos
+            </label>
+            <span className="legend">
+              <span>
+                <span style={{ color: '#36e0c8' }}>●</span> tráfego legítimo
+              </span>
+              <span>
+                <span style={{ color: '#ff4d5e' }}>◆</span> fluxo do ataque
+              </span>
+            </span>
+          </div>
+          <div className="scene-box">
+            <SceneSlot fallback={<div className="loader">Visualização 3D indisponível neste navegador.</div>}>
+              <NetworkScene showAttack={attack} showLabels={labels} animate={animate} />
+            </SceneSlot>
+            <div className="scene-hint">Arraste para girar · role para aproximar</div>
+          </div>
         </div>
       </section>
 
-      <section className="card">
-        <h2 style={{ marginTop: 0 }}>Diagramas Completos</h2>
-        <p>
-          Os diagramas Mermaid de contexto, módulos, fluxo de eventos e modelo de
-          dados conceitual estão em{' '}
-          <a
-            href="https://github.com/arthurlleite/CoopShield-SOC/blob/main/docs/architecture/overview.md"
-            target="_blank"
-            rel="noreferrer"
-          >
-            docs/architecture/overview.md
-          </a>
-          , junto com as decisões arquiteturais registradas nos{' '}
-          <a
-            href="https://github.com/arthurlleite/CoopShield-SOC/tree/main/docs/adr"
-            target="_blank"
-            rel="noreferrer"
-          >
-            ADRs
-          </a>
-          .
-        </p>
+      <section className="section">
+        <div className="container grid grid-2" style={{ gap: '2.5rem' }}>
+          <div>
+            <SectionHead eyebrow="Segmentação" title="Cada VLAN, um nível de confiança.">
+              A política entre segmentos é deny-by-default. Quando um fluxo viola a matriz, um detector abre um achado: VLAN 99
+              alcançando servidores (LA-011), SMB a partir do pool VPN (LA-012), serviço admin exposto (LA-004).
+            </SectionHead>
+            <Reveal>
+              <a className="btn btn-ghost" href={blob('docs/grc/network-architecture.md')} target="_blank" rel="noreferrer">
+                Topologia, TCP/IP e matriz de fluxos ↗
+              </a>
+            </Reveal>
+          </div>
+          <Reveal>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Segmento</th>
+                    <th>Sub-rede</th>
+                    <th>Função</th>
+                    <th>Confiança</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {SEGMENTS.map(([name, net, role, trust]) => (
+                    <tr key={name}>
+                      <td className="nowrap">
+                        <strong>{name}</strong>
+                      </td>
+                      <td className="mono small">{net}</td>
+                      <td className="small">{role}</td>
+                      <td className="small nowrap" style={{ color: trust === 'Não confiável' ? 'var(--status-critical)' : undefined }}>
+                        {trust === 'Não confiável' ? '✕ ' : ''}
+                        {trust}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Reveal>
+        </div>
       </section>
-    </div>
+
+      <section className="section" style={{ background: 'linear-gradient(180deg, transparent, var(--bg-2) 30%, transparent)' }}>
+        <div className="container">
+          <SectionHead eyebrow="Software" title="Monólito modular, hexagonal, orientado a eventos.">
+            Java 21 e Spring Boot 3.5, com domínio isolado de infraestrutura (portas e adaptadores), Kafka entre os estágios do pipeline
+            e MongoDB para persistência. Cada decisão está registrada em ADRs.
+          </SectionHead>
+          <div className="grid grid-4">
+            {MODULES.map(([name, text], i) => (
+              <Reveal key={name} delay={(i % 4) * 70}>
+                <div className="card card-hover" style={{ height: '100%', padding: '1.2rem' }}>
+                  <div className="mono" style={{ color: 'var(--accent)', fontSize: '0.9rem' }}>
+                    {name}
+                  </div>
+                  <p className="small muted" style={{ margin: '0.5rem 0 0' }}>
+                    {text}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <p className="small faint" style={{ marginTop: '1.5rem' }}>
+              Diagramas completos em{' '}
+              <a href={blob('docs/architecture/overview.md')} target="_blank" rel="noreferrer">
+                docs/architecture/overview.md
+              </a>{' '}
+              e decisões em{' '}
+              <a href={blob('docs/adr/ADR-016-auditoria-automatizada-de-logs.md')} target="_blank" rel="noreferrer">
+                ADR-016 (auditoria de logs)
+              </a>
+              .
+            </p>
+          </Reveal>
+        </div>
+      </section>
+    </>
   );
 }
