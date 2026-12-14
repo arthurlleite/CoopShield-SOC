@@ -339,7 +339,7 @@ movidos para `./data/log-audit/archive/`.
 código 2 quando há achado alto ou crítico:
 
 ```bash
-cd backend && mvn -q -pl logaudit -am package -DskipTests
+cd backend && mvn -q -pl logaudit -am install -DskipTests   # instala sharedkernel e audit no repositorio local
 java -cp "logaudit/target/classes:$(mvn -q -pl logaudit dependency:build-classpath -Dmdep.outputFile=/dev/stdout)" \
   com.coopshield.soc.logaudit.infrastructure.cli.LogAuditCli --input /caminho/dos/logs --output ./auditoria
 # ou: --sample --write-sample-logs ./logs   (gera e audita o conjunto sintetico)

@@ -43,3 +43,6 @@ coverage/
 data/
 backend/data/
 backend/app/data/
+
+# Logs sintéticos de exemplo da auditoria (versionados de propósito)
+!samples/log-audit/logs/*.log
