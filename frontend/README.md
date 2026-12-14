@@ -3,80 +3,81 @@
 > Projeto independente, educacional e de portfólio. Todos os dados, usuários, eventos,
 > transações e incidentes apresentados são sintéticos.
 
-Frontend React 19 / TypeScript / Vite do CoopShield SOC.
+Site do CoopShield SOC, publicado em **https://arthurlleite.github.io/CoopShield-SOC/**.
+Roda em **modo demonstração**: é 100% estático e lê o relatório real gerado pelo módulo
+`backend/logaudit` (`samples/log-audit/report/report.json`), sem backend nem segredos
+embarcados ([ADR-005](../docs/adr/ADR-005-github-pages-demo.md)).
 
-## Pré-requisitos
+## Stack
 
-- Node.js 20.19+ ou 22.12+ (testado com Node 22.18.0). Versões anteriores do Node 18
-  não são suportadas pelas ferramentas de build atuais (Vite 8, `create-vite`).
+React 19 · TypeScript 6 · Vite 8 · React Router 7 (HashRouter) · Three.js r187 ·
+React Three Fiber 9 · drei · postprocessing (bloom) · oxlint.
 
-## Executar Localmente
+## Executar
+
+Pré-requisito: Node.js 22+.
 
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev          # http://localhost:5173
+npm run build        # tsc -b + vite build -> dist/
+npm run lint         # oxlint
+npm run sync:data    # copia o relatório de samples/log-audit/report para public/
+npm run gen:globe    # regenera os pontos dos continentes (Natural Earth 1:110m)
 ```
 
-A aplicação sobe em `http://localhost:5173`.
+## Páginas
 
-## Build
-
-```bash
-cd frontend
-npm run build
-```
-
-Executa a checagem de tipos (`tsc -b`) e o build de produção do Vite, gerando os
-arquivos estáticos em `dist/`.
+| Rota | Conteúdo |
+|------|----------|
+| `#/` | Hero com globo 3D (conexões externas reais do cenário), motivação, pipeline, campos auditados, detectores, frameworks e stack |
+| `#/auditoria` | Relatório interativo em abas: visão geral, achados com evidências, KRIs, linha do tempo, plano 5W2H, pessoas, rede e explorador de eventos (data, hora, pessoa, ID, IP:porta, MAC, protocolo, VLAN, local) |
+| `#/risco` | Régua de risco, matriz 5×5, registro de riscos, 10 KRIs e mapeamento de normas |
+| `#/ataque` | Anatomia do ataque pela Cyber Kill Chain × MITRE ATT&CK e linha do tempo de 24 h |
+| `#/arquitetura` | Topologia de rede 3D interativa (VLANs, DMZ, VPN, caminho do ataque), segmentação e módulos |
+| `#/sobre` | Motivação, princípios e roadmap |
 
 ## Estrutura
 
 ```
 src/
-├── components/     (Layout, NavBar, ThemeToggle, DisclaimerBanner, PlaceholderPage...)
-├── pages/          (as 12 páginas do produto)
-├── theme/          (ThemeProvider — modo claro/escuro com persistência em localStorage)
-├── routes.tsx       (fonte única de verdade das rotas, usada pela navegação e pelo router)
-├── App.tsx
-└── main.tsx
+├── components/   Layout, gráficos (matriz, bullet de KRI, barras, linha do tempo),
+│                 explorador de eventos, Motion (progresso de rolagem), useCardTilt, ui
+├── three/        GlobeScene (pontos + shaders + arcos animados), NetworkScene, Scene (lazy + fallback)
+├── pages/        uma página por rota
+├── lib/          tipos do relatório (espelham o JSON do backend), formatação, geo
+├── data/         conteúdo estático e land-points.json (gerado)
+└── styles/       global.css (tema escuro, tokens de cor validados)
 ```
 
-## Páginas
+## Decisões de design
 
-| Rota | Página | Status nesta fase |
-|------|--------|--------------------|
-| `/` | Landing Page | Conteúdo completo (não depende de backend) |
-| `/dashboard` | SOC Dashboard | Placeholder — dados reais na Fase 10 |
-| `/alerts` | Alert Center | Placeholder — dados reais na Fase 8 |
-| `/incidents` | Incident Workspace | Placeholder — dados reais na Fase 8 |
-| `/detection-rules` | Detection Rules | Placeholder — dados reais na Fase 6 |
-| `/data-protection` | Data Protection Center | Placeholder — dados reais na Fase 9 |
-| `/audit` | Audit Explorer | Placeholder — dados reais na Fase 9 |
-| `/laboratory` | Laboratory | Placeholder — funcional na Fase 5 |
-| `/architecture` | Architecture | Conteúdo completo (não depende de backend) |
-| `/documentation` | Documentation | Conteúdo completo (índice de links) |
-| `/about` | About the Project | Conteúdo completo |
-| `/login` | Login | Formulário funcional; autenticação real chega na Fase 2 |
+- **3D sob demanda:** as cenas Three.js ficam num chunk separado carregado com
+  `React.lazy`. Sem WebGL, o site exibe um fallback e continua funcional.
+- **Movimento com propósito:** o globo e o texto do hero respondem à rolagem e ao mouse, os
+  cartões inclinam em 3D com spotlight sob o cursor (só em ponteiros finos) e as páginas
+  trocam com transição. Tudo é desligado com `prefers-reduced-motion`.
+- **Gráficos acessíveis:** nível de risco sempre com **ícone + rótulo + cor**, nunca só cor.
+  As cores de série foram validadas contra a superfície escura (contraste e daltonismo),
+  com tooltip em todo gráfico e tabela equivalente para os dados.
+- **Responsivo:** testado de 390 px a 1440 px sem rolagem horizontal; tabelas largas rolam
+  dentro do próprio contêiner.
 
-Todas as páginas "placeholder" exibem claramente uma faixa "Em construção" indicando
-a fase do roadmap em que a funcionalidade completa chega — nunca simulam dados que não
-existem de fato.
+## Segurança
 
-## Tema Claro/Escuro
+- **Content-Security-Policy** injetada no build (`script-src 'self'`, `object-src 'none'`,
+  `form-action 'none'`), sem scripts nem fontes de terceiros.
+- `npm audit --omit=dev` roda no CI; dependências atualizadas sem vulnerabilidades
+  conhecidas no momento do build.
+- Nenhum segredo nem chamada a backend no modo demonstração.
 
-Implementado em `src/theme/ThemeProvider.tsx`: respeita `prefers-color-scheme` por
-padrão e permite alternância manual via o botão no cabeçalho, persistida em
-`localStorage`. Validado manualmente (Playwright headless) nos dois modos.
+## Publicação
 
-## Responsividade e Acessibilidade
-
-- Navegação em grade flexível que colapsa em um menu vertical abaixo de 860px de
-  largura, com botão de alternância acessível por teclado (`aria-expanded`,
-  `aria-controls`).
-- Foco visível (`:focus-visible`) em todos os elementos interativos.
-- Formulário de login com `label` associado a cada campo e mensagem de status via
-  `role="status"`/`aria-live="polite"`.
+O workflow [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) sincroniza o
+relatório de exemplo, roda lint e build e publica `dist/` no GitHub Pages a cada push na
+`main` que altere o frontend ou a amostra. O `base: './'` do Vite e o `HashRouter` permitem
+que o mesmo build sirva na raiz (Nginx/Docker) e em subcaminho (Pages).
 
 ## Imagem Docker
 
@@ -85,22 +86,8 @@ docker build -t coopshield-soc-frontend -f frontend/Dockerfile frontend
 docker run -p 8081:80 coopshield-soc-frontend
 ```
 
-Build multi-stage: Node 22 para compilar os assets estáticos, Nginx Alpine para
-servir o conteúdo em produção, com fallback de rota para `index.html` (necessário
-para o React Router) e headers básicos de segurança.
+## Limitações
 
-## Dependências e Segurança
-
-`react-router-dom` está na versão mais recente disponível (7.18.2). O `npm audit`
-reporta um advisory de severidade alta (GHSA-qwww-vcr4-c8h2, CSRF em "RSC Mode") sem
-correção publicada até esta fase; a aplicação é uma SPA client-side renderizada via
-Vite e não utiliza React Server Components/RSC mode, portanto a superfície vulnerável
-não é exercitada por este projeto. Risco aceito e documentado — reavaliar quando uma
-versão corrigida for publicada.
-
-## Limitações desta Fase
-
-- Sem conexão real com o backend ainda (Live Mode chega quando os módulos de domínio
-  tiverem endpoints, a partir da Fase 2).
-- Sem modo de demonstração com dados JSON estáticos ainda (Fase 13).
-- Sem testes automatizados de frontend ainda (Vitest/Playwright, Fase 12).
+- Modo *live* (conectado à API) ainda não implementado nas páginas; o site usa o relatório
+  de exemplo versionado.
+- Testes automatizados de frontend (Vitest/Playwright) ficam para a Fase 12.
