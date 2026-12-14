@@ -1,6 +1,11 @@
 spring:
   application:
     name: coopshield-soc
+  servlet:
+    multipart:
+      # Upload de arquivos de log para a auditoria (POST /api/v1/audit/log-audits).
+      max-file-size: 20MB
+      max-request-size: 25MB
   kafka:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -31,3 +36,16 @@ info:
       Plataforma educacional de defesa cibernetica e protecao de dados.
       Projeto independente e educacional, sem vinculo com instituicoes
       financeiras ou empresas reais. Todos os dados sao sinteticos.
+
+# Auditoria automatizada de logs (modulo logaudit) - ver
+# docs/adr/ADR-016-auditoria-automatizada-de-logs.md.
+coopshield:
+  logaudit:
+    max-total-chars: 20971520
+    schedule:
+      # Desligado por padrao; o perfil local liga com pastas relativas ao diretorio de execucao.
+      enabled: false
+      cron: "0 0 6 * * *"
+      inbox-dir: ./data/log-audit/inbox
+      outbox-dir: ./data/log-audit/outbox
+      archive-dir: ./data/log-audit/archive

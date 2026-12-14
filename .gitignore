@@ -38,3 +38,8 @@ coverage/
 # Kubernetes/local overrides
 *.local.yaml
 *.local.yml
+
+# Pastas de trabalho da auditoria periodica de logs (perfil local)
+data/
+backend/data/
+backend/app/data/

@@ -49,6 +49,9 @@ public class SecurityConfig {
                                 "/api/v1/auth/**", "/error"
                         ).permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole(Role.IT_ADMIN.name())
+                        // Auditoria de logs: lida pelo auditor e pela gestao do SOC (comite de riscos).
+                        .requestMatchers("/api/v1/audit/log-audits", "/api/v1/audit/log-audits/**")
+                        .hasAnyRole(Role.AUDITOR.name(), Role.SOC_MANAGER.name())
                         .requestMatchers("/api/v1/audit/**").hasRole(Role.AUDITOR.name())
                         .requestMatchers("/api/v1/soc/**").hasAnyRole(Role.SOC_ANALYST.name(), Role.SOC_MANAGER.name())
                         .anyRequest().authenticated())

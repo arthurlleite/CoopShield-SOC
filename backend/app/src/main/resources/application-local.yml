@@ -18,3 +18,10 @@ logging:
   level:
     root: INFO
     com.coopshield.soc: DEBUG
+
+coopshield:
+  logaudit:
+    schedule:
+      # Localmente, a auditoria periodica roda a cada 15 minutos sobre ./data/log-audit/inbox.
+      enabled: true
+      cron: "0 */15 * * * *"

@@ -93,6 +93,10 @@
       <groupId>com.coopshield.soc</groupId>
       <artifactId>simulation</artifactId>
     </dependency>
+    <dependency>
+      <groupId>com.coopshield.soc</groupId>
+      <artifactId>logaudit</artifactId>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>

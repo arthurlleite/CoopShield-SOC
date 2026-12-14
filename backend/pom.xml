@@ -44,6 +44,7 @@
     <module>audit</module>
     <module>observability</module>
     <module>simulation</module>
+    <module>logaudit</module>
     <module>app</module>
   </modules>
 
@@ -117,6 +118,11 @@
       <dependency>
         <groupId>com.coopshield.soc</groupId>
         <artifactId>simulation</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.coopshield.soc</groupId>
+        <artifactId>logaudit</artifactId>
         <version>${project.version}</version>
       </dependency>
     </dependencies>
