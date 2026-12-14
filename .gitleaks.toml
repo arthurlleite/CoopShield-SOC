@@ -1,0 +1,33 @@
+# Configuracao do gitleaks (secret scanning do CI - ver docs/devsecops.md).
+# Usa todas as regras padrao; as excecoes abaixo sao pontuais, cada uma presa a
+# arquivo + valor, para dados SINTETICOS publicos por definicao (ADR-010).
+title = "CoopShield SOC"
+
+[extend]
+useDefault = true
+
+# Identificadores de usuarios sinteticos dos testes (synthetic-analyst-01 etc.):
+# nao sao segredos, mas a regra generic-api-key os confunde com chave quando
+# aparecem ao lado de nomes como AUTHENTICATION_SUCCESS.
+[[allowlists]]
+description = "Identificadores de usuarios sinteticos em testes"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''backend/.*/src/test/java/.*\.java$''']
+regexTarget = "secret"
+regexes = ['''^synthetic-[a-z]+(?:-[a-z]+)*-\d{2}$''']
+
+# Chaves padrao do modulo dataprotection, apenas para execucao local com dados
+# sinteticos e documentadas como publicas no proprio codigo (decodificam para
+# "local-only-synthetic-..."). Em qualquer outro uso elas sao sobrescritas por
+# variavel de ambiente. So estes dois valores, so neste arquivo.
+[[allowlists]]
+description = "Chaves locais sinteticas e publicas do dataprotection"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''backend/dataprotection/src/main/java/com/coopshield/soc/dataprotection/infrastructure/DataProtectionProperties\.java$''']
+regexTarget = "secret"
+regexes = [
+  '''^bG9jYWwtb25seS1zeW50aGV0aWMtdG9rZW4ta2V5ISE=$''',
+  '''^bG9jYWwtb25seS1zeW50aGV0aWMtYWVzMjU2LWtleSE=$''',
+]
