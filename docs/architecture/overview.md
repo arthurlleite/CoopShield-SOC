@@ -146,6 +146,7 @@ sequenceDiagram
 | `audit` | Trilha de auditoria de ações sensíveis e privilegiadas |
 | `observability` | Métricas, health checks, correlação de logs |
 | `simulation` | Geração de personagens, cenários e eventos sintéticos — real desde a Fase 5 |
+| `logaudit` | Auditoria automatizada de logs (firewall, DHCP, VPN/AD, NetFlow, inventário): 14 detectores, KRIs, matriz 5×5, plano de ação 5W2H, relatório HTML/MD/CSV/NDJSON ECS — ver [ADR-016](../adr/ADR-016-auditoria-automatizada-de-logs.md) |
 | `sharedkernel` | Tipos, contratos e utilitários comuns entre módulos |
 
 ## 6. Limites de Domínio

@@ -26,17 +26,17 @@ backend/
 ├── audit/
 ├── observability/
 ├── simulation/
+├── logaudit/          (auditoria automatizada de logs - ADR-016)
 └── app/                 (aplicação Spring Boot executável — ponto de entrada)
 ```
 
 Cada módulo de domínio segue arquitetura hexagonal internamente
 (`domain` / `application` / `infrastructure`). Além de `sharedkernel`, os módulos
 `identity`, `accesscontrol`, `audit`, `eventingestion`, `eventnormalization`,
-`simulation` e `detection` já possuem lógica real (autenticação, RBAC, persistência em
-MongoDB, trilha de auditoria, o pipeline de ingestão/normalização de eventos, o
-laboratório de simulação e o motor de detecção — ver seções "Autenticação e
-Autorização", "Persistência", "Ingestão e Normalização de Eventos", "Laboratório de
-Simulação" e "Motor de Detecção" abaixo); os demais módulos ainda têm apenas o
+`simulation`, `detection`, `risk` e `logaudit` já possuem lógica real (autenticação, RBAC,
+persistência em MongoDB, trilha de auditoria, o pipeline de ingestão/normalização de
+eventos, o laboratório de simulação, os motores de detecção e de risco e a auditoria
+automatizada de logs — ver as seções correspondentes abaixo); os demais módulos ainda têm apenas o
 esqueleto de pacotes documentado, pronto para receber a implementação funcional das
 fases seguintes (ver [docs/roadmap.md](../docs/roadmap.md)).
 
@@ -124,6 +124,7 @@ curl -s -X POST http://localhost:8080/api/v1/auth/logout \
 |---------|--------------------|
 | `/api/v1/auth/**`, `/actuator/health`, `/v3/api-docs/**`, `/swagger-ui/**` | Público |
 | `/api/v1/admin/**` | `IT_ADMIN` |
+| `/api/v1/audit/log-audits/**` (auditoria automatizada de logs) | `AUDITOR`, `SOC_MANAGER` |
 | `/api/v1/audit/**` | `AUDITOR` |
 | `/api/v1/soc/**` | `SOC_ANALYST`, `SOC_MANAGER` |
 | qualquer outra rota | Qualquer usuário autenticado |
@@ -305,6 +306,48 @@ curl -s http://localhost:8080/api/v1/risk/assessments/<assessmentId> -H "Authori
 A cadeia simulação → ingestão → normalização → detecção → risco é validada ponta a ponta
 em `RiskEndToEndIntegrationTest` (módulo `app`).
 
+## Auditoria Automatizada de Logs (`logaudit`)
+
+Recebe logs heterogêneos (firewall netfilter/iptables, DHCP, JSON Lines no padrão ECS de
+VPN/AD/NetFlow e o inventário de ativos em CSV) e gera um relatório de auditoria completo.
+O relatório traz 14 detectores mapeados a MITRE ATT&CK, Cyber Kill Chain, ISO/IEC
+27001:2022 e NIST CSF 2.0, matriz de risco 5×5, 10 KRIs, plano de ação 5W2H, linha do
+tempo e a atividade por usuário (data, hora, local, IP, porta, MAC, VLAN). Exporta em
+HTML, Markdown, JSON, CSV e NDJSON ECS. Ver
+[ADR-016](../docs/adr/ADR-016-auditoria-automatizada-de-logs.md).
+
+```bash
+# Gerar a auditoria do conjunto sintetico (uma intrusao completa) - perfil AUDITOR ou SOC_MANAGER
+curl -s -X POST http://localhost:8080/api/v1/audit/log-audits/sample -H "Authorization: Bearer <accessToken>"
+
+# Auditar arquivos proprios
+curl -s -X POST http://localhost:8080/api/v1/audit/log-audits -H "Authorization: Bearer <accessToken>" \
+  -F "files=@firewall.log" -F "files=@auth.jsonl" -F "files=@asset-inventory.csv"
+
+# Listar e baixar
+curl -s http://localhost:8080/api/v1/audit/log-audits -H "Authorization: Bearer <accessToken>"
+curl -s http://localhost:8080/api/v1/audit/log-audits/<reportId>/report.html -H "Authorization: Bearer <accessToken>" -o auditoria.html
+# Tambem: /report.md, /records.csv (planilha de evidencias), /records.ndjson (ECS, para SIEM)
+```
+
+**Agendamento:** com `coopshield.logaudit.schedule.enabled=true` (ligado no perfil `local`,
+a cada 15 minutos), tudo o que for copiado para `./data/log-audit/inbox` é auditado. O pacote
+do relatório vai para `./data/log-audit/outbox/<data>-<id>/` e os arquivos auditados são
+movidos para `./data/log-audit/archive/`.
+
+**CLI (sem Spring/MongoDB/Kafka)**, para cron, servidor de logs ou pipeline de CI. Sai com
+código 2 quando há achado alto ou crítico:
+
+```bash
+cd backend && mvn -q -pl logaudit -am package -DskipTests
+java -cp "logaudit/target/classes:$(mvn -q -pl logaudit dependency:build-classpath -Dmdep.outputFile=/dev/stdout)" \
+  com.coopshield.soc.logaudit.infrastructure.cli.LogAuditCli --input /caminho/dos/logs --output ./auditoria
+# ou: --sample --write-sample-logs ./logs   (gera e audita o conjunto sintetico)
+```
+
+Os logs de exemplo e o relatório gerado a partir deles estão versionados em
+[`samples/log-audit/`](../samples/log-audit/).
+
 ## Build e Testes
 
 ```bash
@@ -312,12 +355,12 @@ cd backend
 mvn verify
 ```
 
-Isso compila todos os 16 módulos (14 de domínio + `sharedkernel` + `app`) e executa os
+Isso compila todos os 17 módulos (15 de domínio + `sharedkernel` + `app`) e executa os
 testes JUnit 5/Mockito/AssertJ de cada módulo: domínio, aplicação, infraestrutura, os
 testes de persistência MongoDB via Testcontainers (`identity`, `audit`,
-`eventnormalization`, `simulation`, `detection`, `risk`), os testes do pipeline de eventos via
+`eventnormalization`, `simulation`, `detection`, `risk`, `logaudit`), os testes do pipeline de eventos via
 Kafka+MongoDB reais (`eventingestion`, `eventnormalization`, `simulation`, `detection`, `risk`)
-e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção/risco no módulo
+e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção/risco/auditoria de logs no módulo
 `app` (também via Testcontainers, ver `AbstractIntegrationTest`). **Docker precisa
 estar em execução** para os testes de Testcontainers; sem Docker disponível, use
 `mvn verify -Dtest='!*MongoUserRepositoryTest,!*MongoAuditLogTest,!*MongoRefreshTokenRepositoryTest,!*IntegrationTest' -DfailIfNoTests=false -pl '!app'`

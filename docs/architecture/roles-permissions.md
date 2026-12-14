@@ -31,6 +31,7 @@ Autorização), junto ao código de autorização. A visão conceitual desta fas
 | Visualizar regras de detecção | ✔ | ✔ | ✘ | ✘ | ✘ | ✔ |
 | Solicitar destokenização | ✔ (com justificativa) | ✔ (com justificativa) | ✘ | ✘ | ✘ | ✔ (com justificativa) |
 | Consultar trilha de auditoria | ✘ | ✔ | ✘ | ✘ | ✘ | ✔ |
+| Gerar/consultar auditoria automatizada de logs (`/api/v1/audit/log-audits`) | ✘ | ✔ | ✘ | ✘ | ✘ | ✔ |
 | Executar laboratório de simulação | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
 | Ações administrativas fictícias (contas/permissões) | ✘ | ✘ | ✘ | ✘ | ✔ | ✘ |
 | Operações fictícias de atendimento/unidade | ✘ | ✘ | ✔ | ✔ | ✘ | ✘ |
