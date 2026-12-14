@@ -55,10 +55,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npm run fetch:threats
 
-      - name: Lint, type-check and build
+      - name: Lint, test, type-check and build
         working-directory: frontend
         run: |
           npm run lint
+          npm test
           npm run build
 
       - name: Configure Pages
