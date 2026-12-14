@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/', label: 'Início', end: true },
   { to: '/auditoria', label: 'Auditoria de logs' },
   { to: '/risco', label: 'Risco & KRIs' },
+  { to: '/ameacas', label: 'Ameaças ao vivo' },
   { to: '/ataque', label: 'Anatomia do ataque' },
   { to: '/arquitetura', label: 'Arquitetura' },
   { to: '/sobre', label: 'Sobre' },

@@ -6,6 +6,7 @@ import { AttackPage } from './pages/AttackPage';
 import { AuditPage } from './pages/AuditPage';
 import { HomePage } from './pages/HomePage';
 import { RiskPage } from './pages/RiskPage';
+import { ThreatsPage } from './pages/ThreatsPage';
 
 function NotFound() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="auditoria" element={<AuditPage />} />
         <Route path="risco" element={<RiskPage />} />
+        <Route path="ameacas" element={<ThreatsPage />} />
         <Route path="ataque" element={<AttackPage />} />
         <Route path="arquitetura" element={<ArchitecturePage />} />
         <Route path="sobre" element={<AboutPage />} />
