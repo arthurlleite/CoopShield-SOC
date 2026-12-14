@@ -1,0 +1,164 @@
+name: Security
+
+# Gates de seguranca do pipeline (RNF-09): segredo detectado, dependencia vulneravel,
+# vulnerabilidade alta/critica nos SBOMs ou na imagem do backend e ma configuracao de
+# container falham o workflow. A analise estatica (SAST) fica em codeql.yml.
+# Ver docs/devsecops.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Toda segunda-feira: pega CVEs novas em dependencias que nao mudaram.
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  secrets:
+    name: Segredos (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # A action lista os commits do PR pela API para varrer so o que e novo.
+      pull-requests: read
+    steps:
+      - name: Checkout (historico completo)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Em push/PR varre os commits novos; no agendamento e no disparo manual, o
+      # historico inteiro. Excecoes pontuais em .gitleaks.toml.
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+
+  dependency-review:
+    name: Revisao de dependencias (PR)
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Dependency review
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
+
+  sbom-and-vulnerabilities:
+    name: SBOM e vulnerabilidades (CycloneDX + Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Backend SBOM (CycloneDX, reactor agregado)
+        working-directory: backend
+        run: mvn --batch-mode --no-transfer-progress cyclonedx:makeAggregateBom
+
+      - name: Frontend SBOM (CycloneDX, dependencias de producao)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run sbom
+
+      - name: Upload SBOMs
+        uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: |
+            backend/target/coopshield-soc-backend-bom.json
+            backend/target/coopshield-soc-backend-bom.xml
+            frontend/sbom/frontend-bom.json
+          if-no-files-found: error
+          retention-days: 90
+
+      # Vulnerabilidades das dependencias Java pelas versoes exatas resolvidas no SBOM
+      # (o Trivy nao resolve sozinho um reactor Maven multi-modulo).
+      - name: Trivy - dependencias do backend (SBOM)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: sbom
+          scan-ref: backend/target/coopshield-soc-backend-bom.json
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          trivyignores: .trivyignore
+
+      # Lockfile do frontend (inclui dependencias de desenvolvimento), segredos e
+      # ma configuracao dos Dockerfiles.
+      - name: Trivy - repositorio (dependencias npm, segredos, Dockerfiles)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          skip-dirs: frontend/node_modules,backend/target
+          skip-files: backend/pom.xml,backend/**/pom.xml
+          trivyignores: .trivyignore
+          skip-setup-trivy: true
+
+  backend-image:
+    name: Imagem Docker do backend (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build image
+        run: docker build --tag coopshield-soc-backend:ci backend
+
+      # Gate: vulnerabilidade CRITICA com correcao disponivel (sistema ou bibliotecas).
+      - name: Trivy - imagem (gate CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: coopshield-soc-backend:ci
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          trivyignores: .trivyignore
+
+      # Informativo: HIGH da imagem base aparecem e somem conforme a distribuicao
+      # publica correcoes; ficam no log sem bloquear o merge.
+      - name: Trivy - imagem (relatorio HIGH)
+        if: ${{ !cancelled() }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: coopshield-soc-backend:ci
+          severity: HIGH
+          exit-code: '0'
+          trivyignores: .trivyignore
+          skip-setup-trivy: true
