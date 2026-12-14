@@ -4,7 +4,8 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import landPoints from '../data/land-points.json';
-import { HQ, type GeoOrigin } from '../lib/geo';
+import { HQ } from '../lib/geo';
+import type { ArcTone, GlobeArc, GlobeData, GlobeHotspot } from '../lib/globe';
 
 const R = 1;
 
@@ -47,8 +48,10 @@ function LandDots() {
             vec4 mv = modelViewMatrix * vec4(position, 1.0);
             vec3 n = normalize(normalMatrix * normalize(position));
             vFacing = clamp(dot(n, normalize(-mv.xyz)), 0.0, 1.0);
-            vTwinkle = 0.75 + 0.25 * sin(uTime * 1.6 + seed * 40.0);
-            gl_PointSize = (2.2 + seed * 1.2) * uPixelRatio * (3.0 / -mv.z);
+            // Brilho estavel por ponto (sem cintilar): variacao fixa pela semente.
+            vTwinkle = 0.85 + 0.15 * seed;
+            // Tamanho minimo de ~2.5px evita serrilhado/piscar ao girar.
+            gl_PointSize = max(2.5 * uPixelRatio, (2.6 + seed * 0.8) * uPixelRatio * (3.0 / -mv.z));
             gl_Position = projectionMatrix * mv;
           }`,
         fragmentShader: /* glsl */ `
@@ -60,7 +63,7 @@ function LandDots() {
             vec3 teal = vec3(0.21, 0.88, 0.78);
             vec3 blue = vec3(0.20, 0.55, 0.93);
             vec3 color = mix(blue, teal, vFacing);
-            float alpha = smoothstep(0.5, 0.15, d) * (0.15 + 0.85 * pow(vFacing, 1.4)) * vTwinkle;
+            float alpha = smoothstep(0.5, 0.2, d) * (0.15 + 0.85 * pow(vFacing, 1.4)) * vTwinkle;
             gl_FragColor = vec4(color, alpha);
           }`,
       }),
@@ -109,23 +112,31 @@ function Atmosphere() {
   );
 }
 
-/** Arco animado de uma origem ate a sede: tubo com pulso viajando e um "pacote". */
-function Arc({ origin, index }: { origin: GeoOrigin; index: number }) {
+const TONES: Record<ArcTone, { line: string; packet: [number, number, number]; origin: [number, number, number] }> = {
+  hostile: { line: '#ff4d5e', packet: [3, 0.9, 1], origin: [2.2, 0.5, 0.6] },
+  live: { line: '#ff7a45', packet: [3, 1.5, 0.6], origin: [2.4, 0.9, 0.4] },
+  legit: { line: '#36e0c8', packet: [0.9, 3, 2.6], origin: [0.4, 2.2, 1.9] },
+};
+
+/** Arco animado origem -> destino: tubo com pulso viajando e um "pacote" brilhante. */
+function Arc({ arc, index }: { arc: GlobeArc; index: number }) {
   const packet = useRef<THREE.Mesh>(null);
+  const tone = TONES[arc.tone];
+  const speed = 0.18 + arc.weight * 0.22;
   const { curve, geometry, material } = useMemo(() => {
-    const start = toVector(origin.lat, origin.lon, R * 1.005);
-    const end = toVector(HQ.lat, HQ.lon, R * 1.005);
+    const start = toVector(arc.from.lat, arc.from.lon, R * 1.005);
+    const end = toVector(arc.to.lat, arc.to.lon, R * 1.005);
     const distance = start.distanceTo(end);
-    const mid = start.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(R + distance * 0.42);
+    const lift = R + distance * 0.42;
+    const mid = start.clone().add(end).multiplyScalar(0.5).normalize().multiplyScalar(lift);
     const c1 = start.clone().lerp(mid, 0.66).normalize().multiplyScalar(R + distance * 0.32);
     const c2 = end.clone().lerp(mid, 0.66).normalize().multiplyScalar(R + distance * 0.32);
     const bez = new THREE.CubicBezierCurve3(start, c1, c2, end);
-    const color = new THREE.Color(origin.hostile ? '#ff4d5e' : '#36e0c8');
     const mat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uColor: { value: color }, uOffset: { value: index * 0.37 } },
+      uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(tone.line) }, uOffset: { value: index * 0.37 }, uSpeed: { value: speed } },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
         void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -133,41 +144,76 @@ function Arc({ origin, index }: { origin: GeoOrigin; index: number }) {
         uniform float uTime;
         uniform vec3 uColor;
         uniform float uOffset;
+        uniform float uSpeed;
         varying vec2 vUv;
         void main() {
-          float head = fract(uTime * 0.28 + uOffset);
+          float head = fract(uTime * uSpeed + uOffset);
           float trail = smoothstep(head - 0.35, head, vUv.x) * step(vUv.x, head);
-          float base = 0.18;
-          float a = base + trail * 1.4;
-          gl_FragColor = vec4(uColor * (0.6 + trail * 1.8), a);
+          gl_FragColor = vec4(uColor * (0.6 + trail * 1.8), 0.16 + trail * 1.3);
         }`,
     });
-    return { curve: bez, geometry: new THREE.TubeGeometry(bez, 96, 0.0042, 8, false), material: mat };
-  }, [origin, index]);
+    const radius = 0.0028 + arc.weight * 0.0034;
+    return { curve: bez, geometry: new THREE.TubeGeometry(bez, 96, radius, 8, false), material: mat };
+  }, [arc, index, tone.line, speed]);
+
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
 
   useFrame(({ clock }) => {
     material.uniforms.uTime.value = clock.elapsedTime;
-    const head = (clock.elapsedTime * 0.28 + index * 0.37) % 1;
-    packet.current?.position.copy(curve.getPointAt(head));
+    packet.current?.position.copy(curve.getPointAt((clock.elapsedTime * speed + index * 0.37) % 1));
   });
 
-  const start = curve.getPoint(0);
   return (
     <group>
       <mesh geometry={geometry} material={material} />
       <mesh ref={packet}>
-        <sphereGeometry args={[0.014, 12, 12]} />
-        <meshBasicMaterial color={origin.hostile ? '#ff8a94' : '#9ff5e8'} toneMapped={false} />
+        <sphereGeometry args={[0.011 + arc.weight * 0.006, 12, 12]} />
+        <meshBasicMaterial color={tone.packet} toneMapped={false} />
       </mesh>
-      <mesh position={start}>
-        <sphereGeometry args={[origin.hostile ? 0.022 : 0.016, 16, 16]} />
-        <meshBasicMaterial color={origin.hostile ? '#ff4d5e' : '#36e0c8'} toneMapped={false} />
+      <mesh position={curve.getPoint(0)}>
+        <sphereGeometry args={[0.012 + arc.weight * 0.01, 16, 16]} />
+        <meshBasicMaterial color={tone.origin} toneMapped={false} />
       </mesh>
     </group>
   );
 }
 
-/** Anel pulsante na sede (alvo). */
+/** Coluna de luz num pais de origem: altura proporcional ao volume de ataques. */
+function Hotspot({ spot }: { spot: GlobeHotspot }) {
+  const ring = useRef<THREE.Mesh>(null);
+  const { position, quaternion } = useMemo(() => {
+    const p = toVector(spot.lat, spot.lon, R);
+    return { position: p, quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize()) };
+  }, [spot.lat, spot.lon]);
+  const height = 0.025 + spot.intensity * 0.17;
+  const phase = (spot.lat * 13 + spot.lon * 7) % 1;
+  useFrame(({ clock }) => {
+    if (!ring.current) return;
+    const t = (clock.elapsedTime * 0.5 + phase + 1) % 1;
+    ring.current.scale.setScalar(1 + t * 2.4);
+    (ring.current.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.8;
+  });
+  return (
+    <group position={position} quaternion={quaternion}>
+      <mesh position={[0, height / 2, 0]}>
+        <cylinderGeometry args={[0.0018, 0.0055, height, 10, 1, true]} />
+        <meshBasicMaterial color={[1.9, 0.55 + spot.intensity * 0.45, 0.3]} toneMapped={false} transparent opacity={0.85} />
+      </mesh>
+      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
+        <ringGeometry args={[0.009, 0.012, 32]} />
+        <meshBasicMaterial color={[2.2, 0.8, 0.4]} transparent toneMapped={false} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Anel pulsante na sede (alvo do cenario). */
 function HqBeacon() {
   const ring = useRef<THREE.Mesh>(null);
   const position = useMemo(() => toVector(HQ.lat, HQ.lon, R * 1.006), []);
@@ -182,50 +228,55 @@ function HqBeacon() {
     <group position={position} quaternion={quaternion}>
       <mesh>
         <circleGeometry args={[0.024, 32]} />
-        <meshBasicMaterial color="#ffffff" toneMapped={false} />
+        <meshBasicMaterial color={[2.4, 2.4, 2.4]} toneMapped={false} />
       </mesh>
       <mesh ref={ring}>
         <ringGeometry args={[0.03, 0.036, 48]} />
-        <meshBasicMaterial color="#36e0c8" transparent toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={[0.5, 2.6, 2.2]} transparent toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
 }
 
-function Globe({ origins, animate }: { origins: GeoOrigin[]; animate: boolean }) {
+function Globe({ data, animate, framing }: { data: GlobeData; animate: boolean; framing: 'hero' | 'center' }) {
   const group = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
+  const spinAngle = useRef(0);
   const { size } = useThree();
   const compact = size.width < 760;
-  const base = useMemo(() => (compact ? { x: 0, y: 0.62, s: 0.7 } : { x: 1.2, y: 0.05, s: 0.9 }), [compact]);
+  const base = useMemo(() => {
+    if (framing === 'center') return { x: 0, y: 0, s: compact ? 0.82 : 1 };
+    return compact ? { x: 0, y: 0.62, s: 0.7 } : { x: 1.2, y: 0.05, s: 0.9 };
+  }, [compact, framing]);
 
   useEffect(() => {
     if (!animate) return;
-    // O canvas fica atras do texto: o mouse e lido na janela inteira.
+    // O canvas pode ficar atras do texto: o mouse e lido na janela inteira.
     const onMove = (e: PointerEvent) => {
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
     };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onMove);
   }, [animate]);
 
   useFrame(({ clock }, delta) => {
     const g = group.current;
     if (!g) return;
     const t = animate ? clock.elapsedTime : 0;
-    // Progresso da rolagem dentro do hero (0 = topo, 1 = uma tela abaixo).
-    const scroll = animate ? Math.min(1, window.scrollY / window.innerHeight) : 0;
-    // Enquadra America do Sul + Atlantico + Europa; balanco lento, paralaxe do mouse
-    // e, ao rolar, o globo gira para a Europa, sobe e se afasta.
-    const targetY = THREE.MathUtils.degToRad(-72) + Math.sin(t * 0.12) * 0.3 + pointer.current.x * 0.22 - scroll * 0.9;
-    const targetX = THREE.MathUtils.degToRad(8) + pointer.current.y * 0.12 + scroll * 0.35;
+    const scroll = animate && framing === 'hero' ? Math.min(1, window.scrollY / window.innerHeight) : 0;
+    if (animate && data.spin) spinAngle.current += delta * 0.06;
+    // Cenario: enquadra America do Sul + Atlantico + Europa. Ao vivo: gira devagar.
+    const baseY = data.spin ? THREE.MathUtils.degToRad(-60) - spinAngle.current : THREE.MathUtils.degToRad(-72) + Math.sin(t * 0.12) * 0.3;
+    const targetY = baseY + pointer.current.x * 0.22 - scroll * 0.9;
+    const targetX = THREE.MathUtils.degToRad(data.spin ? 18 : 8) + pointer.current.y * 0.12 + scroll * 0.35;
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetY, 3, delta);
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, targetX, 3, delta);
     g.position.x = THREE.MathUtils.damp(g.position.x, base.x - (compact ? 0 : scroll * 0.6), 4, delta);
     g.position.y = THREE.MathUtils.damp(g.position.y, base.y + scroll * 0.9, 4, delta);
     g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, base.s * (1 - scroll * 0.25), 4, delta));
   });
+
   return (
     <group ref={group} position={[base.x, base.y, 0]} scale={base.s}>
       <mesh>
@@ -234,27 +285,32 @@ function Globe({ origins, animate }: { origins: GeoOrigin[]; animate: boolean })
       </mesh>
       <LandDots />
       <Atmosphere />
-      <HqBeacon />
-      {origins.map((origin, i) => (
-        <Arc key={origin.key} origin={origin} index={i} />
+      {data.showHq && <HqBeacon />}
+      {data.hotspots.map((spot) => (
+        <Hotspot key={spot.id} spot={spot} />
+      ))}
+      {data.arcs.map((arc, i) => (
+        <Arc key={arc.id} arc={arc} index={i} />
       ))}
     </group>
   );
 }
 
-export default function GlobeScene({ origins, animate }: { origins: GeoOrigin[]; animate: boolean }) {
+export default function GlobeScene({ data, animate, framing = 'hero' }: { data: GlobeData; animate: boolean; framing?: 'hero' | 'center' }) {
   return (
     <Canvas
       camera={{ position: [0, 0, 3.4], fov: 42 }}
       dpr={[1, 1.75]}
+      resize={{ debounce: { scroll: 0, resize: 250 } }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       frameloop={animate ? 'always' : 'demand'}
       aria-hidden="true"
     >
-      <Stars radius={60} depth={40} count={1800} factor={2.2} saturation={0} fade speed={animate ? 0.4 : 0} />
-      <Globe origins={origins} animate={animate} />
+      <Stars radius={60} depth={40} count={1400} factor={2.4} saturation={0} fade speed={0} />
+      <Globe data={data} animate={animate} framing={framing} />
       <EffectComposer>
-        <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.25} luminanceSmoothing={0.3} />
+        {/* Limiar alto: so arcos, colunas e pacotes (cores HDR) brilham; os pontos dos continentes nao. */}
+        <Bloom mipmapBlur intensity={1.1} luminanceThreshold={0.95} luminanceSmoothing={0.1} />
       </EffectComposer>
     </Canvas>
   );
