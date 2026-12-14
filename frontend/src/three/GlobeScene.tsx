@@ -259,7 +259,9 @@ function Globe({ data, animate, framing }: { data: GlobeData; animate: boolean; 
   const group = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
   const spinAngle = useRef(0);
-  const { size } = useThree();
+  // Rotacao feita pelo usuario (arrastar), somada ao movimento automatico, com inercia.
+  const drag = useRef({ active: false, id: -1, x: 0, y: 0, yaw: 0, pitch: 0, vYaw: 0, vPitch: 0, touch: false });
+  const { size, gl } = useThree();
   const compact = size.width < 760;
   const base = useMemo(() => {
     if (framing === 'center') return { x: 0, y: 0, s: compact ? 0.82 : 1 };
@@ -277,18 +279,79 @@ function Globe({ data, animate, framing }: { data: GlobeData; animate: boolean; 
     return () => window.removeEventListener('pointermove', onMove);
   }, [animate]);
 
+  useEffect(() => {
+    const el = gl.domElement;
+    // pan-y: no celular, arrastar na horizontal gira o globo e na vertical continua rolando a pagina.
+    el.style.touchAction = 'pan-y';
+    el.style.cursor = 'grab';
+    const d = drag.current;
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      d.active = true;
+      d.id = e.pointerId;
+      d.x = e.clientX;
+      d.y = e.clientY;
+      d.vYaw = 0;
+      d.vPitch = 0;
+      d.touch = e.pointerType !== 'mouse';
+      el.setPointerCapture(e.pointerId);
+      el.style.cursor = 'grabbing';
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!d.active || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x;
+      const dy = e.clientY - d.y;
+      d.x = e.clientX;
+      d.y = e.clientY;
+      // Sensibilidade proporcional ao tamanho do canvas: meia largura arrastada ~ meia volta.
+      const k = Math.PI / Math.max(320, el.clientWidth);
+      d.vYaw = dx * k;
+      d.vPitch = d.touch ? 0 : dy * k;
+      d.yaw += d.vYaw;
+      d.pitch = THREE.MathUtils.clamp(d.pitch + d.vPitch, -1.1, 1.1);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId !== d.id) return;
+      d.active = false;
+      el.style.cursor = 'grab';
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    };
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+    };
+  }, [gl]);
+
   useFrame(({ clock }, delta) => {
     const g = group.current;
     if (!g) return;
+    const d = drag.current;
+    if (!d.active) {
+      // Inercia: o globo continua girando um pouco depois de soltar e desacelera.
+      const friction = Math.pow(0.9, delta * 60);
+      d.vYaw *= friction;
+      d.vPitch *= friction;
+      d.yaw += d.vYaw;
+      d.pitch = THREE.MathUtils.clamp(d.pitch + d.vPitch, -1.1, 1.1);
+    }
     const t = animate ? clock.elapsedTime : 0;
     const scroll = animate && framing === 'hero' ? Math.min(1, window.scrollY / window.innerHeight) : 0;
-    if (animate && data.spin) spinAngle.current += delta * 0.06;
+    if (animate && data.spin && !d.active) spinAngle.current += delta * 0.06;
     // Cenario: enquadra America do Sul + Atlantico + Europa. Ao vivo: gira devagar.
     const baseY = data.spin ? THREE.MathUtils.degToRad(-60) - spinAngle.current : THREE.MathUtils.degToRad(-72) + Math.sin(t * 0.12) * 0.3;
-    const targetY = baseY + pointer.current.x * 0.22 - scroll * 0.9;
-    const targetX = THREE.MathUtils.degToRad(data.spin ? 18 : 8) + pointer.current.y * 0.12 + scroll * 0.35;
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetY, 3, delta);
-    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, targetX, 3, delta);
+    // Enquanto arrasta, o paralaxe do mouse sai de cena para nao brigar com a mao do usuario.
+    const parallax = d.active ? 0 : 1;
+    const targetY = baseY + d.yaw + pointer.current.x * 0.22 * parallax - scroll * 0.9;
+    const targetX = THREE.MathUtils.degToRad(data.spin ? 18 : 8) + d.pitch + pointer.current.y * 0.12 * parallax + scroll * 0.35;
+    const follow = d.active ? 14 : 3;
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetY, follow, delta);
+    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, targetX, follow, delta);
     g.position.x = THREE.MathUtils.damp(g.position.x, base.x - (compact ? 0 : scroll * 0.6), 4, delta);
     g.position.y = THREE.MathUtils.damp(g.position.y, base.y + scroll * 0.9, 4, delta);
     g.scale.setScalar(THREE.MathUtils.damp(g.scale.x, base.s * (1 - scroll * 0.25), 4, delta));
