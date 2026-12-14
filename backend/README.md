@@ -70,7 +70,7 @@ O perfil `local` aponta, por padrão, para `mongodb://localhost:27017` e
 
 A aplicação sobe em `http://localhost:8080`, com:
 
-- Health check: `GET /actuator/health`
+- Health check: `GET /actuator/health` (probes: `/actuator/health/liveness` e `/actuator/health/readiness`)
 - Documentação OpenAPI: `GET /v3/api-docs`
 - Swagger UI: `GET /swagger-ui.html`
 - Autenticação: `POST /api/v1/auth/login`, `/refresh`, `/logout` (ver abaixo)
@@ -123,6 +123,7 @@ curl -s -X POST http://localhost:8080/api/v1/auth/logout \
 | Prefixo | Perfis permitidos |
 |---------|--------------------|
 | `/api/v1/auth/**`, `/actuator/health`, `/v3/api-docs/**`, `/swagger-ui/**` | Público |
+| `/actuator/prometheus` | Público, mas só exposto no perfil `docker`, na porta de gerenciamento interna `9091` (não publicada no host) |
 | `/api/v1/admin/**` | `IT_ADMIN` |
 | `/api/v1/audit/log-audits/**` (auditoria automatizada de logs) | `AUDITOR`, `SOC_MANAGER` |
 | `/api/v1/audit/**` | `AUDITOR` |
@@ -348,6 +349,36 @@ java -cp "logaudit/target/classes:$(mvn -q -pl logaudit dependency:build-classpa
 Os logs de exemplo e o relatório gerado a partir deles estão versionados em
 [`samples/log-audit/`](../samples/log-audit/).
 
+## Observabilidade (Fase 11)
+
+Decisões em [ADR-019](../docs/adr/ADR-019-observabilidade.md). Com `docker compose up`
+(em `infrastructure/`) sobem, além do backend:
+
+| Serviço | Endereço | Para quê |
+|---------|----------|----------|
+| Grafana | http://localhost:3000 | Painel "CoopShield SOC — Operação" provisionado (login em `GRAFANA_ADMIN_USER`/`GRAFANA_ADMIN_PASSWORD` do `.env`) |
+| Prometheus | http://localhost:9090 | Métricas e regras de alerta (`/alerts`) |
+| Jaeger | http://localhost:16686 | Traces OpenTelemetry da API e do pipeline Kafka |
+
+- **Métricas do pipeline:** o módulo `observability` lê os tópicos de segurança com um
+  consumer group próprio e publica `coopshield_pipeline_*_total` por etapa,
+  `coopshield_risk_score` e `coopshield_pipeline_last_message_seconds`. Rótulos só de
+  uma lista permitida e sanitizados: ator, IP ou CPF nunca viram série no Prometheus.
+- **Métricas da plataforma:** latência e status HTTP (histograma, SLO 100 ms–1 s), JVM,
+  CPU, pool do MongoDB e consumidores Kafka, todas com o rótulo `application`.
+- **Probes:** `liveness` só depende do estado interno; `readiness` inclui MongoDB e
+  Kafka.
+- **Correlação:** toda resposta traz `X-Correlation-Id` (o recebido, se for UUID válido,
+  ou um novo); todo log traz `[traceId,spanId,correlationId]`. No perfil `docker` os
+  logs saem em JSON ECS.
+- **Traces:** definidos por `MANAGEMENT_OTLP_TRACING_ENDPOINT` (o compose aponta para o
+  Jaeger) e `TRACING_SAMPLING_PROBABILITY` (padrão `1.0`).
+
+```bash
+# Dentro da rede do compose (a porta 9091 nao e publicada no host):
+docker compose exec prometheus wget -qO- http://backend:9091/actuator/prometheus | grep coopshield_
+```
+
 ## Build e Testes
 
 ```bash
@@ -383,7 +414,8 @@ docker run -p 8080:8080 -e SPRING_PROFILES_ACTIVE=docker coopshield-soc-backend
 ```
 
 A imagem usa build multi-stage (Maven + JDK 21 para build, JRE 21 para runtime), roda
-com usuário não privilegiado e expõe um `HEALTHCHECK` sobre `/actuator/health`.
+com usuário não privilegiado e expõe um `HEALTHCHECK` sobre `/actuator/health/liveness`,
+na porta de gerenciamento quando `MANAGEMENT_SERVER_PORT` está definida (perfil `docker`).
 
 ## Limitações desta Fase
 

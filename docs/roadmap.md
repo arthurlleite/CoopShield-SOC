@@ -25,6 +25,13 @@
 | 13 | GitHub Pages e modo demonstração | Publicação do front-end estático, DEMO_MODE completo, validação de base path/roteamento |
 | 14 | Documentação, validação e entrega final | Consolidação de toda a documentação, validação end-to-end, revisão final de segurança |
 
+### Fase 11 concluída: observabilidade
+
+Métricas do pipeline e da plataforma no formato Prometheus, probes de liveness e
+readiness (com MongoDB e Kafka), correlation ID e traces OpenTelemetry, logs estruturados
+em ECS e a pilha Prometheus + Grafana (painel provisionado) + Jaeger no docker-compose.
+Decisões em [ADR-019](adr/ADR-019-observabilidade.md).
+
 ### Entrega adicional: auditoria automatizada de logs e GRC
 
 Fora da sequência original, foi entregue o módulo `logaudit`
