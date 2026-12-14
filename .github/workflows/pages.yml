@@ -1,7 +1,9 @@
 name: GitHub Pages
 
 # Publica o site (frontend em modo demonstracao, sem backend) a cada push na main
-# que altere o frontend ou o relatorio de exemplo.
+# que altere o frontend ou o relatorio de exemplo, e de hora em hora para renovar
+# o snapshot de ameacas reais do globo. O snapshot vai so para o artefato do
+# Pages: nada e commitado pelo CI.
 on:
   push:
     branches: [main]
@@ -9,6 +11,8 @@ on:
       - 'frontend/**'
       - 'samples/log-audit/**'
       - '.github/workflows/pages.yml'
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -40,6 +44,16 @@ jobs:
       - name: Sync sample report
         working-directory: frontend
         run: npm run sync:data
+
+      - name: Fetch live threat intel
+        working-directory: frontend
+        # Falha de uma fonte externa nao derruba o deploy: o script mantem o
+        # snapshot anterior e o site continua no ar.
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run fetch:threats
 
       - name: Lint, type-check and build
         working-directory: frontend
