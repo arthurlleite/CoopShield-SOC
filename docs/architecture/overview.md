@@ -137,7 +137,7 @@ sequenceDiagram
 | `accesscontrol` | Autorização por perfil (RBAC), verificação de permissões nos demais módulos |
 | `eventingestion` | Recepção e validação inicial de eventos brutos (API/Kafka) — real desde a Fase 4 |
 | `eventnormalization` | Normalização de eventos para o modelo comum — real desde a Fase 4 |
-| `dataprotection` | Classificação, tokenização, mascaramento e controle de destokenização |
+| `dataprotection` | Classificação, tokenização, mascaramento e controle de destokenização — real desde a Fase 9 ([ADR-018](../adr/ADR-018-protecao-de-dados-implementacao.md)) |
 | `detection` | Carregamento de regras YAML e avaliação contra eventos normalizados — real desde a Fase 6 |
 | `risk` | Cálculo de pontuação de risco explicável (severidade, tática MITRE, excedente de volume, reincidência do ator) — real desde a Fase 7 |
 | `alert` | Ciclo de vida de alertas |

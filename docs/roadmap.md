@@ -25,6 +25,14 @@
 | 13 | GitHub Pages e modo demonstração | Publicação do front-end estático, DEMO_MODE completo, validação de base path/roteamento |
 | 14 | Documentação, validação e entrega final | Consolidação de toda a documentação, validação end-to-end, revisão final de segurança |
 
+### Fase 9 concluída: proteção de dados
+
+O módulo `dataprotection` classifica e tokeniza dados sensíveis antes da persistência e
+da publicação, mascara valores para exibição e controla a destokenização por perfil,
+justificativa e limite por ator, com auditoria de toda tentativa. Os testes cobrem a
+ausência de dado sensível em log, auditoria, MongoDB e Kafka. Ver
+[ADR-018](adr/ADR-018-protecao-de-dados-implementacao.md).
+
 ### Fase 11 concluída: observabilidade
 
 Métricas do pipeline e da plataforma no formato Prometheus, probes de liveness e
