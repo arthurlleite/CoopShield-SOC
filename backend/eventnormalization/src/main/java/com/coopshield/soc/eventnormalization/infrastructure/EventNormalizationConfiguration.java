@@ -1,5 +1,6 @@
 package com.coopshield.soc.eventnormalization.infrastructure;
 
+import com.coopshield.soc.dataprotection.application.EventDataProtection;
 import com.coopshield.soc.eventnormalization.application.EventNormalizationService;
 import com.coopshield.soc.eventnormalization.application.NormalizedEventPublisher;
 import com.coopshield.soc.eventnormalization.application.NormalizedEventRepository;
@@ -22,15 +23,17 @@ import org.springframework.util.backoff.FixedBackOff;
  * Composicao dos beans do modulo eventnormalization: liga as portas de
  * aplicacao aos adaptadores Kafka/MongoDB, declara os topicos que este
  * modulo produz e configura o error handler de retry/dead-letter do
- * consumidor - ver docs/adr/ADR-013-pipeline-ingestao-normalizacao.md.
+ * consumidor - ver docs/adr/ADR-013-pipeline-ingestao-normalizacao.md. A porta
+ * {@link EventDataProtection} vem do modulo dataprotection (ADR-018).
  */
 @Configuration
 public class EventNormalizationConfiguration {
 
     @Bean
     public EventNormalizationService eventNormalizationService(
-            NormalizedEventRepository repository, NormalizedEventPublisher publisher) {
-        return new EventNormalizationService(repository, publisher);
+            NormalizedEventRepository repository, NormalizedEventPublisher publisher,
+            EventDataProtection dataProtection) {
+        return new EventNormalizationService(repository, publisher, dataProtection);
     }
 
     /**

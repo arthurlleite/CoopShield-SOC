@@ -1,8 +1,11 @@
 package com.coopshield.soc.eventnormalization.application;
 
+import com.coopshield.soc.dataprotection.application.EventDataProtection;
+import com.coopshield.soc.dataprotection.application.ProtectedFields;
+import com.coopshield.soc.dataprotection.domain.LogSafe;
+import com.coopshield.soc.dataprotection.domain.SensitiveField;
 import com.coopshield.soc.eventnormalization.domain.EventNormalizationException;
 import com.coopshield.soc.sharedkernel.event.Actor;
-import com.coopshield.soc.sharedkernel.event.DataClassification;
 import com.coopshield.soc.sharedkernel.event.DeviceContext;
 import com.coopshield.soc.sharedkernel.event.EventEnvelope;
 import com.coopshield.soc.sharedkernel.event.NetworkContext;
@@ -10,31 +13,52 @@ import com.coopshield.soc.sharedkernel.event.Outcome;
 import com.coopshield.soc.sharedkernel.event.Target;
 import com.coopshield.soc.sharedkernel.identifiers.CorrelationId;
 import com.coopshield.soc.sharedkernel.identifiers.EventId;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Transforma um evento bruto recebido de {@code security.raw-events} em um
  * {@link EventEnvelope} valido, persiste de forma idempotente e publica em
  * {@code security.normalized-events}.
  *
- * <p><b>Classificacao provisoria:</b> {@code dataClassification} e
- * responsabilidade definitiva do modulo {@code dataprotection} (Fase 9,
- * ainda nao implementado). Ate la, todo evento normalizado recebe
- * {@link DataClassification#INTERNAL} como valor conservador padrao - ver
- * docs/adr/ADR-013-pipeline-ingestao-normalizacao.md.
+ * <p><b>Protecao de dados (Fase 9):</b> antes de construir o envelope, os
+ * campos de texto livre do evento ({@code actor.userId}, {@code actor.unit},
+ * {@code target.resourceId}, {@code device.deviceId} e todo
+ * {@code metadata.*}) passam pela porta {@link EventDataProtection} do
+ * modulo {@code dataprotection}, que classifica o evento e troca valores
+ * sensiveis por tokens deterministicos. Assim {@code security_events} e
+ * {@code security.normalized-events} so recebem tokens (RF-04/RF-05) e
+ * {@code dataClassification} reflete o dado efetivamente encontrado - ver
+ * docs/adr/ADR-018-protecao-de-dados-implementacao.md. O IP de origem
+ * continua pseudonimizado por {@link IpHasher} (formato de
+ * {@code networkContext.ipHash} inalterado desde a Fase 4).
  */
 public class EventNormalizationService {
 
+    private static final Logger log = LoggerFactory.getLogger(EventNormalizationService.class);
+
+    static final String ACTOR_USER_ID = "actor.userId";
+    static final String ACTOR_UNIT = "actor.unit";
+    static final String TARGET_RESOURCE_ID = "target.resourceId";
+    static final String DEVICE_ID = "device.deviceId";
+    static final String METADATA_PREFIX = "metadata.";
+
     private final NormalizedEventRepository repository;
     private final NormalizedEventPublisher publisher;
+    private final EventDataProtection dataProtection;
 
-    public EventNormalizationService(NormalizedEventRepository repository, NormalizedEventPublisher publisher) {
+    public EventNormalizationService(NormalizedEventRepository repository, NormalizedEventPublisher publisher,
+                                     EventDataProtection dataProtection) {
         this.repository = repository;
         this.publisher = publisher;
+        this.dataProtection = Objects.requireNonNull(dataProtection, "dataProtection must not be null");
     }
 
     public void normalize(
@@ -65,26 +89,59 @@ public class EventNormalizationService {
             throw new EventNormalizationException(violations);
         }
 
+        Map<String, String> safeMetadata = metadata == null ? Map.of() : metadata;
+        ProtectedFields protectedFields = dataProtection.protect(
+                fieldsToProtect(actorUserId, actorUnit, targetResourceId, deviceId, safeMetadata));
+
         EventEnvelope envelope = new EventEnvelope(
                 parsedEventId,
                 eventVersion == null || eventVersion.isBlank() ? "1.0" : eventVersion,
                 eventType,
                 timestamp,
                 source,
-                new Actor(actorUserId, actorRole, actorUnit),
-                new Target(targetResourceType, targetResourceId),
+                new Actor(protectedFields.get(ACTOR_USER_ID), actorRole, protectedFields.get(ACTOR_UNIT)),
+                new Target(targetResourceType, protectedFields.get(TARGET_RESOURCE_ID)),
                 action,
                 parsedOutcome,
-                new DeviceContext(deviceId, deviceKnown),
+                new DeviceContext(protectedFields.get(DEVICE_ID), deviceKnown),
                 new NetworkContext(IpHasher.hash(sourceIp), geo == null || geo.isBlank() ? "unknown" : geo),
-                DataClassification.INTERNAL,
+                protectedFields.classification(),
                 parsedCorrelationId,
-                metadata == null ? Map.of() : metadata);
+                protectedMetadata(safeMetadata, protectedFields));
+
+        if (!protectedFields.sensitiveFields().isEmpty() && log.isDebugEnabled()) {
+            log.debug("Event {} classified {} with tokenized fields {}", parsedEventId,
+                    protectedFields.classification(),
+                    protectedFields.sensitiveFields().stream().map(SensitiveField::path).toList());
+        }
 
         boolean newlyPersisted = repository.saveIfAbsent(envelope);
         if (newlyPersisted) {
             publisher.publish(envelope);
         }
+    }
+
+    private static Map<String, String> fieldsToProtect(String actorUserId, String actorUnit, String targetResourceId,
+                                                       String deviceId, Map<String, String> metadata) {
+        Map<String, String> fields = new LinkedHashMap<>();
+        fields.put(ACTOR_USER_ID, actorUserId);
+        if (actorUnit != null) {
+            fields.put(ACTOR_UNIT, actorUnit);
+        }
+        fields.put(TARGET_RESOURCE_ID, targetResourceId);
+        fields.put(DEVICE_ID, deviceId);
+        metadata.forEach((key, value) -> fields.put(METADATA_PREFIX + key, value));
+        return fields;
+    }
+
+    private static Map<String, String> protectedMetadata(Map<String, String> metadata, ProtectedFields protectedFields) {
+        Map<String, String> result = new LinkedHashMap<>();
+        metadata.forEach((key, value) -> {
+            if (key != null && value != null) {
+                result.put(key, protectedFields.get(METADATA_PREFIX + key));
+            }
+        });
+        return result;
     }
 
     private void requireBlank(String value, String fieldName, List<String> violations) {
@@ -101,7 +158,8 @@ public class EventNormalizationService {
         try {
             return parser.apply(value);
         } catch (IllegalArgumentException e) {
-            violations.add(fieldName + " is invalid: '" + value + "'");
+            // A mensagem de violacao vai para log e dead-letter: valor redigido (RNF-02).
+            violations.add(fieldName + " is invalid: '" + LogSafe.redact(value) + "'");
             return null;
         }
     }
