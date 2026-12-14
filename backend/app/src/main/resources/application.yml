@@ -6,6 +6,12 @@ spring:
       # Upload de arquivos de log para a auditoria (POST /api/v1/audit/log-audits).
       max-file-size: 20MB
       max-request-size: 25MB
+  data:
+    mongodb:
+      # Cria na inicializacao os indices declarados com @Indexed/@CompoundIndex (ex.:
+      # users.username e security_events.eventId unicos). Sem isso o Spring Boot nao cria
+      # nenhum indice e as garantias de unicidade/idempotencia ficariam so no papel.
+      auto-index-creation: true
   kafka:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
