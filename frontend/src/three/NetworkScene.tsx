@@ -1,7 +1,7 @@
-import { Html, OrbitControls } from '@react-three/drei';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 
 type Zone = 'internet' | 'edge' | 'dmz' | 'core' | 'lan' | 'bad' | 'siem';
@@ -90,6 +90,58 @@ function Packet({ from, to, color, speed, offset }: { from: string; to: string; 
   );
 }
 
+const LABEL_DISTANCE_FACTOR = 7;
+const labelWorld = new THREE.Vector3();
+const labelCamera = new THREE.Vector3();
+const labelDirection = new THREE.Vector3();
+
+/**
+ * Rotulo HTML preso a um ponto da cena. Faz o mesmo que o <Html> do drei para texto
+ * puro (projecao na tela e escala pela distancia), mas sem criar uma segunda raiz
+ * React: o <Html> desmonta essa raiz de forma sincrona durante a desmontagem do
+ * Canvas e, ao trocar de pagina, o React lancava "removeChild ... not a child".
+ */
+function NodeLabel({ text, bad }: { text: string; bad: boolean }) {
+  const group = useRef<THREE.Group>(null);
+  const el = useMemo(() => document.createElement('div'), []);
+  const gl = useThree((state) => state.gl);
+
+  useLayoutEffect(() => {
+    const target = gl.domElement.parentNode;
+    el.style.cssText = 'position:absolute;top:0;left:0;transform-origin:0 0;pointer-events:none;z-index:5;';
+    target?.appendChild(el);
+    return () => el.remove();
+  }, [el, gl]);
+
+  useLayoutEffect(() => {
+    el.innerHTML = '';
+    const label = document.createElement('div');
+    label.className = `node-label${bad ? ' bad' : ''}`;
+    label.style.transform = 'translate3d(-50%,-50%,0)';
+    label.textContent = text;
+    el.appendChild(label);
+  }, [el, text, bad]);
+
+  useFrame(({ camera, size }) => {
+    if (!group.current) return;
+    group.current.getWorldPosition(labelWorld);
+    camera.getWorldPosition(labelCamera);
+    camera.getWorldDirection(labelDirection);
+    const behind = labelDirection.dot(labelWorld.clone().sub(labelCamera)) <= 0;
+    el.style.display = behind ? 'none' : 'block';
+    if (behind) return;
+    const distance = labelWorld.distanceTo(labelCamera);
+    const fov = camera instanceof THREE.PerspectiveCamera ? camera.fov : 50;
+    const scale = LABEL_DISTANCE_FACTOR / (2 * Math.tan(THREE.MathUtils.degToRad(fov) / 2) * distance);
+    const ndc = labelWorld.clone().project(camera);
+    const x = ((ndc.x + 1) / 2) * size.width;
+    const y = ((1 - ndc.y) / 2) * size.height;
+    el.style.transform = `translate3d(${x}px,${y}px,0) scale(${scale})`;
+  });
+
+  return <group ref={group} />;
+}
+
 function NodeMesh({ node, showLabels }: { node: Node; showLabels: boolean }) {
   const ref = useRef<THREE.Mesh>(null);
   const color = ZONE_COLOR[node.zone];
@@ -112,11 +164,7 @@ function NodeMesh({ node, showLabels }: { node: Node; showLabels: boolean }) {
         {geometry}
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.9} metalness={0.3} roughness={0.35} wireframe={node.zone === 'internet'} />
       </mesh>
-      {showLabels && (
-        <Html center distanceFactor={7} zIndexRange={[5, 0]}>
-          <div className={`node-label${node.zone === 'bad' ? ' bad' : ''}`}>{node.label}</div>
-        </Html>
-      )}
+      {showLabels && <NodeLabel text={node.label} bad={node.zone === 'bad'} />}
     </group>
   );
 }
