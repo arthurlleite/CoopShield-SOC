@@ -27,6 +27,24 @@ final class SyntheticData {
         return "synthetic-device-" + prefix + "-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
+    /**
+     * E-mail sob {@code example.com}, dominio reservado para documentacao
+     * (RFC 2606): nunca pertence a uma pessoa real.
+     */
+    static String randomSyntheticEmail() {
+        return "cliente." + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+    }
+
+    /**
+     * Numero de cartao de teste publicamente documentado pelas bandeiras
+     * (valido pelo algoritmo de Luhn, mas nunca emitido para um portador).
+     * Deliberadamente nao ha gerador de CPF: um CPF aleatorio com digitos
+     * verificadores validos pode coincidir com o de uma pessoa real.
+     */
+    static String documentedTestCardNumber() {
+        return "4111111111111111";
+    }
+
     static String randomResourceId(String prefix) {
         return "synthetic-" + prefix + "-" + UUID.randomUUID().toString().substring(0, 8);
     }

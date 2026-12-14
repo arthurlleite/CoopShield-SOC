@@ -90,13 +90,18 @@ public enum Scenario implements ScenarioDefinition {
 
     PII_EXPOSED("pii-exposed", "Dado sensivel exposto",
             "Deteccao de dado classificado como sensivel em texto puro (violacao de politica).", 2) {
+        // Os valores sensiveis sao sinteticos e impossiveis de pertencer a alguem (e-mail em
+        // example.com, cartao de teste documentado); o modulo dataprotection os tokeniza antes
+        // da persistencia, o que este cenario demonstra ponta a ponta.
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {
             List<GeneratedEvent> events = new ArrayList<>();
             String device = SyntheticData.randomDeviceId("known");
             for (int i = 0; i < eventCount; i++) {
                 events.add(dataEvent(device, "data.access.sensitive.exposure", "QUERY", "FAILURE",
-                        Map.of("fieldType", "synthetic-customer-id")));
+                        Map.of("fieldType", "synthetic-customer-id",
+                                "customerEmail", SyntheticData.randomSyntheticEmail(),
+                                "cardNumber", SyntheticData.documentedTestCardNumber())));
             }
             return events;
         }

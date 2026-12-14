@@ -67,6 +67,17 @@ class ScenarioTest {
     }
 
     @Test
+    void piiScenarioCarriesOnlyValuesThatCannotBelongToARealPerson() {
+        List<GeneratedEvent> events = Scenario.PII_EXPOSED.generate(Characters.MARINA_SOUZA, 3);
+
+        assertThat(events).allSatisfy(event -> {
+            assertThat(event.metadata()).containsEntry("fieldType", "synthetic-customer-id");
+            assertThat(event.metadata().get("customerEmail")).matches("cliente\\.[0-9a-f]{8}@example\\.com");
+            assertThat(event.metadata()).containsEntry("cardNumber", "4111111111111111");
+        });
+    }
+
+    @Test
     void neverEmbedsAPlausibleRealLookingDocumentNumberInMetadata() {
         List<GeneratedEvent> events = Scenario.PII_EXPOSED.generate(Characters.MARINA_SOUZA, 2);
 
