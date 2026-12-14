@@ -29,6 +29,7 @@
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
     <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+    <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
 
     <!--
       Metas minimas de cobertura (JaCoCo), avaliadas por pacote na fase verify.
@@ -165,6 +166,18 @@
           <groupId>org.jacoco</groupId>
           <artifactId>jacoco-maven-plugin</artifactId>
           <version>${jacoco-maven-plugin.version}</version>
+        </plugin>
+        <plugin>
+          <groupId>org.cyclonedx</groupId>
+          <artifactId>cyclonedx-maven-plugin</artifactId>
+          <version>${cyclonedx-maven-plugin.version}</version>
+          <configuration>
+            <projectType>application</projectType>
+            <schemaVersion>1.6</schemaVersion>
+            <outputFormat>all</outputFormat>
+            <outputName>coopshield-soc-backend-bom</outputName>
+            <includeTestScope>false</includeTestScope>
+          </configuration>
         </plugin>
       </plugins>
     </pluginManagement>
