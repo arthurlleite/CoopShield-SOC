@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Testes (Vitest/Playwright) e SBOM
+coverage
+test-results
+playwright-report
+blob-report
+sbom
