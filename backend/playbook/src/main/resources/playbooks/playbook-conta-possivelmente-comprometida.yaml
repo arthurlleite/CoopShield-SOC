@@ -1,0 +1,73 @@
+id: playbook-conta-possivelmente-comprometida
+name: "Conta possivelmente comprometida"
+description: >
+  Resposta a indícios de que credenciais válidas de um usuário sintético estão sendo
+  usadas por terceiros: falhas seguidas de sucesso, horário atípico, viagem impossível
+  ou várias contas no mesmo dispositivo incomum. Todas as ações automatizadas são
+  simuladas — nenhuma conta, sessão ou credencial real é alterada.
+scenario: "account-compromised"
+version: "1.0.0"
+mitreTechniques:
+  - "T1078 - Valid Accounts"
+  - "T1110 - Brute Force"
+applicableRuleIds:
+  - RULE-001
+  - RULE-002
+  - RULE-004
+  - RULE-011
+  - RULE-015
+steps:
+  - id: validar-contexto-do-acesso
+    order: 1
+    phase: DETECTION_AND_ANALYSIS
+    actionType: MANUAL_CHECKLIST
+    title: "Validar contexto do acesso"
+    description: >
+      Revisar evidências do alerta (horário, dispositivo, região sintética e sequência de
+      falhas) e confirmar se o padrão foge da linha de base do usuário.
+  - id: preservar-evidencias
+    order: 2
+    phase: DETECTION_AND_ANALYSIS
+    actionType: COLLECT_EVIDENCE
+    title: "Preservar evidências de autenticação (simulado)"
+    description: >
+      Registrar os eventos de autenticação relacionados ao correlationId do incidente,
+      preservando a cadeia de custódia (simulado).
+  - id: revogar-sessoes
+    order: 3
+    phase: CONTAINMENT
+    actionType: REVOKE_SESSIONS
+    title: "Revogar sessões ativas (simulado)"
+    description: >
+      Encerrar todas as sessões e tokens de atualização da conta para interromper o
+      acesso do possível invasor.
+  - id: bloquear-conta
+    order: 4
+    phase: CONTAINMENT
+    actionType: BLOCK_ACCOUNT
+    title: "Bloquear conta temporariamente (simulado)"
+    description: >
+      Bloquear a conta sintética até a confirmação de identidade do titular.
+  - id: redefinir-credenciais
+    order: 5
+    phase: ERADICATION
+    actionType: FORCE_CREDENTIAL_RESET
+    title: "Exigir redefinição de credenciais (simulado)"
+    description: >
+      Forçar a troca de senha e o recadastro do segundo fator no próximo acesso legítimo.
+  - id: restabelecer-acesso
+    order: 6
+    phase: RECOVERY
+    actionType: MANUAL_CHECKLIST
+    title: "Restabelecer acesso após validação do titular"
+    description: >
+      Confirmar a identidade do titular por canal alternativo e desbloquear a conta,
+      monitorando os próximos acessos com atenção redobrada.
+  - id: registrar-licoes-aprendidas
+    order: 7
+    phase: POST_INCIDENT
+    actionType: MANUAL_CHECKLIST
+    title: "Registrar lições aprendidas"
+    description: >
+      Documentar a causa provável (reuso de senha, phishing etc.) e propor ajustes de
+      regra ou de controle preventivo.

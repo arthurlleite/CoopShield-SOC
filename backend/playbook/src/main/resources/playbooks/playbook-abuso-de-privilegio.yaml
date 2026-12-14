@@ -1,0 +1,72 @@
+id: playbook-abuso-de-privilegio
+name: "Abuso ou escalonamento de privilégio"
+description: >
+  Resposta a acessos fora do perfil, falhas de autorização em sequência, alterações
+  administrativas incomuns e uso fora da linha de base de contas privilegiadas. A
+  revogação de privilégios e o bloqueio de conta são simulados.
+scenario: "privilege-abuse"
+version: "1.0.0"
+mitreTechniques:
+  - "T1078.003 - Local Accounts"
+  - "T1078.004 - Cloud Accounts"
+  - "T1098 - Account Manipulation"
+  - "T1069 - Permission Groups Discovery"
+  - "T1190 - Exploit Public-Facing Application"
+applicableRuleIds:
+  - RULE-005
+  - RULE-006
+  - RULE-009
+  - RULE-012
+  - RULE-013
+  - RULE-014
+steps:
+  - id: mapear-alteracoes-de-permissao
+    order: 1
+    phase: DETECTION_AND_ANALYSIS
+    actionType: MANUAL_CHECKLIST
+    title: "Mapear alterações de permissão"
+    description: >
+      Listar as permissões concedidas ou usadas pelo ator no período e confirmar se havia
+      solicitação aprovada para cada uma.
+  - id: preservar-trilha-administrativa
+    order: 2
+    phase: DETECTION_AND_ANALYSIS
+    actionType: COLLECT_EVIDENCE
+    title: "Preservar trilha administrativa (simulado)"
+    description: >
+      Preservar os eventos administrativos e de autorização relacionados ao incidente.
+  - id: revogar-privilegios
+    order: 3
+    phase: CONTAINMENT
+    actionType: REVOKE_PRIVILEGES
+    title: "Revogar privilégios elevados (simulado)"
+    description: >
+      Retornar a conta ao perfil mínimo necessário enquanto a investigação prossegue.
+  - id: suspender-conta-privilegiada
+    order: 4
+    phase: CONTAINMENT
+    actionType: BLOCK_ACCOUNT
+    title: "Suspender conta privilegiada (simulado)"
+    description: >
+      Suspender temporariamente a conta caso as alterações não tenham justificativa.
+  - id: desfazer-alteracoes-indevidas
+    order: 5
+    phase: ERADICATION
+    actionType: MANUAL_CHECKLIST
+    title: "Desfazer alterações indevidas"
+    description: >
+      Reverter permissões, contas criadas e configurações alteradas sem aprovação.
+  - id: recertificar-acessos
+    order: 6
+    phase: RECOVERY
+    actionType: MANUAL_CHECKLIST
+    title: "Recertificar acessos do grupo afetado"
+    description: >
+      Solicitar ao gestor a recertificação dos acessos privilegiados do grupo envolvido.
+  - id: revisar-segregacao-de-funcoes
+    order: 7
+    phase: POST_INCIDENT
+    actionType: MANUAL_CHECKLIST
+    title: "Revisar segregação de funções"
+    description: >
+      Avaliar se a concessão de privilégio exige dupla aprovação e registrar melhorias.

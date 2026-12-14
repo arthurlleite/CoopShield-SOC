@@ -1,0 +1,68 @@
+id: playbook-ameaca-interna
+name: "Ameaça interna (uso indevido por colaborador)"
+description: >
+  Resposta a sinais de uso indevido por um colaborador legítimo: acesso privilegiado fora
+  da linha de base, horário atípico combinado com consulta massiva ou exportação. Exige
+  condução discreta e envolvimento de RH e jurídico. Ações automatizadas simuladas.
+scenario: "privilege-abuse"
+version: "1.0.0"
+mitreTechniques:
+  - "T1078 - Valid Accounts"
+  - "T1530 - Data from Cloud Storage"
+  - "T1567 - Exfiltration Over Web Service"
+applicableRuleIds:
+  - RULE-002
+  - RULE-007
+  - RULE-008
+  - RULE-013
+steps:
+  - id: correlacionar-atividade
+    order: 1
+    phase: DETECTION_AND_ANALYSIS
+    actionType: MANUAL_CHECKLIST
+    title: "Correlacionar atividade com a função do colaborador"
+    description: >
+      Comparar consultas, exportações e horários com as atribuições do cargo e com
+      demandas formais registradas.
+  - id: preservar-evidencias-discretamente
+    order: 2
+    phase: DETECTION_AND_ANALYSIS
+    actionType: COLLECT_EVIDENCE
+    title: "Preservar evidências com sigilo (simulado)"
+    description: >
+      Preservar a trilha de atividade com acesso restrito à equipe de investigação.
+  - id: suspender-exportacoes-do-colaborador
+    order: 3
+    phase: CONTAINMENT
+    actionType: SUSPEND_DATA_EXPORT
+    title: "Suspender exportações do colaborador (simulado)"
+    description: >
+      Interromper novas exportações sem alertar o colaborador antes da decisão da gestão.
+  - id: acionar-rh-e-juridico
+    order: 4
+    phase: CONTAINMENT
+    actionType: NOTIFY_STAKEHOLDERS
+    title: "Acionar gestão, RH e jurídico (simulado)"
+    description: >
+      Comunicar as áreas responsáveis pela decisão disciplinar e pelos aspectos legais.
+  - id: revogar-acessos-do-colaborador
+    order: 5
+    phase: ERADICATION
+    actionType: REVOKE_PRIVILEGES
+    title: "Revogar acessos excedentes (simulado)"
+    description: >
+      Remover acessos que não correspondem à função, conforme decisão da gestão.
+  - id: recertificar-equipe
+    order: 6
+    phase: RECOVERY
+    actionType: MANUAL_CHECKLIST
+    title: "Recertificar acessos da equipe"
+    description: >
+      Revisar os acessos de toda a equipe do colaborador para descartar casos semelhantes.
+  - id: reforcar-conscientizacao
+    order: 7
+    phase: POST_INCIDENT
+    actionType: MANUAL_CHECKLIST
+    title: "Reforçar conscientização e monitoramento"
+    description: >
+      Registrar lições aprendidas e reforçar treinamentos sobre uso aceitável de dados.

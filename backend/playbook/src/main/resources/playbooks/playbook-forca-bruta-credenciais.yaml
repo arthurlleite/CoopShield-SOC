@@ -1,0 +1,62 @@
+id: playbook-forca-bruta-credenciais
+name: "Força bruta e credential stuffing"
+description: >
+  Resposta a tentativas automatizadas de adivinhação ou reuso de senhas contra a
+  autenticação ou a API (picos de falhas de login e de respostas HTTP 401). Foco em
+  conter a origem do ataque e proteger as contas-alvo. Ações automatizadas simuladas.
+scenario: "account-compromised"
+version: "1.0.0"
+mitreTechniques:
+  - "T1110 - Brute Force"
+  - "T1110.003 - Password Spraying"
+  - "T1110.004 - Credential Stuffing"
+applicableRuleIds:
+  - RULE-001
+  - RULE-011
+steps:
+  - id: dimensionar-ataque
+    order: 1
+    phase: DETECTION_AND_ANALYSIS
+    actionType: MANUAL_CHECKLIST
+    title: "Dimensionar o ataque"
+    description: >
+      Identificar quantas contas e origens de rede (hash de IP) participam das falhas e
+      se houve algum sucesso de autenticação depois delas.
+  - id: bloquear-origem
+    order: 2
+    phase: CONTAINMENT
+    actionType: BLOCK_NETWORK_SOURCE
+    title: "Bloquear origem de rede (simulado)"
+    description: >
+      Bloquear no perímetro os hashes de IP responsáveis pela maior parte das tentativas.
+  - id: proteger-contas-alvo
+    order: 3
+    phase: CONTAINMENT
+    actionType: BLOCK_ACCOUNT
+    title: "Proteger contas com sucesso suspeito (simulado)"
+    description: >
+      Bloquear temporariamente as contas que tiveram sucesso logo após a sequência de
+      falhas, até a validação do titular.
+  - id: redefinir-senhas-expostas
+    order: 4
+    phase: ERADICATION
+    actionType: FORCE_CREDENTIAL_RESET
+    title: "Redefinir senhas possivelmente expostas (simulado)"
+    description: >
+      Exigir troca de senha das contas-alvo, assumindo reuso de credenciais vazadas.
+  - id: revisar-limites-de-tentativa
+    order: 5
+    phase: RECOVERY
+    actionType: MANUAL_CHECKLIST
+    title: "Revisar limites de tentativa e bloqueio"
+    description: >
+      Verificar se o limite de bloqueio temporário e o rate limit da API estão adequados
+      ao volume observado.
+  - id: ajustar-deteccao
+    order: 6
+    phase: POST_INCIDENT
+    actionType: MANUAL_CHECKLIST
+    title: "Ajustar regras de detecção"
+    description: >
+      Avaliar se os limites de RULE-001 e RULE-011 geraram detecção a tempo e registrar
+      a calibração proposta.

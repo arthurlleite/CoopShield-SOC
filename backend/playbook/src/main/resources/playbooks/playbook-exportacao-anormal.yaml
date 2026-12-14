@@ -1,0 +1,59 @@
+id: playbook-exportacao-anormal
+name: "Exportação ou consulta anormal de dados"
+description: >
+  Resposta a consultas massivas de cadastros e exportações fora do padrão, que podem
+  indicar coleta e exfiltração de dados de cooperados fictícios. Suspensão de
+  exportação e bloqueio de conta são simulados.
+scenario: "atypical-export"
+version: "1.0.0"
+mitreTechniques:
+  - "T1530 - Data from Cloud Storage"
+  - "T1567 - Exfiltration Over Web Service"
+applicableRuleIds:
+  - RULE-007
+  - RULE-008
+steps:
+  - id: quantificar-volume
+    order: 1
+    phase: DETECTION_AND_ANALYSIS
+    actionType: MANUAL_CHECKLIST
+    title: "Quantificar volume e tipo de dado acessado"
+    description: >
+      Estimar quantos registros foram consultados ou exportados e qual a classificação
+      dos dados envolvidos.
+  - id: suspender-exportacoes
+    order: 2
+    phase: CONTAINMENT
+    actionType: SUSPEND_DATA_EXPORT
+    title: "Suspender exportações da conta (simulado)"
+    description: >
+      Impedir novas exportações pela conta enquanto o caso é analisado.
+  - id: revogar-sessoes-do-ator
+    order: 3
+    phase: CONTAINMENT
+    actionType: REVOKE_SESSIONS
+    title: "Revogar sessões do ator (simulado)"
+    description: >
+      Encerrar as sessões ativas para interromper consultas em andamento.
+  - id: localizar-copias
+    order: 4
+    phase: ERADICATION
+    actionType: MANUAL_CHECKLIST
+    title: "Localizar e eliminar cópias"
+    description: >
+      Identificar destinos dos arquivos exportados e solicitar a eliminação das cópias
+      indevidas.
+  - id: notificar-encarregado
+    order: 5
+    phase: RECOVERY
+    actionType: NOTIFY_STAKEHOLDERS
+    title: "Notificar encarregado de dados (simulado)"
+    description: >
+      Comunicar o DPO para avaliação de impacto e eventual comunicação regulatória.
+  - id: revisar-limites-de-exportacao
+    order: 6
+    phase: POST_INCIDENT
+    actionType: MANUAL_CHECKLIST
+    title: "Revisar limites de consulta e exportação"
+    description: >
+      Propor limites por perfil e aprovação prévia para exportações volumosas.

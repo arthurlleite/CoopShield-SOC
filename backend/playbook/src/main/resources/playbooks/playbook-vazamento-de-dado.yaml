@@ -1,0 +1,57 @@
+id: playbook-vazamento-de-dado
+name: "Vazamento de dado sensível"
+description: >
+  Resposta à exposição de dado sensível em texto puro (por exemplo, credencial ou
+  identificador de cliente fictício em payload ou log). Todas as ações automatizadas
+  são simuladas.
+scenario: "pii-exposed"
+version: "1.0.0"
+mitreTechniques:
+  - "T1552 - Unsecured Credentials"
+applicableRuleIds:
+  - RULE-010
+steps:
+  - id: identificar-dado-exposto
+    order: 1
+    phase: DETECTION_AND_ANALYSIS
+    actionType: MANUAL_CHECKLIST
+    title: "Identificar o dado exposto"
+    description: >
+      Determinar o tipo de dado (credencial, identificador, dado pessoal) e onde ele foi
+      registrado, sem copiar o valor para notas ou tickets.
+  - id: preservar-registro
+    order: 2
+    phase: DETECTION_AND_ANALYSIS
+    actionType: COLLECT_EVIDENCE
+    title: "Preservar registro da exposição (simulado)"
+    description: >
+      Preservar referência ao evento de origem para a investigação, com acesso restrito.
+  - id: revogar-credencial-exposta
+    order: 3
+    phase: CONTAINMENT
+    actionType: FORCE_CREDENTIAL_RESET
+    title: "Invalidar credencial exposta (simulado)"
+    description: >
+      Se o dado exposto for uma credencial, invalidá-la imediatamente.
+  - id: expurgar-dado-dos-registros
+    order: 4
+    phase: ERADICATION
+    actionType: MANUAL_CHECKLIST
+    title: "Expurgar o dado dos registros"
+    description: >
+      Remover ou mascarar o valor exposto nos logs e armazenamentos onde foi gravado.
+  - id: notificar-dpo
+    order: 5
+    phase: RECOVERY
+    actionType: NOTIFY_STAKEHOLDERS
+    title: "Notificar encarregado de dados (simulado)"
+    description: >
+      Comunicar o DPO para avaliação de impacto à privacidade.
+  - id: corrigir-origem
+    order: 6
+    phase: POST_INCIDENT
+    actionType: MANUAL_CHECKLIST
+    title: "Corrigir a origem da exposição"
+    description: >
+      Registrar a correção no componente que enviou o dado em texto puro e avaliar
+      tokenização ou mascaramento na origem.

@@ -1,0 +1,58 @@
+id: playbook-dispositivo-desconhecido
+name: "Dispositivo desconhecido ou suspeito"
+description: >
+  Resposta a acessos a partir de dispositivos fora da linha de base do usuário, inclusive
+  um mesmo dispositivo incomum acessando várias contas. Isolamento e revogação de
+  sessões são simulados.
+scenario: "account-compromised"
+version: "1.0.0"
+mitreTechniques:
+  - "T1078 - Valid Accounts"
+applicableRuleIds:
+  - RULE-003
+  - RULE-015
+steps:
+  - id: confirmar-dispositivo-com-titular
+    order: 1
+    phase: DETECTION_AND_ANALYSIS
+    actionType: MANUAL_CHECKLIST
+    title: "Confirmar o dispositivo com o titular"
+    description: >
+      Verificar com o titular (canal alternativo) se o novo dispositivo é legítimo, por
+      exemplo um aparelho recém-trocado.
+  - id: isolar-dispositivo
+    order: 2
+    phase: CONTAINMENT
+    actionType: ISOLATE_DEVICE
+    title: "Isolar dispositivo (simulado)"
+    description: >
+      Impedir que o dispositivo suspeito volte a se comunicar com os serviços internos.
+  - id: revogar-sessoes-do-dispositivo
+    order: 3
+    phase: CONTAINMENT
+    actionType: REVOKE_SESSIONS
+    title: "Revogar sessões abertas pelo dispositivo (simulado)"
+    description: >
+      Encerrar as sessões de todas as contas acessadas a partir do dispositivo suspeito.
+  - id: redefinir-credenciais-afetadas
+    order: 4
+    phase: ERADICATION
+    actionType: FORCE_CREDENTIAL_RESET
+    title: "Redefinir credenciais das contas afetadas (simulado)"
+    description: >
+      Exigir troca de senha das contas que autenticaram no dispositivo suspeito.
+  - id: atualizar-linha-de-base
+    order: 5
+    phase: RECOVERY
+    actionType: MANUAL_CHECKLIST
+    title: "Atualizar linha de base de dispositivos"
+    description: >
+      Registrar dispositivos confirmados como legítimos para reduzir falsos positivos
+      futuros.
+  - id: revisar-cadastro-de-dispositivos
+    order: 6
+    phase: POST_INCIDENT
+    actionType: MANUAL_CHECKLIST
+    title: "Revisar política de cadastro de dispositivos"
+    description: >
+      Avaliar a necessidade de confirmação adicional no primeiro acesso de um dispositivo.
