@@ -48,6 +48,9 @@ public class SecurityConfig {
                                 "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
                                 "/api/v1/auth/**", "/error"
                         ).permitAll()
+                        // Coleta do Prometheus: o endpoint so e exposto no perfil docker, numa porta de
+                        // gerenciamento interna da rede do compose (ADR-019), nunca na porta publica.
+                        .requestMatchers("/actuator/prometheus").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole(Role.IT_ADMIN.name())
                         // Auditoria de logs: lida pelo auditor e pela gestao do SOC (comite de riscos).
                         .requestMatchers("/api/v1/audit/log-audits", "/api/v1/audit/log-audits/**")
