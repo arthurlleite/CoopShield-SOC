@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-labelledby="t d">
+  <title id="t">CoopShield SOC</title>
+  <desc id="d">Auditoria automatizada de logs e gestão de risco cibernético. Conexões de ataque animadas chegando a um escudo.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#060a14"/>
+      <stop offset="0.6" stop-color="#0a1226"/>
+      <stop offset="1" stop-color="#0b1630"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#36e0c8"/>
+      <stop offset="0.55" stop-color="#6aabf1"/>
+      <stop offset="1" stop-color="#9887ef"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#338ced" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#338ced" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1a2745" stroke-width="1"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="380" rx="22"/></clipPath>
+    <path id="arc1" d="M1150 60 C 1060 40, 960 120, 905 175"/>
+    <path id="arc2" d="M1170 300 C 1080 330, 980 280, 915 215"/>
+    <path id="arc3" d="M700 30 C 760 60, 820 120, 880 170"/>
+    <path id="arc4" d="M690 350 C 760 330, 830 270, 885 225"/>
+    <style>
+      .grid { animation: drift 18s linear infinite; }
+      @keyframes drift { to { transform: translate(-40px, -40px); } }
+      .ring { transform-origin: 900px 195px; animation: ping 3.2s ease-out infinite; }
+      .ring.b { animation-delay: 1.6s; }
+      @keyframes ping { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
+      .sweep { transform-origin: 900px 195px; animation: spin 6s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .shield { animation: breathe 4s ease-in-out infinite; transform-origin: 900px 195px; }
+      @keyframes breathe { 50% { filter: drop-shadow(0 0 18px #36e0c8); } }
+      .fade { opacity: 0; animation: in 1s ease forwards; }
+      .d1 { animation-delay: 0.2s; } .d2 { animation-delay: 0.5s; } .d3 { animation-delay: 0.8s; } .d4 { animation-delay: 1.1s; }
+      @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      .blink { animation: blink 1.1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+      .t { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; }
+      .m { font-family: 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .fade { opacity: 1; } }
+    </style>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="380" fill="url(#bg)"/>
+    <rect class="grid" x="0" y="0" width="1300" height="480" fill="url(#grid)" opacity="0.55"/>
+    <circle cx="900" cy="195" r="260" fill="url(#glow)"/>
+
+    <!-- radar -->
+    <g opacity="0.9">
+      <circle cx="900" cy="195" r="70" fill="none" stroke="#1f3a63" stroke-width="1"/>
+      <circle cx="900" cy="195" r="120" fill="none" stroke="#1a3154" stroke-width="1" stroke-dasharray="3 6"/>
+      <circle cx="900" cy="195" r="170" fill="none" stroke="#152946" stroke-width="1"/>
+      <g class="sweep">
+        <path d="M900 195 L900 25 A170 170 0 0 1 1020 75 Z" fill="#36e0c8" opacity="0.08"/>
+        <line x1="900" y1="195" x2="900" y2="25" stroke="#36e0c8" stroke-opacity="0.5" stroke-width="1.5"/>
+      </g>
+      <circle class="ring" cx="900" cy="195" r="40" fill="none" stroke="#36e0c8" stroke-width="1.5"/>
+      <circle class="ring b" cx="900" cy="195" r="40" fill="none" stroke="#36e0c8" stroke-width="1.5"/>
+    </g>
+
+    <!-- conexões: vermelhas = hostis, verdes = legítimas -->
+    <g fill="none" stroke-width="1.6">
+      <use href="#arc1" stroke="#ff4d5e" stroke-opacity="0.45"/>
+      <use href="#arc2" stroke="#ff4d5e" stroke-opacity="0.45"/>
+      <use href="#arc3" stroke="#36e0c8" stroke-opacity="0.35"/>
+      <use href="#arc4" stroke="#36e0c8" stroke-opacity="0.35"/>
+    </g>
+    <circle r="4" fill="#ff8a94"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#arc1"/></animateMotion></circle>
+    <circle r="4" fill="#ff8a94"><animateMotion dur="3.1s" begin="0.8s" repeatCount="indefinite"><mpath href="#arc2"/></animateMotion></circle>
+    <circle r="3.5" fill="#9ff5e8"><animateMotion dur="3.6s" begin="0.4s" repeatCount="indefinite"><mpath href="#arc3"/></animateMotion></circle>
+    <circle r="3.5" fill="#9ff5e8"><animateMotion dur="4.2s" begin="1.2s" repeatCount="indefinite"><mpath href="#arc4"/></animateMotion></circle>
+    <circle cx="1150" cy="60" r="5" fill="#ff4d5e"/>
+    <circle cx="1170" cy="300" r="5" fill="#ff4d5e"/>
+    <text x="1142" y="45" class="m" font-size="11" fill="#ff8a94" text-anchor="end">203.0.113.66 · NL</text>
+    <text x="1162" y="325" class="m" font-size="11" fill="#ff8a94" text-anchor="end">192.0.2.44 · PT</text>
+
+    <!-- escudo -->
+    <g class="shield">
+      <path d="M900 140 L855 158 V192 C855 222 875 246 900 255 C925 246 945 222 945 192 V158 Z" fill="#0a1426" stroke="url(#brand)" stroke-width="3.5"/>
+      <circle cx="900" cy="195" r="13" fill="url(#brand)"/>
+      <path d="M900 160v16 M900 214v16 M868 195h16 M916 195h16" stroke="url(#brand)" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- texto -->
+    <g class="t">
+      <text x="64" y="92" class="m fade d1" font-size="14" letter-spacing="3" fill="#36e0c8">RISCO CIBERNÉTICO · AUDITORIA DE LOGS</text>
+      <text x="62" y="160" class="fade d2" font-size="64" font-weight="800" fill="#e8eefc" letter-spacing="-1.5">CoopShield <tspan fill="url(#brand)">SOC</tspan></text>
+      <text x="64" y="206" class="fade d3" font-size="22" fill="#a3b1cc">Logs viram risco medido, não planilha esquecida.</text>
+      <g class="fade d4 m" font-size="13" fill="#a3b1cc">
+        <rect x="64" y="240" width="122" height="30" rx="15" fill="#121b30" stroke="#24304a"/>
+        <text x="125" y="260" text-anchor="middle">14 detectores</text>
+        <rect x="196" y="240" width="96" height="30" rx="15" fill="#121b30" stroke="#24304a"/>
+        <text x="244" y="260" text-anchor="middle">10 KRIs</text>
+        <rect x="302" y="240" width="150" height="30" rx="15" fill="#121b30" stroke="#24304a"/>
+        <text x="377" y="260" text-anchor="middle">ISO 27001 · NIST</text>
+        <rect x="462" y="240" width="118" height="30" rx="15" fill="#121b30" stroke="#24304a"/>
+        <text x="521" y="260" text-anchor="middle">MITRE ATT&amp;CK</text>
+      </g>
+      <text x="64" y="316" class="m fade d4" font-size="14" fill="#6f7d99">$ logaudit --sample  →  risco global <tspan fill="#dc3c3d">◆ Crítico 100/100</tspan> · 15 achados<tspan class="blink" fill="#36e0c8"> ▌</tspan></text>
+    </g>
+  </g>
+  <rect x="0.5" y="0.5" width="1199" height="379" rx="22" fill="none" stroke="#24304a"/>
+</svg>
