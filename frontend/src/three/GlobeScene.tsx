@@ -1,6 +1,5 @@
 import { Stars } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import landPoints from '../data/land-points.json';
@@ -8,6 +7,27 @@ import { HQ } from '../lib/geo';
 import type { ArcTone, GlobeArc, GlobeData, GlobeHotspot } from '../lib/globe';
 
 const R = 1;
+
+let glow: THREE.CanvasTexture | null = null;
+
+/** Halo radial suave (gerado uma vez): da o brilho sem pos-processamento. */
+function glowTexture(): THREE.CanvasTexture {
+  if (glow) return glow;
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.25, 'rgba(255,255,255,0.45)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  glow = new THREE.CanvasTexture(canvas);
+  return glow;
+}
 
 function toVector(lat: number, lon: number, radius = R): THREE.Vector3 {
   const phi = THREE.MathUtils.degToRad(90 - lat);
@@ -37,10 +57,9 @@ function LandDots() {
       new THREE.ShaderMaterial({
         transparent: true,
         depthWrite: false,
-        uniforms: { uTime: { value: 0 }, uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } },
+        uniforms: { uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } },
         vertexShader: /* glsl */ `
           attribute float seed;
-          uniform float uTime;
           uniform float uPixelRatio;
           varying float vFacing;
           varying float vTwinkle;
@@ -63,16 +82,14 @@ function LandDots() {
             vec3 teal = vec3(0.21, 0.88, 0.78);
             vec3 blue = vec3(0.20, 0.55, 0.93);
             vec3 color = mix(blue, teal, vFacing);
-            float alpha = smoothstep(0.5, 0.2, d) * (0.15 + 0.85 * pow(vFacing, 1.4)) * vTwinkle;
+            // Some suavemente na borda do globo: sem "acender e apagar" ao girar.
+            float limb = smoothstep(0.0, 0.3, vFacing);
+            float alpha = smoothstep(0.5, 0.2, d) * (0.2 + 0.8 * pow(vFacing, 1.4)) * vTwinkle * limb;
             gl_FragColor = vec4(color, alpha);
           }`,
       }),
     [],
   );
-
-  useFrame(({ clock }) => {
-    material.uniforms.uTime.value = clock.elapsedTime;
-  });
 
   return <points geometry={geometry} material={material} />;
 }
@@ -113,14 +130,14 @@ function Atmosphere() {
 }
 
 const TONES: Record<ArcTone, { line: string; packet: [number, number, number]; origin: [number, number, number] }> = {
-  hostile: { line: '#ff4d5e', packet: [3, 0.9, 1], origin: [2.2, 0.5, 0.6] },
-  live: { line: '#ff7a45', packet: [3, 1.5, 0.6], origin: [2.4, 0.9, 0.4] },
-  legit: { line: '#36e0c8', packet: [0.9, 3, 2.6], origin: [0.4, 2.2, 1.9] },
+  hostile: { line: '#ff4d5e', packet: [1, 0.75, 0.78], origin: [1, 0.3, 0.37] },
+  live: { line: '#ff7a45', packet: [1, 0.85, 0.6], origin: [1, 0.48, 0.27] },
+  legit: { line: '#36e0c8', packet: [0.75, 1, 0.95], origin: [0.21, 0.88, 0.78] },
 };
 
 /** Arco animado origem -> destino: tubo com pulso viajando e um "pacote" brilhante. */
 function Arc({ arc, index }: { arc: GlobeArc; index: number }) {
-  const packet = useRef<THREE.Mesh>(null);
+  const packet = useRef<THREE.Group>(null);
   const tone = TONES[arc.tone];
   const speed = 0.18 + arc.weight * 0.22;
   const { curve, geometry, material } = useMemo(() => {
@@ -172,43 +189,43 @@ function Arc({ arc, index }: { arc: GlobeArc; index: number }) {
   return (
     <group>
       <mesh geometry={geometry} material={material} />
-      <mesh ref={packet}>
-        <sphereGeometry args={[0.011 + arc.weight * 0.006, 12, 12]} />
-        <meshBasicMaterial color={tone.packet} toneMapped={false} />
-      </mesh>
+      <group ref={packet}>
+        <mesh>
+          <sphereGeometry args={[0.009 + arc.weight * 0.005, 12, 12]} />
+          <meshBasicMaterial color={tone.packet} toneMapped={false} />
+        </mesh>
+        <sprite scale={0.07 + arc.weight * 0.03}>
+          <spriteMaterial map={glowTexture()} color={tone.line} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.9} />
+        </sprite>
+      </group>
       <mesh position={curve.getPoint(0)}>
         <sphereGeometry args={[0.012 + arc.weight * 0.01, 16, 16]} />
         <meshBasicMaterial color={tone.origin} toneMapped={false} />
       </mesh>
+      <sprite position={curve.getPoint(0)} scale={0.06 + arc.weight * 0.05}>
+        <spriteMaterial map={glowTexture()} color={tone.line} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.55} />
+      </sprite>
     </group>
   );
 }
 
 /** Coluna de luz num pais de origem: altura proporcional ao volume de ataques. */
 function Hotspot({ spot }: { spot: GlobeHotspot }) {
-  const ring = useRef<THREE.Mesh>(null);
   const { position, quaternion } = useMemo(() => {
     const p = toVector(spot.lat, spot.lon, R);
     return { position: p, quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize()) };
   }, [spot.lat, spot.lon]);
   const height = 0.025 + spot.intensity * 0.17;
-  const phase = (spot.lat * 13 + spot.lon * 7) % 1;
-  useFrame(({ clock }) => {
-    if (!ring.current) return;
-    const t = (clock.elapsedTime * 0.5 + phase + 1) % 1;
-    ring.current.scale.setScalar(1 + t * 2.4);
-    (ring.current.material as THREE.MeshBasicMaterial).opacity = (1 - t) * 0.8;
-  });
+  // Estatico de proposito: dezenas de aneis pulsando pareciam o globo piscando.
   return (
     <group position={position} quaternion={quaternion}>
       <mesh position={[0, height / 2, 0]}>
         <cylinderGeometry args={[0.0018, 0.0055, height, 10, 1, true]} />
-        <meshBasicMaterial color={[1.9, 0.55 + spot.intensity * 0.45, 0.3]} toneMapped={false} transparent opacity={0.85} />
+        <meshBasicMaterial color={[1, 0.45 + spot.intensity * 0.35, 0.25]} transparent opacity={0.9} />
       </mesh>
-      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
-        <ringGeometry args={[0.009, 0.012, 32]} />
-        <meshBasicMaterial color={[2.2, 0.8, 0.4]} transparent toneMapped={false} side={THREE.DoubleSide} />
-      </mesh>
+      <sprite position={[0, 0.004, 0]} scale={0.03 + spot.intensity * 0.04}>
+        <spriteMaterial map={glowTexture()} color="#ff7a45" transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.6} />
+      </sprite>
     </group>
   );
 }
@@ -220,7 +237,7 @@ function HqBeacon() {
   const quaternion = useMemo(() => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), position.clone().normalize()), [position]);
   useFrame(({ clock }) => {
     if (!ring.current) return;
-    const t = (clock.elapsedTime * 0.7) % 1;
+    const t = (clock.elapsedTime * 0.4) % 1;
     ring.current.scale.setScalar(1 + t * 3.2);
     (ring.current.material as THREE.MeshBasicMaterial).opacity = 1 - t;
   });
@@ -228,11 +245,11 @@ function HqBeacon() {
     <group position={position} quaternion={quaternion}>
       <mesh>
         <circleGeometry args={[0.024, 32]} />
-        <meshBasicMaterial color={[2.4, 2.4, 2.4]} toneMapped={false} />
+        <meshBasicMaterial color="#ffffff" />
       </mesh>
       <mesh ref={ring}>
         <ringGeometry args={[0.03, 0.036, 48]} />
-        <meshBasicMaterial color={[0.5, 2.6, 2.2]} transparent toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#36e0c8" transparent side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
@@ -308,10 +325,6 @@ export default function GlobeScene({ data, animate, framing = 'hero' }: { data: 
     >
       <Stars radius={60} depth={40} count={1400} factor={2.4} saturation={0} fade speed={0} />
       <Globe data={data} animate={animate} framing={framing} />
-      <EffectComposer>
-        {/* Limiar alto: so arcos, colunas e pacotes (cores HDR) brilham; os pontos dos continentes nao. */}
-        <Bloom mipmapBlur intensity={1.1} luminanceThreshold={0.95} luminanceSmoothing={0.1} />
-      </EffectComposer>
     </Canvas>
   );
 }
