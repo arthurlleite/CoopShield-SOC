@@ -27,7 +27,7 @@ Autorização), junto ao código de autorização. A visão conceitual desta fas
 | Visualizar dashboard SOC | ✔ | ✔ | ✘ | ✘ | ✘ | ✔ (somente leitura) |
 | Visualizar/gerenciar alertas | ✔ | ✔ | ✘ | ✘ | ✘ | ✘ |
 | Investigar/gerenciar incidentes | ✔ | ✔ | ✘ | ✘ | ✘ | ✘ |
-| Encerrar incidente | ✔ | ✔ | ✘ | ✘ | ✘ | ✘ |
+| Encerrar incidente | ✔ (exceto `CRITICAL`) | ✔ | ✘ | ✘ | ✘ | ✘ |
 | Visualizar regras de detecção | ✔ | ✔ | ✘ | ✘ | ✘ | ✔ |
 | Solicitar destokenização | ✔ (com justificativa) | ✔ (com justificativa) | ✘ | ✘ | ✘ | ✔ (com justificativa) |
 | Consultar trilha de auditoria | ✘ | ✔ | ✘ | ✘ | ✘ | ✔ |
@@ -47,6 +47,12 @@ Autorização), junto ao código de autorização. A visão conceitual desta fas
   detecção "várias falhas de autorização".
 - Mensagens de erro de autenticação/autorização são genéricas, para impedir enumeração
   de usuários ou de recursos existentes.
+
+Desde a Fase 8, "Visualizar dashboard SOC" corresponde a `GET /api/v1/soc/metrics`
+(liberado também ao `AUDITOR`); alertas, incidentes e playbooks (`/api/v1/soc/**`)
+ficam restritos a `SOC_ANALYST` e `SOC_MANAGER`. Encerrar um incidente de severidade
+`CRITICAL` exige `SOC_MANAGER`: a tentativa do analista responde 403 e é auditada como
+`AUTHORIZATION_DENIED` (ver [ADR-017](../adr/ADR-017-alertas-incidentes-playbooks.md)).
 
 ## Documentos Relacionados
 
