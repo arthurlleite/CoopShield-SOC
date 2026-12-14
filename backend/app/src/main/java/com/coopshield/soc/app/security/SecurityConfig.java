@@ -21,12 +21,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  * com regras de autorizacao por prefixo de rota mapeadas aos perfis
  * definidos em docs/architecture/roles-permissions.md.
  *
- * <p>Os prefixos {@code /api/v1/admin}, {@code /api/v1/audit} e
- * {@code /api/v1/soc} ainda nao possuem controladores de negocio (estes
- * chegam nas fases 6 a 9); a regra de autorizacao ja fica em vigor desde
- * agora e e validada nos testes de integracao pela distincao entre 403
+ * <p>As regras por prefixo valem tambem para rotas ainda sem controlador,
+ * o que os testes de integracao validam pela distincao entre 403
  * (bloqueado pela regra de autorizacao) e 404 (rota liberada, mas sem
- * endpoint ainda).
+ * endpoint). Desde a Fase 8, {@code /api/v1/soc} atende alertas,
+ * incidentes e playbooks (SOC_ANALYST/SOC_MANAGER); a leitura das metricas
+ * do dashboard ({@code GET /api/v1/soc/metrics}) tambem e liberada ao
+ * AUDITOR, conforme "Visualizar dashboard SOC (somente leitura)" em
+ * docs/architecture/roles-permissions.md.
  */
 @Configuration
 @EnableMethodSecurity
@@ -66,6 +68,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/data-protection/detokenizations")
                         .hasAnyRole(Role.AUDITOR.name(), Role.SOC_MANAGER.name())
                         .requestMatchers("/api/v1/data-protection/**")
+                        .hasAnyRole(Role.SOC_ANALYST.name(), Role.SOC_MANAGER.name(), Role.AUDITOR.name())
+                        // Dashboard do SOC (Fase 8): o auditor le as metricas, somente leitura.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/soc/metrics")
                         .hasAnyRole(Role.SOC_ANALYST.name(), Role.SOC_MANAGER.name(), Role.AUDITOR.name())
                         .requestMatchers("/api/v1/soc/**").hasAnyRole(Role.SOC_ANALYST.name(), Role.SOC_MANAGER.name())
                         .anyRequest().authenticated())
