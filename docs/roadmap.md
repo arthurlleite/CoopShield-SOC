@@ -25,6 +25,12 @@
 | 13 | GitHub Pages e modo demonstração | Publicação do front-end estático, DEMO_MODE completo, validação de base path/roteamento |
 | 14 | Documentação, validação e entrega final | Consolidação de toda a documentação, validação end-to-end, revisão final de segurança |
 
+### Fase 8 concluída: alertas, incidentes e playbooks
+
+Alertas idempotentes com máquina de estados auditada, incidentes com ciclo de vida NIST,
+evidências, linha do tempo e notas, 7 playbooks YAML com execução simulada e métricas do
+SOC (MTTD/MTTA/MTTR). Ver [ADR-017](adr/ADR-017-alertas-incidentes-playbooks.md).
+
 ### Fase 9 concluída: proteção de dados
 
 O módulo `dataprotection` classifica e tokeniza dados sensíveis antes da persistência e
