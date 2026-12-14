@@ -1,0 +1,13 @@
+# Excecoes do Trivy (ver docs/devsecops.md, secao "Excecoes"). Cada entrada tem
+# justificativa e data de expiracao: vencida a data, a vulnerabilidade volta a
+# quebrar o build e a decisao precisa ser revista.
+
+# Spring Framework 6.2.19 (spring-webmvc, via Spring Boot 3.5.16). A correcao so
+# existe no Spring Framework 7.0.9 (Spring Boot 4), migracao de versao maior fora
+# do escopo da Fase 12. Nenhuma das duas e exploravel neste backend:
+#  - CVE-2026-47884: SSRF/RCE com XsltView; o backend e uma API REST JSON, sem
+#    XsltView nem resolucao de views.
+#  - CVE-2026-47890: corrupcao de stream em SSE com view fragments; nao ha SSE nem
+#    fragments de view.
+CVE-2026-47884 exp:2027-06-30
+CVE-2026-47890 exp:2027-06-30
