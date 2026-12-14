@@ -81,6 +81,14 @@ info:
 # Auditoria automatizada de logs (modulo logaudit) - ver
 # docs/adr/ADR-016-auditoria-automatizada-de-logs.md.
 coopshield:
+  web:
+    cors:
+      # Frontend: dev (Vite), preview, docker-compose e o site publico (GitHub Pages).
+      allowed-origins:
+        - http://localhost:5173
+        - http://localhost:4173
+        - http://localhost:8081
+        - https://arthurlleite.github.io
   logaudit:
     max-total-chars: 20971520
     schedule:
