@@ -25,6 +25,20 @@
 | 13 | GitHub Pages e modo demonstração | Publicação do front-end estático, DEMO_MODE completo, validação de base path/roteamento |
 | 14 | Documentação, validação e entrega final | Consolidação de toda a documentação, validação end-to-end, revisão final de segurança |
 
+### Entrega adicional: auditoria automatizada de logs e GRC
+
+Fora da sequência original, foi entregue o módulo `logaudit`
+([ADR-016](adr/ADR-016-auditoria-automatizada-de-logs.md)). Ele audita logs de firewall,
+DHCP, VPN/AD, NetFlow e inventário e produz achados, matriz 5×5, KRIs e plano de ação 5W2H.
+Junto vieram a [documentação de GRC](grc/README.md) e um site estático com o relatório
+interativo e visualizações 3D, que antecipa parte das Fases 10, 12 e 13:
+
+- **Fase 10:** o site está publicado, mas o dashboard ainda não roda em Live Mode.
+- **Fase 12:** o CI roda testes, lint e `npm audit`.
+- **Fase 13:** o GitHub Pages está publicado, mas o DEMO_MODE cobre apenas a auditoria de logs.
+
+Essas fases continuam **em andamento** até atenderem integralmente aos critérios abaixo.
+
 ## Critérios Gerais de Conclusão de Fase (aplicam-se a todas as fases)
 
 Uma fase só é considerada concluída quando, cumulativamente:
