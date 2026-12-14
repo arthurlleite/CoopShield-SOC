@@ -22,6 +22,7 @@ COPY playbook/pom.xml playbook/pom.xml
 COPY audit/pom.xml audit/pom.xml
 COPY observability/pom.xml observability/pom.xml
 COPY simulation/pom.xml simulation/pom.xml
+COPY logaudit/pom.xml logaudit/pom.xml
 COPY app/pom.xml app/pom.xml
 
 RUN mvn -q -B dependency:go-offline || true
@@ -43,7 +44,9 @@ COPY --from=build /workspace/app/target/coopshield-soc.jar app.jar
 USER coopshield
 EXPOSE 8080
 
+# Com MANAGEMENT_SERVER_PORT definido (perfil docker), o actuator sai da porta
+# publica e passa a responder so na porta de gerenciamento - ver ADR-019.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD curl -f http://localhost:8080/actuator/health || exit 1
+    CMD curl -f "http://localhost:${MANAGEMENT_SERVER_PORT:-8080}/actuator/health/liveness" || exit 1
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
