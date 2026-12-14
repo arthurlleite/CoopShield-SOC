@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "sync:data": "node scripts/sync-sample-data.mjs",
-    "gen:globe": "node scripts/generate-land-points.mjs"
+    "gen:globe": "node scripts/generate-land-points.mjs",
+    "gen:countries": "node scripts/generate-country-centroids.mjs",
+    "fetch:threats": "node scripts/fetch-threat-intel.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -30,6 +32,7 @@
     "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^6.0.4",
     "d3-geo": "^3.1.2",
+    "i18n-iso-countries": "^7.14.0",
     "oxlint": "^1.75.0",
     "topojson-client": "^3.1.0",
     "typescript": "~6.0.2",
