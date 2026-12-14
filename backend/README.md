@@ -33,10 +33,10 @@ backend/
 Cada módulo de domínio segue arquitetura hexagonal internamente
 (`domain` / `application` / `infrastructure`). Além de `sharedkernel`, os módulos
 `identity`, `accesscontrol`, `audit`, `eventingestion`, `eventnormalization`,
-`simulation`, `detection`, `risk` e `logaudit` já possuem lógica real (autenticação, RBAC,
-persistência em MongoDB, trilha de auditoria, o pipeline de ingestão/normalização de
-eventos, o laboratório de simulação, os motores de detecção e de risco e a auditoria
-automatizada de logs — ver as seções correspondentes abaixo); os demais módulos ainda têm apenas o
+`simulation`, `detection`, `risk`, `alert`, `incident`, `playbook` e `logaudit` já possuem
+lógica real (autenticação, RBAC, persistência em MongoDB, trilha de auditoria, o pipeline
+de ingestão/normalização de eventos, o laboratório de simulação, os motores de detecção e
+de risco, alertas, incidentes e playbooks simulados e a auditoria automatizada de logs — ver as seções correspondentes abaixo); os demais módulos ainda têm apenas o
 esqueleto de pacotes documentado, pronto para receber a implementação funcional das
 fases seguintes (ver [docs/roadmap.md](../docs/roadmap.md)).
 
@@ -127,13 +127,14 @@ curl -s -X POST http://localhost:8080/api/v1/auth/logout \
 | `/api/v1/admin/**` | `IT_ADMIN` |
 | `/api/v1/audit/log-audits/**` (auditoria automatizada de logs) | `AUDITOR`, `SOC_MANAGER` |
 | `/api/v1/audit/**` | `AUDITOR` |
+| `GET /api/v1/soc/metrics` | `SOC_ANALYST`, `SOC_MANAGER`, `AUDITOR` |
 | `/api/v1/soc/**` | `SOC_ANALYST`, `SOC_MANAGER` |
 | `GET /api/v1/data-protection/detokenizations` | `AUDITOR`, `SOC_MANAGER` |
 | `/api/v1/data-protection/**` (destokenização, classificação) | `SOC_ANALYST`, `SOC_MANAGER`, `AUDITOR` |
 | qualquer outra rota | Qualquer usuário autenticado |
 
-Os prefixos `/api/v1/admin`, `/api/v1/audit` e `/api/v1/soc` ainda não têm
-controladores de negócio (chegam nas Fases 6 a 9); a regra de autorização já está em
+O prefixo `/api/v1/admin` ainda não tem controladores de negócio (os de `/api/v1/soc`
+chegaram na Fase 8); a regra de autorização já está em
 vigor e é validada nos testes de integração pela distinção entre 403 (bloqueado pelo
 perfil) e 404 (autorizado, mas sem endpoint ainda).
 
@@ -170,11 +171,12 @@ casos de uso (ver [ADR-012](../docs/adr/ADR-012-mongodb-real-fase-3.md)):
 | `refresh_tokens` | `identity` | `userId`; `expiresAt` (TTL — expurgo automático de tokens expirados) |
 | `audit_logs` | `audit` | `eventType`, `actor`, `timestamp` (sem TTL — retenção indefinida no MVP) |
 
-As demais coleções previstas no produto completo (`alerts`, `incidents`,
-`detection_rules`, `playbooks`, `protected_data`, `user_baselines`, `devices`) serão
+As demais coleções previstas no produto completo (`detection_rules`, `protected_data`,
+`user_baselines`, `devices`) serão
 criadas nas fases em que seus módulos de domínio forem implementados (ver tabela de
 fases em ADR-012), reaplicando o mesmo padrão de adaptador. `security_events`
-(Fase 4) e `simulation_runs` (Fase 5) já existem — ver seções abaixo.
+(Fase 4), `simulation_runs` (Fase 5), `alerts` e `incidents` (Fase 8) já existem — ver
+seções abaixo; `playbooks` não é criada (catálogo YAML em memória, ver ADR-017).
 
 ## Ingestão e Normalização de Eventos (Fase 4)
 
@@ -375,6 +377,74 @@ O fluxo completo, com evento sensível, armazenamento só de tokens, destokeniza
 e 403 para `EMPLOYEE`, é validado em `DataProtectionEndToEndIntegrationTest` (módulo
 `app`).
 
+## Alertas, Incidentes e Playbooks (Fase 8)
+
+`alert` consome `security.risk-scores` e cria um alerta por correspondência (idempotente
+por `matchId`, índice único em `alerts`), com prioridade derivada da pontuação: **P1**
+80–100, **P2** 60–79, **P3** 40–59, **P4** 0–39. `incident` agrupa alertas em incidentes
+(coleção `incidents`), conduz o ciclo de vida NIST, registra evidências, notas e linha do
+tempo, recomenda playbooks, executa passos **simulados** e publica em
+`security.incidents`. `playbook` carrega os 7 playbooks de
+`playbook/src/main/resources/playbooks/*.yaml` e falha a inicialização se algum for
+inválido. Toda mudança de estado é auditada (sem texto livre) — ver
+[ADR-017](../docs/adr/ADR-017-alertas-incidentes-playbooks.md).
+
+| Método e rota | Perfis | Corpo | Resposta |
+|---|---|---|---|
+| `GET /api/v1/soc/alerts?status=&severity=&limit=100` | `SOC_ANALYST`, `SOC_MANAGER` | — | 200, lista de alertas (mais recentes primeiro, `limit` 1–500) |
+| `GET /api/v1/soc/alerts/{alertId}` | idem | — | 200 ou 404 |
+| `POST /api/v1/soc/alerts/{alertId}/transitions` | idem | `{"targetStatus":"ACKNOWLEDGED","reason":null}` | 200, alerta atualizado |
+| `PUT /api/v1/soc/alerts/{alertId}/assignee` | idem | `{"assignee":"synthetic-soc-analyst-01"}` | 200 |
+| `POST /api/v1/soc/incidents` | idem | `{"alertIds":["…"],"title":null,"assignee":null}` | 201, incidente |
+| `GET /api/v1/soc/incidents?status=&severity=&limit=100` | idem | — | 200 |
+| `GET /api/v1/soc/incidents/{incidentId}` | idem | — | 200 ou 404 |
+| `POST /api/v1/soc/incidents/{incidentId}/transitions` | idem | `{"targetStatus":"CLOSED","reason":"…","classification":"TRUE_POSITIVE","resolutionSummary":"…"}` | 200 |
+| `PUT /api/v1/soc/incidents/{incidentId}/assignee` | idem | `{"assignee":"…"}` | 200 |
+| `POST /api/v1/soc/incidents/{incidentId}/notes` | idem | `{"text":"…"}` | 201 |
+| `POST /api/v1/soc/incidents/{incidentId}/evidence` | idem | `{"type":"SECURITY_EVENT","reference":"…","description":"…"}` | 201 |
+| `GET /api/v1/soc/incidents/{incidentId}/playbook-recommendations` | idem | — | 200, playbooks ordenados com passos marcados `executed` |
+| `POST /api/v1/soc/incidents/{incidentId}/playbook-executions` | idem | `{"playbookId":"…","stepId":"…"}` | 201, incidente com a execução simulada |
+| `GET /api/v1/soc/playbooks` | idem | — | 200, catálogo |
+| `GET /api/v1/soc/playbooks/{playbookId}` | idem | — | 200 ou 404 |
+| `GET /api/v1/soc/playbooks/recommendations?ruleId=RULE-001&ruleId=…` | idem | — | 200 |
+| `GET /api/v1/soc/metrics` | `SOC_ANALYST`, `SOC_MANAGER`, `AUDITOR` | — | 200, contagens e MTTD/MTTA/MTTR |
+
+**Alerta:** `NEW → ACKNOWLEDGED → IN_TRIAGE → RESOLVED | FALSE_POSITIVE`, com
+`ACKNOWLEDGED → FALSE_POSITIVE` e reabertura `RESOLVED | FALSE_POSITIVE → IN_TRIAGE`.
+`ESCALATED` só é alcançado pela promoção a incidente e só sai para `RESOLVED` quando o
+incidente é encerrado. Encerrar e reabrir exigem `reason`.
+
+**Incidente:** `OPEN → INVESTIGATING → CONTAINED → ERADICATED → RECOVERED → CLOSED`
+(`TRUE_POSITIVE`) ou `INVESTIGATING → CLOSED` (`FALSE_POSITIVE`/`BENIGN_POSITIVE`).
+Encerrar exige `classification` e `resolutionSummary`; encerrar um incidente `CRITICAL`
+exige `SOC_MANAGER`. `CLOSED` é terminal. Passos de playbook só podem ser executados de
+`INVESTIGATING` a `RECOVERED`, uma vez cada.
+
+**Erros:** 400 (validação, com `{"error":"invalid_request","message":"…","violations":[…]}`),
+404 (identificador inexistente ou mal formado, sem corpo), 409 (`illegal_transition` ou
+`concurrent_update`) e 403 (`closure_requires_manager`). As respostas sempre trazem
+`allowedTransitions`, os destinos válidos a partir do estado atual.
+
+### Fluxo de exemplo (curl)
+
+```bash
+TOKEN=<accessToken de synthetic-soc-analyst-01>
+curl -s "http://localhost:8080/api/v1/soc/alerts?status=NEW" -H "Authorization: Bearer $TOKEN"
+curl -s -X POST http://localhost:8080/api/v1/soc/alerts/<alertId>/transitions -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -d '{"targetStatus":"ACKNOWLEDGED"}'
+curl -s -X POST http://localhost:8080/api/v1/soc/incidents -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -d '{"alertIds":["<alertId>"]}'
+curl -s -X POST http://localhost:8080/api/v1/soc/incidents/<incidentId>/transitions -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -d '{"targetStatus":"INVESTIGATING"}'
+curl -s http://localhost:8080/api/v1/soc/incidents/<incidentId>/playbook-recommendations -H "Authorization: Bearer $TOKEN"
+curl -s -X POST http://localhost:8080/api/v1/soc/incidents/<incidentId>/playbook-executions -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" -d '{"playbookId":"<playbookId>","stepId":"<stepId>"}'
+curl -s http://localhost:8080/api/v1/soc/metrics -H "Authorization: Bearer $TOKEN"
+```
+
+O RBAC e o ciclo completo alerta → incidente → encerramento pela API são validados em
+`SocOperationsIntegrationTest` (módulo `app`).
+
 ## Auditoria Automatizada de Logs (`logaudit`)
 
 Recebe logs heterogêneos (firewall netfilter/iptables, DHCP, JSON Lines no padrão ECS de
@@ -458,8 +528,9 @@ Isso compila todos os 17 módulos (15 de domínio + `sharedkernel` + `app`) e ex
 testes JUnit 5/Mockito/AssertJ de cada módulo: domínio, aplicação, infraestrutura, os
 testes de persistência MongoDB via Testcontainers (`identity`, `audit`, `dataprotection`,
 `eventnormalization`, `simulation`, `detection`, `risk`, `logaudit`), os testes do pipeline de eventos via
-Kafka+MongoDB reais (`eventingestion`, `eventnormalization`, `simulation`, `detection`, `risk`)
-e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção/risco/proteção de dados/auditoria de logs no módulo
+Kafka+MongoDB reais (`eventingestion`, `eventnormalization`, `simulation`, `detection`, `risk`,
+`alert`, `incident`)
+e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção/risco/operações do SOC/proteção de dados/auditoria de logs no módulo
 `app` (também via Testcontainers, ver `AbstractIntegrationTest`). **Docker precisa
 estar em execução** para os testes de Testcontainers; sem Docker disponível, use
 `mvn verify -Dtest='!*MongoUserRepositoryTest,!*MongoAuditLogTest,!*MongoRefreshTokenRepositoryTest,!*IntegrationTest' -DfailIfNoTests=false -pl '!app'`
@@ -487,10 +558,14 @@ na porta de gerenciamento quando `MANAGEMENT_SERVER_PORT` está definida (perfil
 
 ## Limitações desta Fase
 
-- Sem alertas, incidentes ou playbooks ainda — chegam na Fase 8. Autenticação/RBAC
-  (Fase 2), persistência MongoDB (Fase 3), o pipeline de ingestão/normalização de eventos
-  via Kafka (Fase 4), o laboratório de simulação (Fase 5), o motor de detecção (Fase 6), o
-  motor de risco (Fase 7) e a proteção de dados (Fase 9) já são reais (ver acima).
+- Autenticação/RBAC (Fase 2), persistência MongoDB (Fase 3), o pipeline de
+  ingestão/normalização de eventos via Kafka (Fase 4), o laboratório de simulação (Fase 5),
+  o motor de detecção (Fase 6), o motor de risco (Fase 7), alertas, incidentes e playbooks
+  (Fase 8) e a proteção de dados (Fase 9) já são reais (ver acima).
+- Nenhuma ação de playbook é real: todo passo executado é registrado como simulado.
+- A promoção a incidente grava `incidents` e depois `alerts`, sem transação
+  multi-documento; as métricas do SOC varrem as duas coleções a cada chamada
+  (adequado ao volume sintético do MVP) — ver ADR-017.
 - O laboratório publica em lote, de forma síncrona; controle visual de velocidade e
   execução passo a passo são responsabilidade do Laboratory do frontend (Fase 10),
   construído sobre esta capacidade de backend.
