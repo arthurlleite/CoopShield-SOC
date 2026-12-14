@@ -1,0 +1,61 @@
+# Regras de alerta operacionais do CoopShield SOC. Sao avaliadas pelo
+# Prometheus e aparecem em http://localhost:9090/alerts e no Grafana; o envio
+# (Alertmanager, e-mail, chat) fica fora do escopo local - ver ADR-019.
+groups:
+  - name: coopshield-disponibilidade
+    rules:
+      - alert: BackendIndisponivel
+        expr: up{job="coopshield-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend do CoopShield SOC nao responde a coleta de metricas"
+          description: "O Prometheus nao consegue coletar backend:9091 ha mais de 1 minuto."
+
+      - alert: TaxaDeErros5xxAlta
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="coopshield-backend",status=~"5.."}[5m]))
+            / clamp_min(sum(rate(http_server_requests_seconds_count{job="coopshield-backend"}[5m])), 1e-9) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mais de 5% das requisicoes da API terminam em erro 5xx"
+
+      - alert: LatenciaP95Alta
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="coopshield-backend",uri!~"/actuator.*"}[5m]))) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 de latencia da API acima de 1 s por 10 minutos"
+
+  - name: coopshield-pipeline
+    rules:
+      - alert: EventosNaDeadLetter
+        expr: increase(coopshield_pipeline_dead_lettered_total[10m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Eventos rejeitados na normalizacao foram para security.dead-letter"
+          description: "Verifique o formato dos eventos brutos; mensagens na dead-letter nao chegam a deteccao."
+
+      - alert: PipelineParado
+        expr: |
+          coopshield_pipeline_last_message_seconds{stage="ingested"} > 0
+            and (time() - coopshield_pipeline_last_message_seconds{stage="normalized"}) > 300
+            and (coopshield_pipeline_last_message_seconds{stage="ingested"} - coopshield_pipeline_last_message_seconds{stage="normalized"}) > 300
+        labels:
+          severity: critical
+        annotations:
+          summary: "Eventos estao sendo ingeridos, mas nada e normalizado ha mais de 5 minutos"
+
+      - alert: PicoDeDeteccoesCriticas
+        expr: sum(increase(coopshield_pipeline_detected_total{severity="critical"}[5m])) > 10
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mais de 10 deteccoes criticas em 5 minutos"
+          description: "Possivel ataque em andamento ou regra ruidosa; confira o painel do SOC."
