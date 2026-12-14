@@ -127,6 +127,51 @@ class EventNormalizationPipelineIntegrationTest {
     }
 
     @Test
+    void tokenizesSensitiveMetadataBeforePersistingAndPublishing() throws Exception {
+        String eventId = UUID.randomUUID().toString();
+        String cpf = "529.982.247-25";
+        String email = "cooperado.sintetico@example.com";
+        String card = "4111 1111 1111 1111";
+
+        RawEventMessage raw = new RawEventMessage(
+                eventId, "1.0", "data.access.sensitive.exposure", Instant.parse("2026-12-14T12:00:00Z"),
+                "core-banking-synthetic",
+                new RawEventMessage.Actor("synthetic-user-02", "EMPLOYEE", "synthetic-branch-002"),
+                new RawEventMessage.Target("customer-record", "synthetic-record-02"),
+                "QUERY", "SUCCESS",
+                new RawEventMessage.Device("synthetic-device-02", true),
+                "198.51.100.20", "synthetic-region", UUID.randomUUID().toString(),
+                Map.of("customerCpf", cpf, "customerEmail", email, "note", card, "recordCount", "1"));
+
+        kafkaTemplate.send(EventTopics.RAW_EVENTS, eventId, objectMapper.writeValueAsString(raw));
+
+        await().atMost(Duration.ofSeconds(20)).untilAsserted(() ->
+                assertThat(mongoTemplate.exists(Query.query(Criteria.where("_id").is(eventId)), "security_events"))
+                        .isTrue());
+
+        Document persisted = mongoTemplate.findOne(
+                Query.query(Criteria.where("_id").is(eventId)), Document.class, "security_events");
+        assertThat(persisted.toJson()).doesNotContain(cpf).doesNotContain("52998224725")
+                .doesNotContain(email).doesNotContain(card).doesNotContain("4111111111111111");
+        assertThat(persisted.getString("dataClassification")).isEqualTo("RESTRICTED");
+        Document metadata = persisted.get("metadata", Document.class);
+        assertThat(metadata.getString("customerCpf")).startsWith("tok_cpf_");
+        assertThat(metadata.getString("customerEmail")).startsWith("tok_email_");
+        assertThat(metadata.getString("note")).startsWith("tok_card_");
+        assertThat(metadata.getString("recordCount")).isEqualTo("1");
+        assertThat(mongoTemplate.exists(Query.query(Criteria.where("_id").is(metadata.getString("customerCpf"))),
+                "token_vault")).isTrue();
+        assertThat(mongoTemplate.findAll(Document.class, "token_vault").toString())
+                .doesNotContain(cpf).doesNotContain(email);
+
+        ConsumerRecord<String, String> normalized = findRecord(EventTopics.NORMALIZED_EVENTS, eventId);
+        assertThat(normalized).isNotNull();
+        assertThat(normalized.value()).doesNotContain(cpf).doesNotContain(email).doesNotContain(card)
+                .contains(metadata.getString("customerCpf"))
+                .contains("\"dataClassification\":\"RESTRICTED\"");
+    }
+
+    @Test
     void routesMalformedRawEventToDeadLetter() {
         String malformedEventId = UUID.randomUUID().toString();
         String malformedPayload = """
