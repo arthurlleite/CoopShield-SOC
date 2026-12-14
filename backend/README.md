@@ -128,6 +128,8 @@ curl -s -X POST http://localhost:8080/api/v1/auth/logout \
 | `/api/v1/audit/log-audits/**` (auditoria automatizada de logs) | `AUDITOR`, `SOC_MANAGER` |
 | `/api/v1/audit/**` | `AUDITOR` |
 | `/api/v1/soc/**` | `SOC_ANALYST`, `SOC_MANAGER` |
+| `GET /api/v1/data-protection/detokenizations` | `AUDITOR`, `SOC_MANAGER` |
+| `/api/v1/data-protection/**` (destokenização, classificação) | `SOC_ANALYST`, `SOC_MANAGER`, `AUDITOR` |
 | qualquer outra rota | Qualquer usuário autenticado |
 
 Os prefixos `/api/v1/admin`, `/api/v1/audit` e `/api/v1/soc` ainda não têm
@@ -307,6 +309,72 @@ curl -s http://localhost:8080/api/v1/risk/assessments/<assessmentId> -H "Authori
 A cadeia simulação → ingestão → normalização → detecção → risco é validada ponta a ponta
 em `RiskEndToEndIntegrationTest` (módulo `app`).
 
+## Proteção de Dados (Fase 9)
+
+`dataprotection` classifica e tokeniza dados sensíveis **antes** de o evento ser gravado
+em `security_events` ou publicado em `security.normalized-events`. CPF e CNPJ com dígito
+verificador válido, cartão que passa no Luhn, e-mail, telefone, conta, agência, chave PIX,
+nome de pessoa e IP, reconhecidos pelo nome do campo ou pelo formato do valor, viram
+tokens determinísticos `tok_<tipo>_<32 caracteres>` (HMAC-SHA256). O valor original fica
+apenas cifrado (AES-256-GCM, IV aleatório por registro) na coleção `token_vault`. O
+evento recebe a classificação real (`INTERNAL`, `SENSITIVE` ou `RESTRICTED`). Ver
+[ADR-018](../docs/adr/ADR-018-protecao-de-dados-implementacao.md).
+
+| Método e rota | Perfis | Uso |
+|---|---|---|
+| `POST /api/v1/data-protection/detokenize` | `SOC_ANALYST`, `SOC_MANAGER`, `AUDITOR` | Destokeniza com justificativa (mín. 20 caracteres); toda tentativa é auditada |
+| `GET /api/v1/data-protection/detokenizations?actor=&limit=50` | `AUDITOR`, `SOC_MANAGER` | Histórico de destokenizações (concedidas e negadas), mais recentes primeiro |
+| `POST /api/v1/data-protection/classify` | `SOC_ANALYST`, `SOC_MANAGER`, `AUDITOR` | Pré-visualização da classificação, apenas com valores mascarados (nada é gravado) |
+
+Respostas de destokenização: `200` (concedida), `400` (`invalid_justification`,
+`invalid_token`, `invalid_correlation_id`, corpo inválido), `403` (perfil), `404`
+(`token_not_found`), `429` (`rate_limited`, padrão de 30 tentativas por ator por hora),
+`500` (`integrity_failure`). Todas saem com `Cache-Control: no-store`. Cada tentativa gera
+`DETOKENIZATION_GRANTED` ou `DETOKENIZATION_DENIED` em `audit_logs`, com ator, perfil,
+token, justificativa redigida e motivo, nunca com o valor. Perfis sem permissão são
+barrados no filtro de segurança e auditados como `AUTHORIZATION_DENIED`.
+
+```bash
+# Destokenizar (o token vem de security_events / da tela de investigacao)
+curl -s -X POST http://localhost:8080/api/v1/data-protection/detokenize \
+  -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" \
+  -d '{"token":"tok_cpf_<...>","justification":"Investigacao do incidente INC-2026-0042","correlationId":"<uuid opcional>"}'
+# => {"requestId":"...","token":"tok_cpf_...","type":"CPF","value":"529.982.247-25","maskedValue":"***.982.247-**","grantedAt":"..."}
+# Erro => {"error":"invalid_justification","message":"...","requestId":"..."}
+
+# Revisao do auditor
+curl -s "http://localhost:8080/api/v1/data-protection/detokenizations?limit=20" -H "Authorization: Bearer <accessToken>"
+# => [{"requestId":"...","actor":"...","actorRole":"SOC_ANALYST","token":"tok_cpf_...","tokenType":"CPF",
+#      "justification":"...","correlationId":null,"outcome":"GRANTED","reason":null,"requestedAt":"..."}]
+
+# Pre-visualizar a classificacao
+curl -s -X POST http://localhost:8080/api/v1/data-protection/classify \
+  -H "Authorization: Bearer <accessToken>" -H "Content-Type: application/json" \
+  -d '{"fields":{"cpf":"529.982.247-25","note":"4111 1111 1111 1111","hourOfDay":"03"}}'
+# => {"dataClassification":"RESTRICTED","sensitiveFields":[{"path":"cpf","type":"CPF","detectedBy":"FIELD_NAME",
+#      "rule":"field-name:cpf","classification":"RESTRICTED","maskedValue":"***.982.247-**"}, ...]}
+```
+
+### Chaves (variáveis de ambiente)
+
+| Variável | Conteúdo |
+|---|---|
+| `COOPSHIELD_DATAPROTECTION_TOKEN_KEY` | Chave HMAC dos tokens, base64, no mínimo 32 bytes |
+| `COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEY` | Chave AES-256 do cofre, base64, exatamente 32 bytes (diferente da anterior) |
+| `COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEYID` | Identificador da chave ativa, gravado em cada registro do cofre (padrão `local-dev-v1`) |
+
+Gere cada chave com `openssl rand -base64 32`. Sem essas variáveis o backend usa chaves
+locais sintéticas, que são públicas por estarem no repositório, e registra um aviso na
+inicialização. Uma chave inválida, curta ou igual à outra impede a inicialização. Chaves
+antigas para rotação vão em
+`coopshield.dataprotection.encryption.previous-keys.<keyId>`. A política de
+destokenização fica em `coopshield.dataprotection.detokenization.*`
+(`min-justification-length`, `max-justification-length`, `max-requests-per-hour`).
+
+O fluxo completo, com evento sensível, armazenamento só de tokens, destokenização auditada
+e 403 para `EMPLOYEE`, é validado em `DataProtectionEndToEndIntegrationTest` (módulo
+`app`).
+
 ## Auditoria Automatizada de Logs (`logaudit`)
 
 Recebe logs heterogêneos (firewall netfilter/iptables, DHCP, JSON Lines no padrão ECS de
@@ -388,10 +456,10 @@ mvn verify
 
 Isso compila todos os 17 módulos (15 de domínio + `sharedkernel` + `app`) e executa os
 testes JUnit 5/Mockito/AssertJ de cada módulo: domínio, aplicação, infraestrutura, os
-testes de persistência MongoDB via Testcontainers (`identity`, `audit`,
+testes de persistência MongoDB via Testcontainers (`identity`, `audit`, `dataprotection`,
 `eventnormalization`, `simulation`, `detection`, `risk`, `logaudit`), os testes do pipeline de eventos via
 Kafka+MongoDB reais (`eventingestion`, `eventnormalization`, `simulation`, `detection`, `risk`)
-e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção/risco/auditoria de logs no módulo
+e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção/risco/proteção de dados/auditoria de logs no módulo
 `app` (também via Testcontainers, ver `AbstractIntegrationTest`). **Docker precisa
 estar em execução** para os testes de Testcontainers; sem Docker disponível, use
 `mvn verify -Dtest='!*MongoUserRepositoryTest,!*MongoAuditLogTest,!*MongoRefreshTokenRepositoryTest,!*IntegrationTest' -DfailIfNoTests=false -pl '!app'`
@@ -419,11 +487,10 @@ na porta de gerenciamento quando `MANAGEMENT_SERVER_PORT` está definida (perfil
 
 ## Limitações desta Fase
 
-- Sem alertas, incidentes, playbooks ou proteção de dados completa ainda — chegam nas
-  Fases 8 e 9. Autenticação/RBAC (Fase 2), persistência MongoDB (Fase 3), o pipeline de
-  ingestão/normalização de eventos via Kafka (Fase 4), o laboratório de simulação
-  (Fase 5), o motor de detecção (Fase 6) e o motor de risco (Fase 7) já são reais (ver
-  acima).
+- Sem alertas, incidentes ou playbooks ainda — chegam na Fase 8. Autenticação/RBAC
+  (Fase 2), persistência MongoDB (Fase 3), o pipeline de ingestão/normalização de eventos
+  via Kafka (Fase 4), o laboratório de simulação (Fase 5), o motor de detecção (Fase 6), o
+  motor de risco (Fase 7) e a proteção de dados (Fase 9) já são reais (ver acima).
 - O laboratório publica em lote, de forma síncrona; controle visual de velocidade e
   execução passo a passo são responsabilidade do Laboratory do frontend (Fase 10),
   construído sobre esta capacidade de backend.
@@ -436,9 +503,11 @@ na porta de gerenciamento quando `MANAGEMENT_SERVER_PORT` está definida (perfil
 - O histórico de agregação do motor de detecção é em memória, de uma única instância do
   backend — perdido a reinício do processo, não distribuído entre réplicas (aceitável
   para o MVP de instância única, ver ADR-014).
-- `dataClassification` dos eventos normalizados é um valor provisório (`INTERNAL`) até
-  o módulo `dataprotection` (Fase 9) assumir essa responsabilidade de verdade — ver
-  [ADR-013](../docs/adr/ADR-013-pipeline-ingestao-normalizacao.md).
+- As chaves padrão de `dataprotection` são públicas e servem só para a demonstração
+  local; sem Vault/KMS, a rotação da chave de cifragem é manual (`previous-keys`) e a
+  chave de token não deve ser trocada sem migração, pois quebra a correlação com eventos
+  antigos. `networkContext.ipHash` continua SHA-256 sem chave (Fase 4) — ver
+  [ADR-018](../docs/adr/ADR-018-protecao-de-dados-implementacao.md).
 - Sem política de arquivamento/expurgo formal para `audit_logs` além do TTL nativo já
   aplicado a `refresh_tokens` — retenção é indefinida no MVP (ver
   [Riscos Técnicos](../docs/architecture/technical-risks.md)).
