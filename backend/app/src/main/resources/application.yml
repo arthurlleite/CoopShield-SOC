@@ -98,3 +98,14 @@ coopshield:
       inbox-dir: ./data/log-audit/inbox
       outbox-dir: ./data/log-audit/outbox
       archive-dir: ./data/log-audit/archive
+
+  # Protecao de dados (modulo dataprotection) - ver
+  # docs/adr/ADR-018-protecao-de-dados-implementacao.md. As chaves NAO ficam
+  # aqui: sem as variaveis de ambiente COOPSHIELD_DATAPROTECTION_TOKEN_KEY e
+  # COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEY (32 bytes em base64 cada) o modulo
+  # usa chaves locais sinteticas e registra um aviso na inicializacao.
+  dataprotection:
+    detokenization:
+      min-justification-length: 20
+      max-justification-length: 500
+      max-requests-per-hour: 30

@@ -71,6 +71,11 @@ services:
       # Traces OpenTelemetry (OTLP/HTTP) para o Jaeger.
       MANAGEMENT_OTLP_TRACING_ENDPOINT: http://jaeger:4318/v1/traces
       TRACING_SAMPLING_PROBABILITY: ${TRACING_SAMPLING_PROBABILITY:-1.0}
+      # Chaves do modulo dataprotection (base64, 32 bytes cada). Vazias = chaves locais
+      # sinteticas com aviso no log; defina-as no .env para qualquer uso alem da demo local.
+      COOPSHIELD_DATAPROTECTION_TOKEN_KEY: ${COOPSHIELD_DATAPROTECTION_TOKEN_KEY:-}
+      COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEY: ${COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEY:-}
+      COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEYID: ${COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEYID:-}
     ports:
       - "${BACKEND_HTTP_PORT:-8080}:8080"
     networks:
