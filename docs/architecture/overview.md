@@ -140,9 +140,9 @@ sequenceDiagram
 | `dataprotection` | Classificação, tokenização, mascaramento e controle de destokenização — real desde a Fase 9 ([ADR-018](../adr/ADR-018-protecao-de-dados-implementacao.md)) |
 | `detection` | Carregamento de regras YAML e avaliação contra eventos normalizados — real desde a Fase 6 |
 | `risk` | Cálculo de pontuação de risco explicável (severidade, tática MITRE, excedente de volume, reincidência do ator) — real desde a Fase 7 |
-| `alert` | Ciclo de vida de alertas |
-| `incident` | Ciclo de vida de incidentes, evidências, linha do tempo |
-| `playbook` | Catálogo de playbooks defensivos simulados e execução de ações simuladas |
+| `alert` | Alertas idempotentes a partir de `security.risk-scores`, prioridade P1–P4, máquina de estados auditada — real desde a Fase 8 |
+| `incident` | Promoção de alertas a incidente, ciclo de vida NIST, evidências, linha do tempo, notas, execução simulada de playbooks, métricas do SOC (MTTD/MTTA/MTTR) e `security.incidents` — real desde a Fase 8 |
+| `playbook` | Catálogo YAML de playbooks defensivos validado na inicialização, recomendação determinística e execução simulada de passos — real desde a Fase 8 |
 | `audit` | Trilha de auditoria de ações sensíveis e privilegiadas |
 | `observability` | Métricas, health checks, correlação de logs |
 | `simulation` | Geração de personagens, cenários e eventos sintéticos — real desde a Fase 5 |
@@ -162,6 +162,11 @@ sequenceDiagram
   (`AuditPort`), nunca lendo diretamente o estado interno de outro módulo.
 - `simulation` depende apenas da porta pública de `eventingestion`; não tem acesso
   privilegiado a nenhum outro módulo.
+- `incident` depende de `alert` e de `playbook` somente na infraestrutura, por meio de
+  adaptadores para as portas `LinkedAlertsPort` e `PlaybookPort`; `alert` e `playbook`
+  não conhecem `incident` (sem ciclo). Promover alertas e resolvê-los ao encerrar o
+  incidente são chamadas ao serviço de aplicação de `alert`, nunca escrita direta na
+  coleção `alerts` (ver [ADR-017](../adr/ADR-017-alertas-incidentes-playbooks.md)).
 
 ## 7. Modelo de Dados (visão conceitual)
 
@@ -172,7 +177,10 @@ padrão de adaptador MongoDB estabelecido na Fase 3
 `refresh_tokens` (módulo `identity`) e `audit_logs` (módulo `audit`) já existem e são
 reais; as demais aparecem no diagrama conceitual abaixo mas só passam a existir como
 coleções MongoDB quando seus módulos donos forem implementados (ver tabela de fases em
-ADR-012).
+ADR-012). Na Fase 8 surgem `alerts` e `incidents`; notas de investigação ficam na linha
+do tempo do incidente e o catálogo de playbooks é YAML em memória, então as coleções
+`investigation_notes` e `playbooks` não são criadas
+([ADR-017](../adr/ADR-017-alertas-incidentes-playbooks.md)).
 
 ```mermaid
 erDiagram
