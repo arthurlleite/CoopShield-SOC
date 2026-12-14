@@ -5,3 +5,18 @@ logging:
   level:
     root: INFO
     com.coopshield.soc: INFO
+  # Logs estruturados (Elastic Common Schema) no console, prontos para um coletor;
+  # traceId, spanId e correlationId vao como campos do MDC.
+  structured:
+    format:
+      console: ecs
+
+management:
+  server:
+    # Porta interna da rede do compose (nao publicada no host): o Prometheus coleta
+    # por ela e /actuator nunca fica exposto na porta publica da API.
+    port: ${MANAGEMENT_SERVER_PORT:9091}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

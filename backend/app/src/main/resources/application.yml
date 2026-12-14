@@ -19,15 +19,50 @@ spring:
       # security_events.eventId, nao do commit de offset - ver
       # docs/adr/ADR-013-pipeline-ingestao-normalizacao.md.
       auto-offset-reset: earliest
+    # Propaga o contexto de trace (W3C traceparent) nos cabecalhos das mensagens:
+    # um trace atravessa ingestao, normalizacao, deteccao, risco e alerta.
+    template:
+      observation-enabled: true
+    listener:
+      observation-enabled: true
 
+# Observabilidade (Fase 11) - ver docs/adr/ADR-019-observabilidade.md.
 management:
   endpoint:
     health:
       show-details: never
+      # /actuator/health/liveness e /actuator/health/readiness (probes de orquestrador).
+      probes:
+        enabled: true
+      group:
+        readiness:
+          # Sem MongoDB ou Kafka a aplicacao nao processa eventos: sai do balanceamento,
+          # mas continua viva (liveness nao depende de dependencias externas).
+          include: readinessState,mongo,kafka
   endpoints:
     web:
       exposure:
+        # /actuator/prometheus so e exposto no perfil docker, numa porta de
+        # gerenciamento interna (MANAGEMENT_SERVER_PORT), nunca na porta publica.
         include: health,info
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 100ms,250ms,500ms,1s
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  # O exportador OTLP so e criado quando MANAGEMENT_OTLP_TRACING_ENDPOINT e definido
+  # (o docker-compose aponta para o Jaeger); sem ele, traceId/spanId ficam so nos logs.
+
+logging:
+  pattern:
+    # traceId/spanId (Micrometer Tracing) e correlationId (CorrelationIdFilter) em toda linha de log.
+    correlation: "[%X{traceId:-},%X{spanId:-},%X{correlationId:-}] "
 
 info:
   app:
