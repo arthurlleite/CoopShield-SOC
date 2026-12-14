@@ -79,6 +79,7 @@ export function ThreatsPage() {
                   </SceneSlot>
                 </div>
                 <div className="threat-globe-legend">
+                  <div className="small muted">⟲ Arraste para girar o globo</div>
                   <div>
                     <span className="legend-swatch" style={{ background: '#ff7a45' }} aria-hidden="true" />
                     <strong>Colunas</strong>

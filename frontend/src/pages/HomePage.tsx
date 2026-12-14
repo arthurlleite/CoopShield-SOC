@@ -136,6 +136,9 @@ export function HomePage() {
             )
           )}
         </aside>
+        <div className="globe-hint" aria-hidden="true">
+          ⟲ arraste o globo para girar
+        </div>
         <div className="scroll-cue" aria-hidden="true">
           role ↓
         </div>

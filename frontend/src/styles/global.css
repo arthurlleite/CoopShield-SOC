@@ -424,9 +424,15 @@ code,
     linear-gradient(90deg, var(--bg) 8%, rgba(6, 10, 20, 0.6) 45%, transparent 70%),
     linear-gradient(0deg, var(--bg), transparent 22%);
 }
+/* O texto fica por cima do globo: so ele captura o mouse, o resto do hero deixa o
+   arrastar chegar ao canvas. */
+.hero > .container {
+  pointer-events: none;
+}
 .hero-content {
   max-width: 640px;
   padding: 4rem 0 6rem;
+  pointer-events: auto;
 }
 .hero h1 .grad {
   background: linear-gradient(100deg, var(--accent), #6aabf1 50%, var(--accent-3));
@@ -1342,5 +1348,25 @@ th.num {
   .ports-table th:nth-child(4),
   .ports-table td:nth-child(4) {
     display: none;
+  }
+}
+
+/* Dica de interacao do globo do hero: some ao rolar, como o "role". */
+.globe-hint {
+  position: absolute;
+  right: 1.5rem;
+  top: 1.25rem;
+  z-index: 1;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  pointer-events: none;
+  opacity: calc(0.9 - var(--scroll-hero, 0) * 3);
+}
+@media (max-width: 760px) {
+  .globe-hint {
+    top: auto;
+    right: 0.75rem;
+    bottom: 0.5rem;
   }
 }
