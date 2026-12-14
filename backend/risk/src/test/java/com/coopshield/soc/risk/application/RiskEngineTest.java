@@ -42,7 +42,8 @@ class RiskEngineTest {
     private RiskInput input(String actorUserId, Instant detectedAt) {
         return new RiskInput(
                 UUID.randomUUID(), "RULE-001", "Falhas seguidas de sucesso", actorUserId, 4, 4,
-                List.of(UUID.randomUUID().toString()), "HIGH", "Credential Access", UUID.randomUUID().toString(),
+                List.of(UUID.randomUUID().toString()), "HIGH", "Credential Access", "T1110 - Brute Force",
+                "playbook-conta-possivelmente-comprometida", UUID.randomUUID().toString(),
                 detectedAt);
     }
 

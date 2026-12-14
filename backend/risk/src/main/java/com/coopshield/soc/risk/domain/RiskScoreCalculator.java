@@ -51,7 +51,9 @@ public final class RiskScoreCalculator {
 
         return new RiskAssessment(
                 UUID.randomUUID(), input.matchId(), input.ruleId(), input.ruleName(), input.actorUserId(),
-                input.correlationId(), input.severity(), input.mitreTactic(), clampedScore, factors, Instant.now());
+                input.correlationId(), input.severity(), input.mitreTactic(), input.mitreTechnique(),
+                input.recommendedPlaybook(), clampedScore, factors, input.evidenceEventIds(), input.detectedAt(),
+                Instant.now());
     }
 
     private RiskFactor severityFactor(String severity) {

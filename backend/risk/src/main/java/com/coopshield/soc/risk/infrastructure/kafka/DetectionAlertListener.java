@@ -39,6 +39,7 @@ public class DetectionAlertListener {
         return new RiskInput(
                 UUID.fromString(message.matchId()), message.ruleId(), message.ruleName(), message.actorUserId(),
                 message.observedValue(), message.threshold(), message.evidenceEventIds(), message.severity(),
-                message.mitreTactic(), message.correlationId(), message.detectedAt());
+                message.mitreTactic(), message.mitreTechnique(), message.recommendedPlaybook(),
+                message.correlationId(), message.detectedAt());
     }
 }

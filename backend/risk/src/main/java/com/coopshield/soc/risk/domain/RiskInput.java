@@ -11,6 +11,10 @@ import java.util.UUID;
  * de risco. Espelha o subconjunto relevante de {@code DetectionMatchMessage}
  * — nao compartilhado como tipo Java entre modulos, conforme o padrao ja
  * estabelecido (ver docs/adr/ADR-013-pipeline-ingestao-normalizacao.md).
+ *
+ * <p>{@code mitreTechnique} e {@code recommendedPlaybook} sao opcionais (podem
+ * ser nulos): nao participam do calculo, apenas sao repassados ao alerta
+ * (Fase 8) para explicabilidade - ver docs/adr/ADR-017-alertas-incidentes-playbooks.md.
  */
 public record RiskInput(
         UUID matchId,
@@ -22,6 +26,8 @@ public record RiskInput(
         List<String> evidenceEventIds,
         String severity,
         String mitreTactic,
+        String mitreTechnique,
+        String recommendedPlaybook,
         String correlationId,
         Instant detectedAt
 ) {

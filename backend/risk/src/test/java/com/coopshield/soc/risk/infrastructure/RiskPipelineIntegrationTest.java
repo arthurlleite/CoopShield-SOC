@@ -102,6 +102,8 @@ class RiskPipelineIntegrationTest {
         assertThat(persisted.getString("ruleId")).isEqualTo("RULE-010");
         assertThat(persisted.getInteger("score")).isEqualTo(82); // CRITICAL(70) + CredentialAccess(12) + 0 + 0
         assertThat(persisted.getList("factors", org.bson.Document.class)).hasSize(4);
+        assertThat(persisted.getList("evidenceEventIds", String.class)).isEqualTo(message.evidenceEventIds());
+        assertThat(persisted.getString("recommendedPlaybook")).isEqualTo("isolate-account");
 
         ConsumerRecord<String, String> published = findRecord(correlationId);
         assertThat(published).isNotNull();

@@ -7,7 +7,8 @@ import java.util.List;
 
 public record RiskAssessmentResponse(
         String assessmentId, String matchId, String ruleId, String ruleName, String actorUserId,
-        String correlationId, String severity, String mitreTactic, int score, List<RiskFactorResponse> factors,
+        String correlationId, String severity, String mitreTactic, String mitreTechnique, String recommendedPlaybook,
+        int score, List<RiskFactorResponse> factors, List<String> evidenceEventIds, Instant detectedAt,
         Instant computedAt
 ) {
 
@@ -15,7 +16,8 @@ public record RiskAssessmentResponse(
         return new RiskAssessmentResponse(
                 assessment.assessmentId().toString(), assessment.matchId().toString(), assessment.ruleId(),
                 assessment.ruleName(), assessment.actorUserId(), assessment.correlationId(), assessment.severity(),
-                assessment.mitreTactic(), assessment.score(),
-                assessment.factors().stream().map(RiskFactorResponse::from).toList(), assessment.computedAt());
+                assessment.mitreTactic(), assessment.mitreTechnique(), assessment.recommendedPlaybook(),
+                assessment.score(), assessment.factors().stream().map(RiskFactorResponse::from).toList(),
+                assessment.evidenceEventIds(), assessment.detectedAt(), assessment.computedAt());
     }
 }

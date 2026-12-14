@@ -11,6 +11,13 @@ import java.util.UUID;
  * {@code factors} carrega a decomposicao completa exigida por RF-09/RF-11 e
  * RNF-03 — nunca apenas o numero final. Ver
  * docs/adr/ADR-015-motor-de-risco.md.
+ *
+ * <p>{@code evidenceEventIds}, {@code detectedAt}, {@code mitreTechnique} e
+ * {@code recommendedPlaybook} sao repassados sem alteracao da correspondencia
+ * original para que o alerta (Fase 8) mantenha evidencias, tecnica MITRE e
+ * playbook recomendado sem consultar a colecao de outro modulo - ver
+ * docs/adr/ADR-017-alertas-incidentes-playbooks.md. {@code mitreTechnique} e
+ * {@code recommendedPlaybook} podem ser nulos.
  */
 public record RiskAssessment(
         UUID assessmentId,
@@ -21,8 +28,12 @@ public record RiskAssessment(
         String correlationId,
         String severity,
         String mitreTactic,
+        String mitreTechnique,
+        String recommendedPlaybook,
         int score,
         List<RiskFactor> factors,
+        List<String> evidenceEventIds,
+        Instant detectedAt,
         Instant computedAt
 ) {
 
@@ -36,6 +47,8 @@ public record RiskAssessment(
         Objects.requireNonNull(severity, "severity must not be null");
         Objects.requireNonNull(mitreTactic, "mitreTactic must not be null");
         Objects.requireNonNull(factors, "factors must not be null");
+        Objects.requireNonNull(evidenceEventIds, "evidenceEventIds must not be null");
+        Objects.requireNonNull(detectedAt, "detectedAt must not be null");
         Objects.requireNonNull(computedAt, "computedAt must not be null");
         if (factors.isEmpty()) {
             throw new IllegalArgumentException("factors must not be empty");
@@ -44,5 +57,6 @@ public record RiskAssessment(
             throw new IllegalArgumentException("score must be between 0 and 100");
         }
         factors = List.copyOf(factors);
+        evidenceEventIds = List.copyOf(evidenceEventIds);
     }
 }

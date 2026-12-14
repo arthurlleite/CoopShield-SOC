@@ -17,7 +17,8 @@ class RiskScoreCalculatorTest {
     private RiskInput input(String severity, String mitreTactic, int observedValue, int threshold) {
         return new RiskInput(
                 UUID.randomUUID(), "RULE-999", "Regra de teste", "actor-001", observedValue, threshold,
-                List.of(UUID.randomUUID().toString()), severity, mitreTactic, UUID.randomUUID().toString(),
+                List.of(UUID.randomUUID().toString()), severity, mitreTactic, "T0000 - Tecnica de teste",
+                "playbook-de-teste", UUID.randomUUID().toString(),
                 Instant.parse("2026-08-24T10:00:00Z"));
     }
 
@@ -116,6 +117,10 @@ class RiskScoreCalculatorTest {
         assertThat(assessment.correlationId()).isEqualTo(riskInput.correlationId());
         assertThat(assessment.severity()).isEqualTo(riskInput.severity());
         assertThat(assessment.mitreTactic()).isEqualTo(riskInput.mitreTactic());
+        assertThat(assessment.mitreTechnique()).isEqualTo(riskInput.mitreTechnique());
+        assertThat(assessment.recommendedPlaybook()).isEqualTo(riskInput.recommendedPlaybook());
+        assertThat(assessment.evidenceEventIds()).isEqualTo(riskInput.evidenceEventIds());
+        assertThat(assessment.detectedAt()).isEqualTo(riskInput.detectedAt());
     }
 
     private RiskFactor factorNamed(RiskAssessment assessment, String name) {
