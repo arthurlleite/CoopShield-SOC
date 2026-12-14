@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GitHubIcon } from '../components/Layout';
 import { CountUp, LevelBadge, Reveal, SectionHead } from '../components/ui';
 import { DETECTORS, FRAMEWORKS, PAINS, REPO_URL, TECH_STACK } from '../data/site';
 import { formatNumber, prefersReducedMotion } from '../lib/format';
-import { externalOrigins } from '../lib/geo';
+import { externalOrigins, scenarioToGlobe } from '../lib/geo';
+import { threatsToGlobe, timeAgo, useThreatIntel } from '../lib/threats';
 import { useReport } from '../lib/report';
 import { GlobeScene, SceneSlot } from '../three/Scene';
 
@@ -31,6 +32,14 @@ export function HomePage() {
   const state = useReport();
   const report = state.status === 'ready' ? state.report : null;
   const origins = useMemo(() => (report ? externalOrigins(report) : []), [report]);
+  const threats = useThreatIntel();
+  const intel = threats.status === 'ready' && (threats.intel.arcs.length > 0 || threats.intel.origins.length > 0) ? threats.intel : null;
+  const [choice, setChoice] = useState<'live' | 'scenario' | null>(null);
+  const mode = choice ?? (intel ? 'live' : 'scenario');
+  const globe = useMemo(
+    () => (mode === 'live' && intel ? threatsToGlobe(intel) : scenarioToGlobe(origins)),
+    [mode, intel, origins],
+  );
   const animate = !prefersReducedMotion();
   const critical = report?.findings.filter((f) => f.riskLevel === 'CRITICAL').length ?? 6;
   const redKris = report?.kris.filter((k) => k.status === 'RED').length ?? 7;
@@ -40,7 +49,7 @@ export function HomePage() {
       <section className="hero">
         <div className="hero-canvas">
           <SceneSlot fallback={<div className="hero-canvas-fallback" />}>
-            <GlobeScene origins={origins} animate={animate} />
+            <GlobeScene data={globe} animate={animate} />
           </SceneSlot>
         </div>
         <div className="container">
@@ -67,26 +76,66 @@ export function HomePage() {
             </div>
           </div>
         </div>
-        {origins.length > 0 && (
-          <aside className="hero-legend" aria-label="Origens externas no cenário de exemplo">
-            <strong style={{ color: 'var(--text)' }}>Conexões externas observadas</strong>
-            <ul>
-              {origins.map((o) => (
-                <li key={o.key}>
-                  <span>
-                    <span style={{ color: o.hostile ? '#ff4d5e' : 'var(--accent)' }} aria-hidden="true">
-                      {o.hostile ? '◆' : '●'}
-                    </span>{' '}
-                    {o.city.replace(/\s*\(.*\)/, '')}/{o.country}
-                  </span>
-                  <span>
-                    {o.events} ev. {o.hostile ? '· hostil' : ''}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )}
+        <aside className="hero-legend" aria-label="Legenda do globo">
+          {intel && (
+            <div className="globe-toggle" role="tablist" aria-label="O que o globo mostra">
+              <button type="button" role="tab" aria-selected={mode === 'live'} onClick={() => setChoice('live')}>
+                <span className="live-dot" aria-hidden="true" /> Ataques reais
+              </button>
+              <button type="button" role="tab" aria-selected={mode === 'scenario'} onClick={() => setChoice('scenario')}>
+                Cenário da auditoria
+              </button>
+            </div>
+          )}
+          {mode === 'live' && intel ? (
+            <>
+              <strong style={{ color: 'var(--text)' }}>
+                {intel.arcs.length > 0 ? 'Origem → destino dos ataques' : 'De onde vêm os ataques agora'}
+              </strong>
+              <ul>
+                {(intel.arcs.length > 0
+                  ? intel.arcs.slice(0, 5).map((a) => ({ key: `${a.from.code}-${a.to.code}`, label: `${a.from.name} → ${a.to.name}`, value: `${a.share.toFixed(1)}%` }))
+                  : intel.origins.slice(0, 6).map((o) => ({ key: o.code, label: o.name, value: `${formatNumber(o.attacks)} IPs` }))
+                ).map((row) => (
+                  <li key={row.key}>
+                    <span>
+                      <span style={{ color: '#ff7a45' }} aria-hidden="true">
+                        ▲
+                      </span>{' '}
+                      {row.label}
+                    </span>
+                    <span>{row.value}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="faint" style={{ margin: '0.5rem 0 0', fontSize: '0.72rem' }}>
+                Fonte: {intel.sources.map((src) => src.name).join(', ')} · atualizado {timeAgo(intel.generatedAt)}.{' '}
+                <Link to="/ameacas">Ver painel →</Link>
+              </p>
+            </>
+          ) : (
+            origins.length > 0 && (
+              <>
+                <strong style={{ color: 'var(--text)' }}>Conexões externas observadas</strong>
+                <ul>
+                  {origins.map((o) => (
+                    <li key={o.key}>
+                      <span>
+                        <span style={{ color: o.hostile ? '#ff4d5e' : 'var(--accent)' }} aria-hidden="true">
+                          {o.hostile ? '◆' : '●'}
+                        </span>{' '}
+                        {o.city.replace(/\s*\(.*\)/, '')}/{o.country}
+                      </span>
+                      <span>
+                        {o.events} ev. {o.hostile ? '· hostil' : ''}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )
+          )}
+        </aside>
         <div className="scroll-cue" aria-hidden="true">
           role ↓
         </div>

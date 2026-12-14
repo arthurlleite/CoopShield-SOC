@@ -396,6 +396,7 @@ code,
 .hero {
   position: relative;
   min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -459,6 +460,63 @@ code,
   backdrop-filter: blur(8px);
   max-width: 300px;
 }
+.hero-legend a {
+  color: var(--accent);
+}
+.hero-legend > strong {
+  display: block;
+}
+.globe-toggle {
+  display: flex;
+  width: max-content;
+  padding: 3px;
+  margin-bottom: 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(6, 10, 20, 0.75);
+  backdrop-filter: blur(8px);
+}
+.globe-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  font-size: 0.74rem;
+  color: var(--text-2);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+.globe-toggle button:hover {
+  color: var(--text);
+}
+.globe-toggle button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+.globe-toggle button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff7a45;
+  box-shadow: 0 0 0 0 rgba(255, 122, 69, 0.7);
+  animation: live-pulse 1.8s ease-out infinite;
+}
+@keyframes live-pulse {
+  70% {
+    box-shadow: 0 0 0 7px rgba(255, 122, 69, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 122, 69, 0);
+  }
+}
 .hero-legend ul {
   list-style: none;
   padding: 0;
@@ -488,8 +546,21 @@ code,
   .hero::after {
     background: linear-gradient(0deg, var(--bg) 35%, rgba(6, 10, 20, 0.4) 70%, transparent);
   }
-  .hero-legend,
   .scroll-cue {
+    display: none;
+  }
+  .hero-legend {
+    top: 0.75rem;
+    bottom: auto;
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    backdrop-filter: none;
+  }
+  .hero-legend > :not(.globe-toggle) {
     display: none;
   }
 }
@@ -1229,7 +1300,47 @@ th.num {
   }
   .page-enter,
   .hero h1 .grad,
+  .live-dot,
   .scroll-cue {
     animation: none;
+  }
+}
+
+/* ---------- Ameaças ao vivo ---------- */
+.threat-globe {
+  padding: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, rgba(51, 140, 237, 0.08), transparent 65%), var(--surface);
+}
+.threat-globe-canvas {
+  height: clamp(340px, 62vh, 620px);
+}
+.threat-globe-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  padding: 0.9rem 1.2rem;
+  border-top: 1px solid var(--border);
+}
+.legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+}
+.legend-line {
+  width: 18px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 122, 69, 0.2), #ff7a45);
+}
+.eyebrow .live-dot {
+  display: inline-block;
+}
+@media (max-width: 520px) {
+  .ports-table th:nth-child(4),
+  .ports-table td:nth-child(4) {
+    display: none;
   }
 }
