@@ -278,6 +278,33 @@ aciona RULE-001 (múltiplas falhas seguidas de sucesso) e RULE-003 (dispositivo
 desconhecido) de ponta a ponta — validado em
 `DetectionEndToEndIntegrationTest` (módulo `app`).
 
+## Motor de Risco (Fase 7)
+
+`risk` consome `security.detection-alerts`, calcula para cada correspondência uma
+pontuação final determinística (0–100) e explicável, persiste em `risk_assessments` e
+publica em `security.risk-scores` (particionado por `correlationId`). A pontuação é a
+soma de quatro fatores, todos devolvidos na resposta da API — ver
+[ADR-015](../docs/adr/ADR-015-motor-de-risco.md):
+
+| Fator | Contribuição |
+|---|---|
+| `SEVERITY` | LOW=10, MEDIUM=25, HIGH=45, CRITICAL=70 |
+| `MITRE_TACTIC` | Exfiltration/Privilege Escalation=15, Credential Access=12, Persistence=10, Initial Access/Collection=8, Discovery/outras=5 |
+| `VOLUME_EXCEEDANCE` | `min(15, (observado - limite) * 3)` |
+| `ACTOR_RECURRENCE` | `min(15, correspondências anteriores do ator nas últimas 24h * 5)` |
+
+### Fluxo de exemplo (curl)
+
+```bash
+curl -s http://localhost:8080/api/v1/risk/assessments -H "Authorization: Bearer <accessToken>"
+curl -s "http://localhost:8080/api/v1/risk/assessments?correlationId=<correlationId>" \
+  -H "Authorization: Bearer <accessToken>"
+curl -s http://localhost:8080/api/v1/risk/assessments/<assessmentId> -H "Authorization: Bearer <accessToken>"
+```
+
+A cadeia simulação → ingestão → normalização → detecção → risco é validada ponta a ponta
+em `RiskEndToEndIntegrationTest` (módulo `app`).
+
 ## Build e Testes
 
 ```bash
@@ -288,9 +315,9 @@ mvn verify
 Isso compila todos os 16 módulos (14 de domínio + `sharedkernel` + `app`) e executa os
 testes JUnit 5/Mockito/AssertJ de cada módulo: domínio, aplicação, infraestrutura, os
 testes de persistência MongoDB via Testcontainers (`identity`, `audit`,
-`eventnormalization`, `simulation`, `detection`), os testes do pipeline de eventos via
-Kafka+MongoDB reais (`eventingestion`, `eventnormalization`, `simulation`, `detection`)
-e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção no módulo
+`eventnormalization`, `simulation`, `detection`, `risk`), os testes do pipeline de eventos via
+Kafka+MongoDB reais (`eventingestion`, `eventnormalization`, `simulation`, `detection`, `risk`)
+e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção/risco no módulo
 `app` (também via Testcontainers, ver `AbstractIntegrationTest`). **Docker precisa
 estar em execução** para os testes de Testcontainers; sem Docker disponível, use
 `mvn verify -Dtest='!*MongoUserRepositoryTest,!*MongoAuditLogTest,!*MongoRefreshTokenRepositoryTest,!*IntegrationTest' -DfailIfNoTests=false -pl '!app'`
@@ -317,17 +344,20 @@ com usuário não privilegiado e expõe um `HEALTHCHECK` sobre `/actuator/health
 
 ## Limitações desta Fase
 
-- Sem risco, alertas, incidentes, playbooks ou proteção de dados completa ainda —
-  chegam nas Fases 7 a 9. Autenticação/RBAC (Fase 2), persistência MongoDB (Fase 3), o
-  pipeline de ingestão/normalização de eventos via Kafka (Fase 4), o laboratório de
-  simulação (Fase 5) e o motor de detecção (Fase 6) já são reais (ver acima).
+- Sem alertas, incidentes, playbooks ou proteção de dados completa ainda — chegam nas
+  Fases 8 e 9. Autenticação/RBAC (Fase 2), persistência MongoDB (Fase 3), o pipeline de
+  ingestão/normalização de eventos via Kafka (Fase 4), o laboratório de simulação
+  (Fase 5), o motor de detecção (Fase 6) e o motor de risco (Fase 7) já são reais (ver
+  acima).
 - O laboratório publica em lote, de forma síncrona; controle visual de velocidade e
   execução passo a passo são responsabilidade do Laboratory do frontend (Fase 10),
   construído sobre esta capacidade de backend.
-- `riskScore` de uma correspondência de regra é o `baseRiskScore` da própria regra, não
-  um cálculo combinando severidade/dispositivo/volume/reincidência — isso é
-  responsabilidade do motor de risco (Fase 7) — ver
-  [ADR-014](../docs/adr/ADR-014-motor-de-deteccao.md).
+- `riskScore` gravado em `detection_matches` continua sendo o `baseRiskScore`
+  provisório da regra; a pontuação final explicável vive em `risk_assessments` (Fase 7),
+  porque nenhum módulo escreve na coleção de outro — ver
+  [ADR-015](../docs/adr/ADR-015-motor-de-risco.md).
+- O histórico de reincidência do motor de risco também é em memória, de instância única
+  (mesma limitação aceita do histórico de detecção).
 - O histórico de agregação do motor de detecção é em memória, de uma única instância do
   backend — perdido a reinício do processo, não distribuído entre réplicas (aceitável
   para o MVP de instância única, ver ADR-014).

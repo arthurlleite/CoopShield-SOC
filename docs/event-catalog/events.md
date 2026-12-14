@@ -85,7 +85,8 @@ Regras do envelope:
 | `security.normalized-events` | Eventos normalizados, prontos para detecção | Real desde a Fase 4 |
 | `security.dead-letter` | Eventos que falharam validação/processamento após as tentativas de retry | Real desde a Fase 4 |
 | `security.data-policy-violations` | Violações de política de dados (ex.: dado sensível em texto puro) | Criado na Fase 9 (`dataprotection`) |
-| `security.detection-alerts` | Correspondências de regra (Fase 6) e, futuramente, pontuação de risco (Fase 7) | Real desde a Fase 6 (`detection`) |
+| `security.detection-alerts` | Correspondências de regra explicáveis (regra, evidências, MITRE, limite) | Real desde a Fase 6 (produtor `detection`, consumidor `risk` desde a Fase 7) |
+| `security.risk-scores` | Pontuação de risco final (0–100) com os quatro fatores explícitos | Real desde a Fase 7 (`risk`); consumidor `alert` chega na Fase 8 |
 | `security.incidents` | Eventos de ciclo de vida de incidentes | Criado na Fase 8 (`incident`) |
 | `security.audit-events` | Eventos de auditoria (ações privilegiadas, destokenização) | Sem fase associada ainda; `audit` persiste em MongoDB desde a Fase 3 (ver [ADR-012](../adr/ADR-012-mongodb-real-fase-3.md)) |
 

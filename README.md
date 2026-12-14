@@ -68,7 +68,8 @@ publicada antes do início da próxima. Estado atual:
 | Fase 4 — Kafka e ingestão de eventos | Concluída |
 | Fase 5 — Simulador e dados sintéticos | Concluída |
 | Fase 6 — Motor de detecção | Concluída |
-| Fase 7 a 14 | Não iniciadas |
+| Fase 7 — Motor de risco | Concluída |
+| Fase 8 a 14 | Não iniciadas |
 
 Veja o [Roadmap completo](docs/roadmap.md) para o detalhamento de todas as fases.
 

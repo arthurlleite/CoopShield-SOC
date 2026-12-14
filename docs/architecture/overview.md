@@ -123,9 +123,9 @@ sequenceDiagram
     DP->>DP: identifica e tokeniza dados sensíveis
     DP->>DET: evento tokenizado (security.normalized-events)
     DET->>DET: avalia regras YAML
-    DET->>RISK: regra(s) acionada(s)
+    DET->>RISK: regra(s) acionada(s) (security.detection-alerts)
     RISK->>RISK: calcula score explicável
-    RISK->>ALERT: cria alerta (security.detection-alerts)
+    RISK->>ALERT: pontuação explicável (security.risk-scores)
     ALERT->>INC: promove para incidente (quando aplicável)
 ```
 
@@ -139,7 +139,7 @@ sequenceDiagram
 | `eventnormalization` | Normalização de eventos para o modelo comum — real desde a Fase 4 |
 | `dataprotection` | Classificação, tokenização, mascaramento e controle de destokenização |
 | `detection` | Carregamento de regras YAML e avaliação contra eventos normalizados — real desde a Fase 6 |
-| `risk` | Cálculo de pontuação de risco explicável |
+| `risk` | Cálculo de pontuação de risco explicável (severidade, tática MITRE, excedente de volume, reincidência do ator) — real desde a Fase 7 |
 | `alert` | Ciclo de vida de alertas |
 | `incident` | Ciclo de vida de incidentes, evidências, linha do tempo |
 | `playbook` | Catálogo de playbooks defensivos simulados e execução de ações simuladas |
