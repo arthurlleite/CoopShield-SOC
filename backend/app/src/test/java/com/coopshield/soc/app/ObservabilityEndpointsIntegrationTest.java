@@ -9,7 +9,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.test.context.TestPropertySource;
 
 import java.time.Duration;
 
@@ -20,10 +19,9 @@ import static org.awaitility.Awaitility.await;
  * Fase 11: probes de liveness/readiness (com MongoDB e Kafka no grupo
  * readiness), correlation ID em toda resposta, metricas Prometheus da API e
  * do pipeline de seguranca. O Prometheus e exposto aqui na porta principal
- * apenas para o teste; em execucao ele fica so na porta de gerenciamento
+ * apenas nos testes (ver AbstractIntegrationTest); em execucao ele fica so na porta de gerenciamento
  * interna do perfil docker (ADR-019).
  */
-@TestPropertySource(properties = "management.endpoints.web.exposure.include=health,info,prometheus")
 class ObservabilityEndpointsIntegrationTest extends AbstractIntegrationTest {
 
     private static final String DETECTION_MESSAGE = """
