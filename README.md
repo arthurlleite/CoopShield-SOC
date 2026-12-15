@@ -273,11 +273,14 @@ cd infrastructure && cp .env.example .env && docker compose up --build
 | 5. Simulador e dados sintéticos | ✅ |
 | 6. Motor de detecção | ✅ |
 | 7. Motor de risco | ✅ |
+| 8. Alertas, incidentes e playbooks | ✅ |
+| 9. Proteção de dados (tokenização, cofre, destokenização auditada) | ✅ |
 | ➕ Auditoria automatizada de logs e documentação de GRC | ✅ |
 | 10. Dashboard e laboratório visual | 🟡 site 3D publicado |
+| 11. Observabilidade (Prometheus, Grafana, OpenTelemetry) | ✅ |
 | 12. Testes e DevSecOps | ✅ |
 | 13. GitHub Pages e modo demonstração | 🟡 auditoria de logs no ar |
-| 8, 9, 11, 14. Alertas e incidentes, proteção de dados, observabilidade, entrega final | ⏳ |
+| 14. Documentação, validação e entrega final | ⏳ |
 
 Veja o [roadmap completo](docs/roadmap.md).
 
