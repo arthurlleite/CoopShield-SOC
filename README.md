@@ -173,7 +173,10 @@ flowchart LR
 
 **Monólito modular orientado a eventos**, em Java 21 / Spring Boot 3.5 com arquitetura hexagonal
 e DDD. O frontend é React 19 + Three.js e roda em modo demonstração (estático, no GitHub Pages)
-ou conectado à API.
+ou conectado à API. O painel do SOC, o centro de alertas, a investigação de incidentes, o
+laboratório e a proteção de dados funcionam nos dois modos: na demonstração, um motor no
+navegador reproduz as regras, o risco e as máquinas de estado do backend sobre dados sintéticos
+([detalhes](frontend/README.md#modos-e-conexão-com-o-backend)).
 
 ```mermaid
 flowchart TB
@@ -263,6 +266,9 @@ cd frontend && npm install && npm run dev
 cd infrastructure && cp .env.example .env && docker compose up --build
 ```
 
+Com a stack no ar, abra `http://localhost:8081/#/entrar` (ou o site público, apontando para
+`http://localhost:8080`) e entre com um usuário sintético para usar o SOC em modo ao vivo.
+
 </details>
 
 ## 🗺️ Status
@@ -280,10 +286,10 @@ cd infrastructure && cp .env.example .env && docker compose up --build
 | 8. Alertas, incidentes e playbooks | ✅ |
 | 9. Proteção de dados (tokenização, cofre, destokenização auditada) | ✅ |
 | ➕ Auditoria automatizada de logs e documentação de GRC | ✅ |
-| 10. Dashboard e laboratório visual | 🟡 site 3D publicado |
+| 10. Dashboard e laboratório visual | ✅ |
 | 11. Observabilidade (Prometheus, Grafana, OpenTelemetry) | ✅ |
 | 12. Testes e DevSecOps | ✅ |
-| 13. GitHub Pages e modo demonstração | 🟡 auditoria de logs no ar |
+| 13. GitHub Pages e modo demonstração | ✅ |
 | 14. Documentação, validação e entrega final | ⏳ |
 
 Veja o [roadmap completo](docs/roadmap.md).
