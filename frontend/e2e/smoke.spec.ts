@@ -1,13 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const ROUTES = [
+// group: menu suspenso da navegacao (no desktop o grupo precisa ser aberto antes do clique).
+const ROUTES: { hash: string; nav: string; heading: string | RegExp; group?: 'SOC' | 'Mais' }[] = [
   { hash: '#/', nav: 'Início', heading: /Logs viram risco medido/ },
   { hash: '#/auditoria', nav: 'Auditoria de logs', heading: 'Relatório de auditoria' },
   { hash: '#/risco', nav: 'Risco & KRIs', heading: 'Risco medido, priorizado e acompanhado.' },
   { hash: '#/ameacas', nav: 'Ameaças ao vivo', heading: 'O que está atacando a internet agora.' },
-  { hash: '#/ataque', nav: 'Anatomia do ataque', heading: 'Uma intrusão contada só pelos logs.' },
-  { hash: '#/arquitetura', nav: 'Arquitetura', heading: 'Rede, módulos e fluxo de dados.' },
-  { hash: '#/sobre', nav: 'Sobre', heading: 'Um projeto pensado a partir da experiência.' },
+  { hash: '#/soc', nav: 'Painel do SOC', heading: 'Painel do SOC', group: 'SOC' },
+  { hash: '#/soc/alertas', nav: 'Alertas', heading: 'Alertas', group: 'SOC' },
+  { hash: '#/soc/incidentes', nav: 'Incidentes', heading: 'Incidentes', group: 'SOC' },
+  { hash: '#/laboratorio', nav: 'Laboratório', heading: 'Do cenário ao alerta, em segundos.', group: 'SOC' },
+  { hash: '#/protecao-de-dados', nav: 'Proteção de dados', heading: 'Dado sensível não circula em claro.', group: 'SOC' },
+  { hash: '#/ataque', nav: 'Anatomia do ataque', heading: 'Uma intrusão contada só pelos logs.', group: 'Mais' },
+  { hash: '#/arquitetura', nav: 'Arquitetura', heading: 'Rede, módulos e fluxo de dados.', group: 'Mais' },
+  { hash: '#/sobre', nav: 'Sobre', heading: 'Um projeto pensado a partir da experiência.', group: 'Mais' },
 ];
 
 // Sem GPU (CI headless) o three.js pode registrar a falha ao criar o contexto WebGL;
@@ -30,7 +36,7 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(overflow, 'largura da pagina maior que a viewport').toBeLessThanOrEqual(0);
 }
 
-for (const route of ROUTES) {
+for (const route of [...ROUTES, { hash: '#/entrar', nav: '', heading: 'Demonstração ou ao vivo.' }]) {
   test(`rota ${route.hash} renderiza o titulo sem erros nem rolagem horizontal`, async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto(route.hash);
@@ -48,8 +54,11 @@ test('navega por todas as paginas pelo menu principal', async ({ page, isMobile 
   for (const route of [...ROUTES.slice(1), ROUTES[0]]) {
     if (isMobile) {
       await nav.getByRole('button', { name: 'Abrir menu' }).click();
+    } else if (route.group) {
+      await nav.getByRole('button', { name: route.group }).click();
     }
-    await nav.getByRole('link', { name: route.nav, exact: true }).click();
+    // Links dos grupos trazem uma descricao curta depois do rotulo.
+    await nav.getByRole('link', { name: new RegExp(`^${route.nav.replace(/[&]/g, '\\$&')}(\\s|$)`) }).click();
     await expect(page).toHaveURL(new RegExp(`${route.hash.replace(/[/#]/g, '\\$&')}$`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(route.heading);
   }
@@ -61,4 +70,35 @@ test('rota desconhecida mostra a pagina 404 com caminho de volta', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('404');
   await page.getByRole('link', { name: 'Voltar ao início' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(ROUTES[0].heading);
+});
+
+test('modo demonstracao de ponta a ponta: laboratorio -> alerta -> incidente -> playbook', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('#/laboratorio');
+  await page.getByRole('button', { name: /Executar cenário/ }).click();
+  await page.getByRole('link', { name: /Triar no centro de alertas/ }).click({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Alertas');
+
+  await page.getByRole('button', { name: 'Novo', exact: true }).click();
+  await page.getByRole('button', { name: 'Múltiplas falhas de login seguidas de sucesso' }).first().click();
+  const drawer = page.getByRole('dialog');
+  await drawer.getByRole('button', { name: /Reconhecer/ }).click();
+  await expect(drawer.getByText('Alerta movido para reconhecido.')).toBeVisible();
+  await drawer.getByRole('button', { name: /Promover a incidente/ }).click();
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Incidente: Múltiplas falhas de login/);
+  await page.getByRole('button', { name: /Iniciar investigação/ }).click();
+  await page.getByRole('button', { name: /Executar \(simulado\)/ }).first().click();
+  await expect(page.getByText(/^\[SIMULADO\]/).first()).toBeVisible();
+  await expectNoHorizontalOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+test('perfil sem permissao ve um estado claro, nao um erro', async ({ page }) => {
+  await page.goto('#/entrar');
+  await page.getByRole('radio', { name: /Atendente/ }).check();
+  await page.goto('#/soc/alertas');
+  await expect(page.getByRole('heading', { name: 'Sem permissão para este perfil' })).toBeVisible();
+  await page.goto('#/protecao-de-dados');
+  await expect(page.getByRole('heading', { name: 'Sem permissão para este perfil' })).toBeVisible();
 });
