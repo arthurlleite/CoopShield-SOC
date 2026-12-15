@@ -70,6 +70,9 @@ export function HomePage() {
               <Link className="btn btn-primary" to="/auditoria">
                 Ver a auditoria ao vivo →
               </Link>
+              <Link className="btn btn-ghost" to="/soc">
+                Abrir o painel do SOC
+              </Link>
               <a className="btn btn-ghost" href={REPO_URL} target="_blank" rel="noreferrer">
                 <GitHubIcon /> Código-fonte
               </a>
