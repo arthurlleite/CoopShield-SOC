@@ -152,7 +152,11 @@ export default function LoginPage() {
                   error={
                     error.kind === 'unauthorized'
                       ? new ApiError('unauthorized', 401, error.correlationId, { message: 'Usuário ou senha inválidos.' })
-                      : error
+                      : error.kind === 'not_found'
+                        ? new ApiError('not_found', 404, error.correlationId, {
+                            message: `Nenhuma API CoopShield respondeu em ${describeBaseUrl(normalizeBaseUrl(apiUrl) ?? '')}. Suba o backend (docker compose) ou use a demonstração ao lado, que não precisa de login.`,
+                          })
+                        : error
                   }
                 />
               )}
