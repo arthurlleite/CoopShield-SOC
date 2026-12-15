@@ -39,6 +39,16 @@ justificativa e limite por ator, com auditoria de toda tentativa. Os testes cobr
 ausência de dado sensível em log, auditoria, MongoDB e Kafka. Ver
 [ADR-018](adr/ADR-018-protecao-de-dados-implementacao.md).
 
+### Fase 10 concluída: dashboard e laboratório visual
+
+O frontend ganhou o painel do SOC (KPIs, MTTD/MTTA/MTTR e distribuições, com atualização
+automática), o centro de alertas com transições da máquina de estados e promoção a incidente,
+a investigação de incidentes com linha do tempo, notas e playbooks simulados por fase NIST, o
+laboratório que acompanha o pipeline (eventos → detecções → risco → alertas) pelo
+`correlationId` e a página de proteção de dados. No modo ao vivo, tudo vem da API real, com
+login JWT, renovação de token, `X-Correlation-Id` em toda chamada e estados de permissão por
+perfil. Ver [ADR-007](adr/ADR-007-demo-live-mode.md) e o [README do frontend](../frontend/README.md).
+
 ### Fase 11 concluída: observabilidade
 
 Métricas do pipeline e da plataforma no formato Prometheus, probes de liveness e
@@ -54,18 +64,27 @@ com k6 e os gates de segurança do RNF-09: CodeQL, gitleaks, dependency review, 
 CycloneDX e Trivy (dependências, Dockerfiles e imagem do backend). Ver
 [Testes e DevSecOps](devsecops.md).
 
+### Fase 13 concluída: GitHub Pages e modo demonstração
+
+O mesmo build publicado no GitHub Pages é navegável de ponta a ponta sem backend: um
+`DataGateway` com implementação de demonstração reproduz no navegador o simulador, as 15
+regras, o motor de risco, as máquinas de estado de alertas e incidentes, os playbooks, as
+métricas e a destokenização com trilha, sobre um histórico sintético gerado na carga. Um smoke
+E2E percorre laboratório → alerta → incidente → playbook, e a lógica do motor tem cobertura
+unitária no Vitest.
+
 ### Entrega adicional: auditoria automatizada de logs e GRC
 
 Fora da sequência original, foi entregue o módulo `logaudit`
 ([ADR-016](adr/ADR-016-auditoria-automatizada-de-logs.md)). Ele audita logs de firewall,
 DHCP, VPN/AD, NetFlow e inventário e produz achados, matriz 5×5, KRIs e plano de ação 5W2H.
 Junto vieram a [documentação de GRC](grc/README.md) e um site estático com o relatório
-interativo e visualizações 3D, que antecipa parte das Fases 10, 12 e 13:
+interativo e visualizações 3D, que antecipou parte das Fases 10, 12 e 13:
 
-- **Fase 10:** o site está publicado, mas o dashboard ainda não roda em Live Mode.
-- **Fase 13:** o GitHub Pages está publicado, mas o DEMO_MODE cobre apenas a auditoria de logs.
-
-Essas fases continuam **em andamento** até atenderem integralmente aos critérios abaixo.
+- **Fase 10:** o site foi publicado antes do dashboard; o Live Mode chegou com a conclusão da
+  fase (acima).
+- **Fase 13:** o GitHub Pages foi publicado com o DEMO_MODE cobrindo só a auditoria de logs;
+  a conclusão da fase estendeu a demonstração a todas as páginas do SOC.
 
 ## Critérios Gerais de Conclusão de Fase (aplicam-se a todas as fases)
 
