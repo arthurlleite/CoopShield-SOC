@@ -1,0 +1,537 @@
+[
+  {
+    "playbookId": "playbook-abuso-de-privilegio",
+    "name": "Abuso ou escalonamento de privilégio",
+    "description": "Resposta a acessos fora do perfil, falhas de autorização em sequência, alterações administrativas incomuns e uso fora da linha de base de contas privilegiadas. A revogação de privilégios e o bloqueio de conta são simulados.",
+    "scenario": "privilege-abuse",
+    "version": "1.0.0",
+    "mitreTechniques": [
+      "T1078.003 - Local Accounts",
+      "T1078.004 - Cloud Accounts",
+      "T1098 - Account Manipulation",
+      "T1069 - Permission Groups Discovery",
+      "T1190 - Exploit Public-Facing Application"
+    ],
+    "applicableRuleIds": [
+      "RULE-005",
+      "RULE-006",
+      "RULE-009",
+      "RULE-012",
+      "RULE-013",
+      "RULE-014"
+    ],
+    "steps": [
+      {
+        "stepId": "mapear-alteracoes-de-permissao",
+        "order": 1,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Mapear alterações de permissão",
+        "description": "Listar as permissões concedidas ou usadas pelo ator no período e confirmar se havia solicitação aprovada para cada uma."
+      },
+      {
+        "stepId": "preservar-trilha-administrativa",
+        "order": 2,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "COLLECT_EVIDENCE",
+        "automated": true,
+        "title": "Preservar trilha administrativa (simulado)",
+        "description": "Preservar os eventos administrativos e de autorização relacionados ao incidente."
+      },
+      {
+        "stepId": "revogar-privilegios",
+        "order": 3,
+        "phase": "CONTAINMENT",
+        "actionType": "REVOKE_PRIVILEGES",
+        "automated": true,
+        "title": "Revogar privilégios elevados (simulado)",
+        "description": "Retornar a conta ao perfil mínimo necessário enquanto a investigação prossegue."
+      },
+      {
+        "stepId": "suspender-conta-privilegiada",
+        "order": 4,
+        "phase": "CONTAINMENT",
+        "actionType": "BLOCK_ACCOUNT",
+        "automated": true,
+        "title": "Suspender conta privilegiada (simulado)",
+        "description": "Suspender temporariamente a conta caso as alterações não tenham justificativa."
+      },
+      {
+        "stepId": "desfazer-alteracoes-indevidas",
+        "order": 5,
+        "phase": "ERADICATION",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Desfazer alterações indevidas",
+        "description": "Reverter permissões, contas criadas e configurações alteradas sem aprovação."
+      },
+      {
+        "stepId": "recertificar-acessos",
+        "order": 6,
+        "phase": "RECOVERY",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Recertificar acessos do grupo afetado",
+        "description": "Solicitar ao gestor a recertificação dos acessos privilegiados do grupo envolvido."
+      },
+      {
+        "stepId": "revisar-segregacao-de-funcoes",
+        "order": 7,
+        "phase": "POST_INCIDENT",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Revisar segregação de funções",
+        "description": "Avaliar se a concessão de privilégio exige dupla aprovação e registrar melhorias."
+      }
+    ]
+  },
+  {
+    "playbookId": "playbook-ameaca-interna",
+    "name": "Ameaça interna (uso indevido por colaborador)",
+    "description": "Resposta a sinais de uso indevido por um colaborador legítimo: acesso privilegiado fora da linha de base, horário atípico combinado com consulta massiva ou exportação. Exige condução discreta e envolvimento de RH e jurídico. Ações automatizadas simuladas.",
+    "scenario": "privilege-abuse",
+    "version": "1.0.0",
+    "mitreTechniques": [
+      "T1078 - Valid Accounts",
+      "T1530 - Data from Cloud Storage",
+      "T1567 - Exfiltration Over Web Service"
+    ],
+    "applicableRuleIds": [
+      "RULE-002",
+      "RULE-007",
+      "RULE-008",
+      "RULE-013"
+    ],
+    "steps": [
+      {
+        "stepId": "correlacionar-atividade",
+        "order": 1,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Correlacionar atividade com a função do colaborador",
+        "description": "Comparar consultas, exportações e horários com as atribuições do cargo e com demandas formais registradas."
+      },
+      {
+        "stepId": "preservar-evidencias-discretamente",
+        "order": 2,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "COLLECT_EVIDENCE",
+        "automated": true,
+        "title": "Preservar evidências com sigilo (simulado)",
+        "description": "Preservar a trilha de atividade com acesso restrito à equipe de investigação."
+      },
+      {
+        "stepId": "suspender-exportacoes-do-colaborador",
+        "order": 3,
+        "phase": "CONTAINMENT",
+        "actionType": "SUSPEND_DATA_EXPORT",
+        "automated": true,
+        "title": "Suspender exportações do colaborador (simulado)",
+        "description": "Interromper novas exportações sem alertar o colaborador antes da decisão da gestão."
+      },
+      {
+        "stepId": "acionar-rh-e-juridico",
+        "order": 4,
+        "phase": "CONTAINMENT",
+        "actionType": "NOTIFY_STAKEHOLDERS",
+        "automated": true,
+        "title": "Acionar gestão, RH e jurídico (simulado)",
+        "description": "Comunicar as áreas responsáveis pela decisão disciplinar e pelos aspectos legais."
+      },
+      {
+        "stepId": "revogar-acessos-do-colaborador",
+        "order": 5,
+        "phase": "ERADICATION",
+        "actionType": "REVOKE_PRIVILEGES",
+        "automated": true,
+        "title": "Revogar acessos excedentes (simulado)",
+        "description": "Remover acessos que não correspondem à função, conforme decisão da gestão."
+      },
+      {
+        "stepId": "recertificar-equipe",
+        "order": 6,
+        "phase": "RECOVERY",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Recertificar acessos da equipe",
+        "description": "Revisar os acessos de toda a equipe do colaborador para descartar casos semelhantes."
+      },
+      {
+        "stepId": "reforcar-conscientizacao",
+        "order": 7,
+        "phase": "POST_INCIDENT",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Reforçar conscientização e monitoramento",
+        "description": "Registrar lições aprendidas e reforçar treinamentos sobre uso aceitável de dados."
+      }
+    ]
+  },
+  {
+    "playbookId": "playbook-conta-possivelmente-comprometida",
+    "name": "Conta possivelmente comprometida",
+    "description": "Resposta a indícios de que credenciais válidas de um usuário sintético estão sendo usadas por terceiros: falhas seguidas de sucesso, horário atípico, viagem impossível ou várias contas no mesmo dispositivo incomum. Todas as ações automatizadas são simuladas — nenhuma conta, sessão ou credencial real é alterada.",
+    "scenario": "account-compromised",
+    "version": "1.0.0",
+    "mitreTechniques": [
+      "T1078 - Valid Accounts",
+      "T1110 - Brute Force"
+    ],
+    "applicableRuleIds": [
+      "RULE-001",
+      "RULE-002",
+      "RULE-004",
+      "RULE-011",
+      "RULE-015"
+    ],
+    "steps": [
+      {
+        "stepId": "validar-contexto-do-acesso",
+        "order": 1,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Validar contexto do acesso",
+        "description": "Revisar evidências do alerta (horário, dispositivo, região sintética e sequência de falhas) e confirmar se o padrão foge da linha de base do usuário."
+      },
+      {
+        "stepId": "preservar-evidencias",
+        "order": 2,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "COLLECT_EVIDENCE",
+        "automated": true,
+        "title": "Preservar evidências de autenticação (simulado)",
+        "description": "Registrar os eventos de autenticação relacionados ao correlationId do incidente, preservando a cadeia de custódia (simulado)."
+      },
+      {
+        "stepId": "revogar-sessoes",
+        "order": 3,
+        "phase": "CONTAINMENT",
+        "actionType": "REVOKE_SESSIONS",
+        "automated": true,
+        "title": "Revogar sessões ativas (simulado)",
+        "description": "Encerrar todas as sessões e tokens de atualização da conta para interromper o acesso do possível invasor."
+      },
+      {
+        "stepId": "bloquear-conta",
+        "order": 4,
+        "phase": "CONTAINMENT",
+        "actionType": "BLOCK_ACCOUNT",
+        "automated": true,
+        "title": "Bloquear conta temporariamente (simulado)",
+        "description": "Bloquear a conta sintética até a confirmação de identidade do titular."
+      },
+      {
+        "stepId": "redefinir-credenciais",
+        "order": 5,
+        "phase": "ERADICATION",
+        "actionType": "FORCE_CREDENTIAL_RESET",
+        "automated": true,
+        "title": "Exigir redefinição de credenciais (simulado)",
+        "description": "Forçar a troca de senha e o recadastro do segundo fator no próximo acesso legítimo."
+      },
+      {
+        "stepId": "restabelecer-acesso",
+        "order": 6,
+        "phase": "RECOVERY",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Restabelecer acesso após validação do titular",
+        "description": "Confirmar a identidade do titular por canal alternativo e desbloquear a conta, monitorando os próximos acessos com atenção redobrada."
+      },
+      {
+        "stepId": "registrar-licoes-aprendidas",
+        "order": 7,
+        "phase": "POST_INCIDENT",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Registrar lições aprendidas",
+        "description": "Documentar a causa provável (reuso de senha, phishing etc.) e propor ajustes de regra ou de controle preventivo."
+      }
+    ]
+  },
+  {
+    "playbookId": "playbook-dispositivo-desconhecido",
+    "name": "Dispositivo desconhecido ou suspeito",
+    "description": "Resposta a acessos a partir de dispositivos fora da linha de base do usuário, inclusive um mesmo dispositivo incomum acessando várias contas. Isolamento e revogação de sessões são simulados.",
+    "scenario": "account-compromised",
+    "version": "1.0.0",
+    "mitreTechniques": [
+      "T1078 - Valid Accounts"
+    ],
+    "applicableRuleIds": [
+      "RULE-003",
+      "RULE-015"
+    ],
+    "steps": [
+      {
+        "stepId": "confirmar-dispositivo-com-titular",
+        "order": 1,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Confirmar o dispositivo com o titular",
+        "description": "Verificar com o titular (canal alternativo) se o novo dispositivo é legítimo, por exemplo um aparelho recém-trocado."
+      },
+      {
+        "stepId": "isolar-dispositivo",
+        "order": 2,
+        "phase": "CONTAINMENT",
+        "actionType": "ISOLATE_DEVICE",
+        "automated": true,
+        "title": "Isolar dispositivo (simulado)",
+        "description": "Impedir que o dispositivo suspeito volte a se comunicar com os serviços internos."
+      },
+      {
+        "stepId": "revogar-sessoes-do-dispositivo",
+        "order": 3,
+        "phase": "CONTAINMENT",
+        "actionType": "REVOKE_SESSIONS",
+        "automated": true,
+        "title": "Revogar sessões abertas pelo dispositivo (simulado)",
+        "description": "Encerrar as sessões de todas as contas acessadas a partir do dispositivo suspeito."
+      },
+      {
+        "stepId": "redefinir-credenciais-afetadas",
+        "order": 4,
+        "phase": "ERADICATION",
+        "actionType": "FORCE_CREDENTIAL_RESET",
+        "automated": true,
+        "title": "Redefinir credenciais das contas afetadas (simulado)",
+        "description": "Exigir troca de senha das contas que autenticaram no dispositivo suspeito."
+      },
+      {
+        "stepId": "atualizar-linha-de-base",
+        "order": 5,
+        "phase": "RECOVERY",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Atualizar linha de base de dispositivos",
+        "description": "Registrar dispositivos confirmados como legítimos para reduzir falsos positivos futuros."
+      },
+      {
+        "stepId": "revisar-cadastro-de-dispositivos",
+        "order": 6,
+        "phase": "POST_INCIDENT",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Revisar política de cadastro de dispositivos",
+        "description": "Avaliar a necessidade de confirmação adicional no primeiro acesso de um dispositivo."
+      }
+    ]
+  },
+  {
+    "playbookId": "playbook-exportacao-anormal",
+    "name": "Exportação ou consulta anormal de dados",
+    "description": "Resposta a consultas massivas de cadastros e exportações fora do padrão, que podem indicar coleta e exfiltração de dados de cooperados fictícios. Suspensão de exportação e bloqueio de conta são simulados.",
+    "scenario": "atypical-export",
+    "version": "1.0.0",
+    "mitreTechniques": [
+      "T1530 - Data from Cloud Storage",
+      "T1567 - Exfiltration Over Web Service"
+    ],
+    "applicableRuleIds": [
+      "RULE-007",
+      "RULE-008"
+    ],
+    "steps": [
+      {
+        "stepId": "quantificar-volume",
+        "order": 1,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Quantificar volume e tipo de dado acessado",
+        "description": "Estimar quantos registros foram consultados ou exportados e qual a classificação dos dados envolvidos."
+      },
+      {
+        "stepId": "suspender-exportacoes",
+        "order": 2,
+        "phase": "CONTAINMENT",
+        "actionType": "SUSPEND_DATA_EXPORT",
+        "automated": true,
+        "title": "Suspender exportações da conta (simulado)",
+        "description": "Impedir novas exportações pela conta enquanto o caso é analisado."
+      },
+      {
+        "stepId": "revogar-sessoes-do-ator",
+        "order": 3,
+        "phase": "CONTAINMENT",
+        "actionType": "REVOKE_SESSIONS",
+        "automated": true,
+        "title": "Revogar sessões do ator (simulado)",
+        "description": "Encerrar as sessões ativas para interromper consultas em andamento."
+      },
+      {
+        "stepId": "localizar-copias",
+        "order": 4,
+        "phase": "ERADICATION",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Localizar e eliminar cópias",
+        "description": "Identificar destinos dos arquivos exportados e solicitar a eliminação das cópias indevidas."
+      },
+      {
+        "stepId": "notificar-encarregado",
+        "order": 5,
+        "phase": "RECOVERY",
+        "actionType": "NOTIFY_STAKEHOLDERS",
+        "automated": true,
+        "title": "Notificar encarregado de dados (simulado)",
+        "description": "Comunicar o DPO para avaliação de impacto e eventual comunicação regulatória."
+      },
+      {
+        "stepId": "revisar-limites-de-exportacao",
+        "order": 6,
+        "phase": "POST_INCIDENT",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Revisar limites de consulta e exportação",
+        "description": "Propor limites por perfil e aprovação prévia para exportações volumosas."
+      }
+    ]
+  },
+  {
+    "playbookId": "playbook-forca-bruta-credenciais",
+    "name": "Força bruta e credential stuffing",
+    "description": "Resposta a tentativas automatizadas de adivinhação ou reuso de senhas contra a autenticação ou a API (picos de falhas de login e de respostas HTTP 401). Foco em conter a origem do ataque e proteger as contas-alvo. Ações automatizadas simuladas.",
+    "scenario": "account-compromised",
+    "version": "1.0.0",
+    "mitreTechniques": [
+      "T1110 - Brute Force",
+      "T1110.003 - Password Spraying",
+      "T1110.004 - Credential Stuffing"
+    ],
+    "applicableRuleIds": [
+      "RULE-001",
+      "RULE-011"
+    ],
+    "steps": [
+      {
+        "stepId": "dimensionar-ataque",
+        "order": 1,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Dimensionar o ataque",
+        "description": "Identificar quantas contas e origens de rede (hash de IP) participam das falhas e se houve algum sucesso de autenticação depois delas."
+      },
+      {
+        "stepId": "bloquear-origem",
+        "order": 2,
+        "phase": "CONTAINMENT",
+        "actionType": "BLOCK_NETWORK_SOURCE",
+        "automated": true,
+        "title": "Bloquear origem de rede (simulado)",
+        "description": "Bloquear no perímetro os hashes de IP responsáveis pela maior parte das tentativas."
+      },
+      {
+        "stepId": "proteger-contas-alvo",
+        "order": 3,
+        "phase": "CONTAINMENT",
+        "actionType": "BLOCK_ACCOUNT",
+        "automated": true,
+        "title": "Proteger contas com sucesso suspeito (simulado)",
+        "description": "Bloquear temporariamente as contas que tiveram sucesso logo após a sequência de falhas, até a validação do titular."
+      },
+      {
+        "stepId": "redefinir-senhas-expostas",
+        "order": 4,
+        "phase": "ERADICATION",
+        "actionType": "FORCE_CREDENTIAL_RESET",
+        "automated": true,
+        "title": "Redefinir senhas possivelmente expostas (simulado)",
+        "description": "Exigir troca de senha das contas-alvo, assumindo reuso de credenciais vazadas."
+      },
+      {
+        "stepId": "revisar-limites-de-tentativa",
+        "order": 5,
+        "phase": "RECOVERY",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Revisar limites de tentativa e bloqueio",
+        "description": "Verificar se o limite de bloqueio temporário e o rate limit da API estão adequados ao volume observado."
+      },
+      {
+        "stepId": "ajustar-deteccao",
+        "order": 6,
+        "phase": "POST_INCIDENT",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Ajustar regras de detecção",
+        "description": "Avaliar se os limites de RULE-001 e RULE-011 geraram detecção a tempo e registrar a calibração proposta."
+      }
+    ]
+  },
+  {
+    "playbookId": "playbook-vazamento-de-dado",
+    "name": "Vazamento de dado sensível",
+    "description": "Resposta à exposição de dado sensível em texto puro (por exemplo, credencial ou identificador de cliente fictício em payload ou log). Todas as ações automatizadas são simuladas.",
+    "scenario": "pii-exposed",
+    "version": "1.0.0",
+    "mitreTechniques": [
+      "T1552 - Unsecured Credentials"
+    ],
+    "applicableRuleIds": [
+      "RULE-010"
+    ],
+    "steps": [
+      {
+        "stepId": "identificar-dado-exposto",
+        "order": 1,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Identificar o dado exposto",
+        "description": "Determinar o tipo de dado (credencial, identificador, dado pessoal) e onde ele foi registrado, sem copiar o valor para notas ou tickets."
+      },
+      {
+        "stepId": "preservar-registro",
+        "order": 2,
+        "phase": "DETECTION_AND_ANALYSIS",
+        "actionType": "COLLECT_EVIDENCE",
+        "automated": true,
+        "title": "Preservar registro da exposição (simulado)",
+        "description": "Preservar referência ao evento de origem para a investigação, com acesso restrito."
+      },
+      {
+        "stepId": "revogar-credencial-exposta",
+        "order": 3,
+        "phase": "CONTAINMENT",
+        "actionType": "FORCE_CREDENTIAL_RESET",
+        "automated": true,
+        "title": "Invalidar credencial exposta (simulado)",
+        "description": "Se o dado exposto for uma credencial, invalidá-la imediatamente."
+      },
+      {
+        "stepId": "expurgar-dado-dos-registros",
+        "order": 4,
+        "phase": "ERADICATION",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Expurgar o dado dos registros",
+        "description": "Remover ou mascarar o valor exposto nos logs e armazenamentos onde foi gravado."
+      },
+      {
+        "stepId": "notificar-dpo",
+        "order": 5,
+        "phase": "RECOVERY",
+        "actionType": "NOTIFY_STAKEHOLDERS",
+        "automated": true,
+        "title": "Notificar encarregado de dados (simulado)",
+        "description": "Comunicar o DPO para avaliação de impacto à privacidade."
+      },
+      {
+        "stepId": "corrigir-origem",
+        "order": 6,
+        "phase": "POST_INCIDENT",
+        "actionType": "MANUAL_CHECKLIST",
+        "automated": false,
+        "title": "Corrigir a origem da exposição",
+        "description": "Registrar a correção no componente que enviou o dado em texto puro e avaliar tokenização ou mascaramento na origem."
+      }
+    ]
+  }
+]

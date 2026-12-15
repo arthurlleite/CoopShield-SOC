@@ -1,0 +1,314 @@
+[
+  {
+    "id": "RULE-001",
+    "name": "Múltiplas falhas de login seguidas de sucesso",
+    "description": "Detecta uma sequência de falhas de autenticação seguida de um login bem-sucedido para o mesmo ator, dentro de uma janela curta de tempo.",
+    "enabled": true,
+    "eventTypes": [
+      "authentication.login.failure",
+      "authentication.login.success"
+    ],
+    "severity": "HIGH",
+    "baseRiskScore": 60,
+    "mitreTactic": "Credential Access",
+    "mitreTechnique": "T1110 - Brute Force",
+    "recommendedPlaybook": "playbook-conta-possivelmente-comprometida",
+    "version": "1.0.0",
+    "evaluatorType": "failure-then-success",
+    "conditions": {
+      "failureEventType": "authentication.login.failure",
+      "successEventType": "authentication.login.success"
+    },
+    "threshold": 4,
+    "aggregationWindow": "PT10M"
+  },
+  {
+    "id": "RULE-002",
+    "name": "Autenticação em horário atípico",
+    "description": "Detecta um login bem-sucedido fora do horário comercial habitual, com base no indicador sintético de hora do dia carregado no evento.",
+    "enabled": true,
+    "eventTypes": [
+      "authentication.login.success"
+    ],
+    "severity": "MEDIUM",
+    "baseRiskScore": 25,
+    "mitreTactic": "Initial Access",
+    "mitreTechnique": "T1078 - Valid Accounts",
+    "recommendedPlaybook": "playbook-conta-possivelmente-comprometida",
+    "version": "1.0.0",
+    "evaluatorType": "atypical-hour",
+    "conditions": {
+      "businessHourStart": "07",
+      "businessHourEnd": "20"
+    },
+    "threshold": 1,
+    "aggregationWindow": "PT1M"
+  },
+  {
+    "id": "RULE-003",
+    "name": "Autenticação em dispositivo desconhecido",
+    "description": "Detecta o reconhecimento de um dispositivo não presente na linha de base do ator durante uma tentativa de autenticação.",
+    "enabled": true,
+    "eventTypes": [
+      "device.unrecognized"
+    ],
+    "severity": "MEDIUM",
+    "baseRiskScore": 20,
+    "mitreTactic": "Initial Access",
+    "mitreTechnique": "T1078 - Valid Accounts",
+    "recommendedPlaybook": "playbook-dispositivo-desconhecido",
+    "version": "1.0.0",
+    "evaluatorType": "single-event-flag",
+    "conditions": "{}",
+    "threshold": 1,
+    "aggregationWindow": "PT1M"
+  },
+  {
+    "id": "RULE-004",
+    "name": "Viagem impossível (dados sintéticos)",
+    "description": "Detecta dois logins bem-sucedidos do mesmo ator, em regiões sintéticas diferentes, dentro de uma janela de tempo incompatível com deslocamento real.",
+    "enabled": true,
+    "eventTypes": [
+      "authentication.login.success"
+    ],
+    "severity": "HIGH",
+    "baseRiskScore": 45,
+    "mitreTactic": "Initial Access",
+    "mitreTechnique": "T1078 - Valid Accounts",
+    "recommendedPlaybook": "playbook-conta-possivelmente-comprometida",
+    "version": "1.0.0",
+    "evaluatorType": "impossible-travel",
+    "conditions": "{}",
+    "threshold": 1,
+    "aggregationWindow": "PT15M"
+  },
+  {
+    "id": "RULE-005",
+    "name": "Acesso a endpoint fora do perfil",
+    "description": "Detecta uma tentativa de acesso negada a um recurso fora do perfil de autorização do ator.",
+    "enabled": true,
+    "eventTypes": [
+      "authorization.access.denied"
+    ],
+    "severity": "HIGH",
+    "baseRiskScore": 35,
+    "mitreTactic": "Privilege Escalation",
+    "mitreTechnique": "T1078.004 - Cloud Accounts",
+    "recommendedPlaybook": "playbook-abuso-de-privilegio",
+    "version": "1.0.0",
+    "evaluatorType": "single-event-flag",
+    "conditions": "{}",
+    "threshold": 1,
+    "aggregationWindow": "PT1M"
+  },
+  {
+    "id": "RULE-006",
+    "name": "Múltiplas falhas de autorização",
+    "description": "Detecta três ou mais tentativas de acesso negadas do mesmo ator dentro de uma janela curta - possível varredura de permissões.",
+    "enabled": true,
+    "eventTypes": [
+      "authorization.access.denied"
+    ],
+    "severity": "MEDIUM",
+    "baseRiskScore": 25,
+    "mitreTactic": "Discovery",
+    "mitreTechnique": "T1069 - Permission Groups Discovery",
+    "recommendedPlaybook": "playbook-abuso-de-privilegio",
+    "version": "1.0.0",
+    "evaluatorType": "threshold-count",
+    "conditions": "{}",
+    "threshold": 3,
+    "aggregationWindow": "PT10M"
+  },
+  {
+    "id": "RULE-007",
+    "name": "Consulta massiva de clientes",
+    "description": "Detecta um volume de consultas a registros fictícios de cliente/cooperado muito acima do padrão normal, dentro de uma janela curta.",
+    "enabled": true,
+    "eventTypes": [
+      "data.access.query"
+    ],
+    "severity": "HIGH",
+    "baseRiskScore": 40,
+    "mitreTactic": "Collection",
+    "mitreTechnique": "T1530 - Data from Cloud Storage",
+    "recommendedPlaybook": "playbook-exportacao-anormal",
+    "version": "1.0.0",
+    "evaluatorType": "threshold-count",
+    "conditions": "{}",
+    "threshold": 15,
+    "aggregationWindow": "PT5M"
+  },
+  {
+    "id": "RULE-008",
+    "name": "Exportação atípica de dados",
+    "description": "Detecta duas ou mais exportações de dados fictícios do mesmo ator dentro de uma janela curta - possível exfiltração em lote.",
+    "enabled": true,
+    "eventTypes": [
+      "data.access.export"
+    ],
+    "severity": "HIGH",
+    "baseRiskScore": 45,
+    "mitreTactic": "Exfiltration",
+    "mitreTechnique": "T1567 - Exfiltration Over Web Service",
+    "recommendedPlaybook": "playbook-exportacao-anormal",
+    "version": "1.0.0",
+    "evaluatorType": "threshold-count",
+    "conditions": "{}",
+    "threshold": 2,
+    "aggregationWindow": "PT10M"
+  },
+  {
+    "id": "RULE-009",
+    "name": "Alteração administrativa seguida de acesso sensível",
+    "description": "Detecta um acesso a dado (consulta, exportação ou exposição sensível) do mesmo ator logo após uma alteração administrativa (permissão ou conta) - possível elevação de privilégio seguida de abuso imediato.",
+    "enabled": true,
+    "eventTypes": [
+      "data.access.query",
+      "data.access.export",
+      "data.access.sensitive.exposure"
+    ],
+    "severity": "CRITICAL",
+    "baseRiskScore": 70,
+    "mitreTactic": "Persistence",
+    "mitreTechnique": "T1098 - Account Manipulation",
+    "recommendedPlaybook": "playbook-abuso-de-privilegio",
+    "version": "1.0.0",
+    "evaluatorType": "sequence-two-types",
+    "conditions": {
+      "firstEventTypes": "admin.permission.changed,admin.account.created,admin.account.disabled"
+    },
+    "threshold": 1,
+    "aggregationWindow": "PT15M"
+  },
+  {
+    "id": "RULE-010",
+    "name": "Envio de dado sensível em texto puro",
+    "description": "Detecta um evento em que um dado classificado como sensível foi identificado em texto puro - violação direta de política de proteção de dados.",
+    "enabled": true,
+    "eventTypes": [
+      "data.access.sensitive.exposure"
+    ],
+    "severity": "CRITICAL",
+    "baseRiskScore": 80,
+    "mitreTactic": "Credential Access",
+    "mitreTechnique": "T1552 - Unsecured Credentials",
+    "recommendedPlaybook": "playbook-vazamento-de-dado",
+    "version": "1.0.0",
+    "evaluatorType": "single-event-flag",
+    "conditions": "{}",
+    "threshold": 1,
+    "aggregationWindow": "PT1M"
+  },
+  {
+    "id": "RULE-011",
+    "name": "Aumento anormal de respostas HTTP 401",
+    "description": "Detecta um pico de respostas HTTP 401 (não autenticado) em endpoints monitorados, para o mesmo ator, dentro de uma janela curta.",
+    "enabled": true,
+    "eventTypes": [
+      "api.response.error"
+    ],
+    "severity": "MEDIUM",
+    "baseRiskScore": 30,
+    "mitreTactic": "Credential Access",
+    "mitreTechnique": "T1110 - Brute Force",
+    "recommendedPlaybook": "playbook-conta-possivelmente-comprometida",
+    "version": "1.0.0",
+    "evaluatorType": "threshold-count",
+    "conditions": {
+      "metadataKey": "httpStatus",
+      "metadataEquals": "401"
+    },
+    "threshold": 4,
+    "aggregationWindow": "PT5M"
+  },
+  {
+    "id": "RULE-012",
+    "name": "Aumento anormal de respostas HTTP 403",
+    "description": "Detecta um pico de respostas HTTP 403 (não autorizado) em endpoints monitorados, para o mesmo ator, dentro de uma janela curta.",
+    "enabled": true,
+    "eventTypes": [
+      "api.response.error"
+    ],
+    "severity": "MEDIUM",
+    "baseRiskScore": 30,
+    "mitreTactic": "Initial Access",
+    "mitreTechnique": "T1190 - Exploit Public-Facing Application",
+    "recommendedPlaybook": "playbook-abuso-de-privilegio",
+    "version": "1.0.0",
+    "evaluatorType": "threshold-count",
+    "conditions": {
+      "metadataKey": "httpStatus",
+      "metadataEquals": "403"
+    },
+    "threshold": 4,
+    "aggregationWindow": "PT5M"
+  },
+  {
+    "id": "RULE-013",
+    "name": "Acesso por conta privilegiada fora da linha de base",
+    "description": "Detecta uma conta privilegiada (IT_ADMIN, BRANCH_MANAGER ou SOC_MANAGER) realizando uma consulta ou exportação sinalizada como fora do padrão esperado para o seu perfil.",
+    "enabled": true,
+    "eventTypes": [
+      "data.access.query",
+      "data.access.export"
+    ],
+    "severity": "HIGH",
+    "baseRiskScore": 50,
+    "mitreTactic": "Privilege Escalation",
+    "mitreTechnique": "T1078.003 - Local Accounts",
+    "recommendedPlaybook": "playbook-abuso-de-privilegio",
+    "version": "1.0.0",
+    "evaluatorType": "single-event-flag",
+    "conditions": {
+      "metadataKey": "outOfPattern",
+      "metadataEquals": "true",
+      "privilegedRolesIn": "IT_ADMIN,BRANCH_MANAGER,SOC_MANAGER"
+    },
+    "threshold": 1,
+    "aggregationWindow": "PT1M"
+  },
+  {
+    "id": "RULE-014",
+    "name": "Sequência de ações administrativas incomuns",
+    "description": "Detecta duas ou mais ações administrativas (alteração de permissão, criação ou desativação de conta) do mesmo ator dentro de uma janela curta.",
+    "enabled": true,
+    "eventTypes": [
+      "admin.permission.changed",
+      "admin.account.created",
+      "admin.account.disabled"
+    ],
+    "severity": "HIGH",
+    "baseRiskScore": 45,
+    "mitreTactic": "Persistence",
+    "mitreTechnique": "T1098 - Account Manipulation",
+    "recommendedPlaybook": "playbook-abuso-de-privilegio",
+    "version": "1.0.0",
+    "evaluatorType": "threshold-count",
+    "conditions": "{}",
+    "threshold": 2,
+    "aggregationWindow": "PT10M"
+  },
+  {
+    "id": "RULE-015",
+    "name": "Múltiplas contas acessadas pelo mesmo dispositivo incomum",
+    "description": "Detecta três ou mais atores distintos autenticando a partir do mesmo dispositivo sintético dentro de uma janela curta - indício de dispositivo compartilhado indevidamente ou de credenciais comprometidas em lote.",
+    "enabled": true,
+    "eventTypes": [
+      "authentication.login.success",
+      "authentication.login.failure"
+    ],
+    "severity": "CRITICAL",
+    "baseRiskScore": 65,
+    "mitreTactic": "Initial Access",
+    "mitreTechnique": "T1078 - Valid Accounts",
+    "recommendedPlaybook": "playbook-conta-possivelmente-comprometida",
+    "version": "1.0.0",
+    "evaluatorType": "same-device-multiple-accounts",
+    "conditions": {
+      "aggregationKey": "device"
+    },
+    "threshold": 3,
+    "aggregationWindow": "PT15M"
+  }
+]
