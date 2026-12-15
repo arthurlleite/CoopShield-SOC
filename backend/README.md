@@ -361,6 +361,7 @@ curl -s -X POST http://localhost:8080/api/v1/data-protection/classify \
 
 | Variável | Conteúdo |
 |---|---|
+| `COOPSHIELD_SECURITY_JWT_SECRET` | Segredo HS256 dos access tokens, no mínimo 32 bytes (`openssl rand -base64 48`); em branco, usa o segredo local público e registra aviso |
 | `COOPSHIELD_DATAPROTECTION_TOKEN_KEY` | Chave HMAC dos tokens, base64, no mínimo 32 bytes |
 | `COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEY` | Chave AES-256 do cofre, base64, exatamente 32 bytes (diferente da anterior) |
 | `COOPSHIELD_DATAPROTECTION_ENCRYPTION_KEYID` | Identificador da chave ativa, gravado em cada registro do cofre (padrão `local-dev-v1`) |

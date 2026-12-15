@@ -41,6 +41,10 @@ public class JwtTokenService implements AccessTokenIssuer, TokenValidator {
     private final java.time.Duration accessTokenTtl;
 
     public JwtTokenService(JwtProperties jwtProperties) {
+        if (jwtProperties.isUsingLocalDefaultSecret()) {
+            log.warn("JWT signing uses the built-in local-only synthetic secret; set "
+                    + "COOPSHIELD_SECURITY_JWT_SECRET (at least 32 bytes) for any use beyond the local synthetic demo");
+        }
         this.signingKey = Keys.hmacShaKeyFor(jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8));
         this.accessTokenTtl = jwtProperties.getAccessTokenTtl();
     }
