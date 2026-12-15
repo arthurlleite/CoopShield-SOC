@@ -2,13 +2,25 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { REPO_URL } from '../data/site';
 import { ScrollProgress } from './Motion';
+import { ModePill, NavGroup, SessionNotice, type NavItem } from './NavMenu';
 import { useCardTilt } from './useCardTilt';
 
-const LINKS = [
-  { to: '/', label: 'Início', end: true },
+const LINKS: NavItem[] = [
   { to: '/auditoria', label: 'Auditoria de logs' },
   { to: '/risco', label: 'Risco & KRIs' },
   { to: '/ameacas', label: 'Ameaças ao vivo' },
+];
+
+/** Operação do SOC: páginas que funcionam em Demo e em Live Mode. */
+const SOC_LINKS: NavItem[] = [
+  { to: '/soc', label: 'Painel do SOC', end: true, hint: 'KPIs, MTTD, MTTA e MTTR' },
+  { to: '/soc/alertas', label: 'Alertas', hint: 'Triagem e promoção a incidente' },
+  { to: '/soc/incidentes', label: 'Incidentes', hint: 'Investigação e playbooks' },
+  { to: '/laboratorio', label: 'Laboratório', hint: 'Do cenário ao alerta, ao vivo' },
+  { to: '/protecao-de-dados', label: 'Proteção de dados', hint: 'Classificação e destokenização' },
+];
+
+const MORE_LINKS: NavItem[] = [
   { to: '/ataque', label: 'Anatomia do ataque' },
   { to: '/arquitetura', label: 'Arquitetura' },
   { to: '/sobre', label: 'Sobre' },
@@ -52,6 +64,26 @@ export function Layout() {
             <Logo />
             <span>CoopShield SOC</span>
           </NavLink>
+          <ul id="nav-links" className={`nav-links${open ? ' open' : ''}`}>
+            <li>
+              <NavLink to="/" end>
+                Início
+              </NavLink>
+            </li>
+            <NavGroup label="SOC" items={SOC_LINKS} />
+            {LINKS.map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} end={link.end}>
+                  {link.label}
+                </NavLink>
+              </li>
+            ))}
+            <NavGroup label="Mais" items={MORE_LINKS} />
+          </ul>
+          <ModePill />
+          <a className="nav-gh" href={REPO_URL} target="_blank" rel="noreferrer" aria-label="Código-fonte no GitHub">
+            <GitHubIcon />
+          </a>
           <button
             className="nav-toggle"
             aria-expanded={open}
@@ -61,20 +93,9 @@ export function Layout() {
           >
             {open ? '✕' : '☰'}
           </button>
-          <ul id="nav-links" className={`nav-links${open ? ' open' : ''}`}>
-            {LINKS.map((link) => (
-              <li key={link.to}>
-                <NavLink to={link.to} end={link.end}>
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-          <a className="nav-gh" href={REPO_URL} target="_blank" rel="noreferrer">
-            <GitHubIcon /> GitHub
-          </a>
         </nav>
       </header>
+      <SessionNotice />
       <main id="conteudo">
         <div key={location.pathname} className="page-enter">
           <Outlet />
