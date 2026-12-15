@@ -42,6 +42,29 @@ sensível ou segredo.
   segredo.
 - Testes de front-end devem cobrir ambos os modos onde aplicável.
 
+## Implementação (Fases 10 e 13)
+
+- A interface comum é `DataGateway` (`frontend/src/lib/gateway.ts`), com `liveGateway`
+  (cliente HTTP da API) e `demoGateway` (motor local em `frontend/src/lib/demo`). As páginas
+  só conhecem a interface.
+- **Ajuste em relação à decisão original:** o modo não é fixado no build. Um único build
+  (o do GitHub Pages e o da imagem Docker) começa em `DEMO_MODE` e passa a `LIVE_MODE`
+  quando o usuário entra numa API em `#/entrar`; sair volta à demonstração. Assim o site
+  público também pode ser apontado para um backend local, e não há dois artefatos para
+  manter. `VITE_API_URL` define apenas a URL sugerida da API (e entra no `connect-src` da
+  CSP); nenhum segredo é embarcado.
+- A demonstração usa catálogos estáticos no formato exato dos DTOs (cenários, personagens,
+  regras e playbooks convertidos dos YAML do backend) e um motor puro que espelha detecção,
+  risco, máquinas de estado de alerta e incidente, playbooks simulados, métricas do SOC e
+  destokenização. O histórico inicial é gerado por esse motor na carga, então é sempre
+  recente e coerente. O perfil simulado é escolhido na tela de entrada e respeita a mesma
+  matriz de permissões do `SecurityConfig`.
+- A interface deixa o modo explícito: indicador "Demo · perfil" ou "Ao vivo · perfil" na
+  navegação e uma nota de origem dos dados em cada página do SOC.
+- Testes: Vitest cobre o motor, o gateway, a sessão e o cliente HTTP; o smoke E2E percorre o
+  fluxo de demonstração. O Live Mode é verificado pelo espelhamento dos DTOs e pelo
+  mapeamento de endpoints testado no gateway.
+
 ## Referências
 
 - [ADR-005: GitHub Pages em Modo Demonstrativo](ADR-005-github-pages-demo.md)
