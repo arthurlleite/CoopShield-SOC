@@ -39,6 +39,13 @@ justificativa e limite por ator, com auditoria de toda tentativa. Os testes cobr
 ausência de dado sensível em log, auditoria, MongoDB e Kafka. Ver
 [ADR-018](adr/ADR-018-protecao-de-dados-implementacao.md).
 
+### Fase 11 concluída: observabilidade
+
+Métricas do pipeline e da plataforma no formato Prometheus, probes de liveness e
+readiness (com MongoDB e Kafka), correlation ID e traces OpenTelemetry, logs estruturados
+em ECS e a pilha Prometheus + Grafana (painel provisionado) + Jaeger no docker-compose.
+Decisões em [ADR-019](adr/ADR-019-observabilidade.md).
+
 ### Fase 12 concluída: testes e DevSecOps
 
 Cobertura com JaCoCo (metas por pacote nas áreas prioritárias, que falham o build), testes
@@ -46,13 +53,6 @@ unitários e de componente no frontend com Vitest, smoke E2E com Playwright, tes
 com k6 e os gates de segurança do RNF-09: CodeQL, gitleaks, dependency review, SBOM
 CycloneDX e Trivy (dependências, Dockerfiles e imagem do backend). Ver
 [Testes e DevSecOps](devsecops.md).
-
-### Fase 11 concluída: observabilidade
-
-Métricas do pipeline e da plataforma no formato Prometheus, probes de liveness e
-readiness (com MongoDB e Kafka), correlation ID e traces OpenTelemetry, logs estruturados
-em ECS e a pilha Prometheus + Grafana (painel provisionado) + Jaeger no docker-compose.
-Decisões em [ADR-019](adr/ADR-019-observabilidade.md).
 
 ### Entrega adicional: auditoria automatizada de logs e GRC
 

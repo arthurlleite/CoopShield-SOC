@@ -117,6 +117,10 @@ CSV de inventário (CMDB).
 
 ## 🛡️ Detecção: 14 regras explicáveis
 
+A auditoria de logs usa os 14 detectores abaixo. O pipeline em tempo real (Kafka) tem outras
+[15 regras YAML](docs/detection-rules/catalog.md) (`RULE-001` a `RULE-015`), cada uma com pontuação
+de risco explicável, alerta, incidente e playbook.
+
 <details open>
 <summary><b>Ver os detectores</b> (cada um com técnica MITRE ATT&CK, controle ISO 27001 e falsos positivos documentados)</summary>
 
