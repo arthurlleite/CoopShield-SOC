@@ -1,0 +1,64 @@
+# Atualizacoes de dependencias pelo Dependabot, em modo silencioso:
+# - mensal, com um PR agrupado por ecossistema (no maximo 1 aberto de cada);
+# - so versoes minor e patch: saltos de versao maior (Spring Boot 4, TypeScript 7,
+#   novas versoes de JDK/Node nas imagens) sao migracoes planejadas, feitas a mao.
+# Os PRs passam pelos mesmos gates do CI e so entram na main com merge manual.
+# Ver docs/devsecops.md.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: build(backend)
+    ignore:
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
+    groups:
+      maven:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: build(frontend)
+      prefix-development: build(frontend)
+    ignore:
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
+    groups:
+      npm:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: ci
+    ignore:
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
+    groups:
+      github-actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: build(docker)
+    ignore:
+      - dependency-name: '*'
+        update-types: [version-update:semver-major]
+    groups:
+      docker:
+        patterns: ['*']
