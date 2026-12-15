@@ -1,6 +1,11 @@
 spring:
   application:
     name: coopshield-soc
+  jackson:
+    serialization:
+      # Datas da API em ISO-8601 ("2026-12-15T04:45:29.570Z"), o contrato documentado no
+      # README e consumido pelo frontend; sem isso o Jackson escreve Instant como numero.
+      write-dates-as-timestamps: false
   servlet:
     multipart:
       # Upload de arquivos de log para a auditoria (POST /api/v1/audit/log-audits).

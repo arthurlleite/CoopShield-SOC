@@ -45,6 +45,21 @@ class AuthenticationFlowIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void apiWritesDatesAsIso8601TextForTheFrontend() {
+        ResponseEntity<Map> response = restTemplate.postForEntity(
+                url("/api/v1/auth/login"),
+                Map.of("username", "synthetic-soc-analyst-01", "password", SYNTHETIC_PASSWORD),
+                Map.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().values())
+                .filteredOn(value -> value instanceof String text && text.matches("\\d{4}-\\d{2}-\\d{2}T.*Z"))
+                .isNotEmpty();
+        assertThat(response.getBody().values()).noneMatch(value -> value instanceof Double);
+    }
+
+    @Test
     void loginWithWrongPasswordReturnsGenericUnauthorized() {
         ResponseEntity<Map> response = restTemplate.postForEntity(
                 url("/api/v1/auth/login"),
