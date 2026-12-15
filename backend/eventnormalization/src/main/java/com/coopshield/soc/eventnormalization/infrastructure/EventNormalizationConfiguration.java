@@ -6,11 +6,8 @@ import com.coopshield.soc.eventnormalization.application.NormalizedEventPublishe
 import com.coopshield.soc.eventnormalization.application.NormalizedEventRepository;
 import com.coopshield.soc.eventnormalization.domain.EventNormalizationException;
 import com.coopshield.soc.eventnormalization.infrastructure.kafka.EventTopics;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.TopicBuilder;
@@ -34,20 +31,6 @@ public class EventNormalizationConfiguration {
             NormalizedEventRepository repository, NormalizedEventPublisher publisher,
             EventDataProtection dataProtection) {
         return new EventNormalizationService(repository, publisher, dataProtection);
-    }
-
-    /**
-     * Modulo sem {@code spring-web}, entao a autoconfiguracao Jackson do
-     * Spring Boot (que depende de {@code Jackson2ObjectMapperBuilder}, do
-     * modulo spring-web) nao ativa quando este modulo roda sozinho (ex.:
-     * seus proprios testes). Dentro do modulo {@code app} completo (que tem
-     * spring-web via outros modulos), o bean autoconfigurado do Spring Boot
-     * prevalece e este backs off.
-     */
-    @Bean
-    @ConditionalOnMissingBean(ObjectMapper.class)
-    public ObjectMapper objectMapper() {
-        return new ObjectMapper().registerModule(new JavaTimeModule());
     }
 
     @Bean
