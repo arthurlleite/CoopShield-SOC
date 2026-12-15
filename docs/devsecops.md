@@ -94,17 +94,18 @@ As metas ficam nas propriedades `coverage.priority.line.minimum`,
 [`backend/pom.xml`](../backend/pom.xml). Elas foram escolhidas a partir do que o código
 atinge só com os testes unitários (perfil `no-docker`), com folga. No CI os testes de
 integração também contam, então a cobertura real é maior ou igual. Medição de dezembro de
-2026, só com testes unitários:
+2026 (com as Fases 8, 9 e 11 já integradas), só com testes unitários:
 
 | Pacote prioritário com menor cobertura | Linhas | Branches |
 |----------------------------------------|:------:|:--------:|
 | `identity.domain` | 84,8 % | 100 % |
 | `risk.domain` | 94,6 % | 68,8 % |
 | `dataprotection.domain` | 95,5 % | 78,8 % |
+| `incident.application` | 97,6 % | 83,3 % |
 | `simulation.application` (demais módulos) | 81,2 % | 100 % |
 | `eventnormalization.domain` (demais módulos) | 57,1 % | — |
 
-Total agregado do reactor, só unitários: 77,8 % das linhas e 77,4 % dos branches. Infraestrutura
+Total agregado do reactor, só unitários: 76,0 % das linhas e 77,7 % dos branches. Infraestrutura
 (adaptadores Mongo, Kafka e web) fica fora das metas por pacote porque é exercitada pelos
 testes de integração e de ponta a ponta.
 
@@ -281,5 +282,6 @@ k6 run tests/load/api-load.js
   branch exigir o check do CodeQL (configuração do repositório, fora do código).
 - O teste de carga não é gate: roda sob demanda, porque a latência no runner compartilhado
   varia demais para servir de critério de merge.
-- As metas de cobertura dos módulos `alert`, `incident` e `playbook` passam a valer
-  automaticamente quando esses módulos tiverem código (Fase 8).
+- Módulos novos entram nas metas sem configuração: basta que os pacotes sigam a
+  convenção `domain`/`application`. Um módulo novo das áreas prioritárias precisa ser
+  incluído na primeira regra do `backend/pom.xml` para herdar a meta mais alta.
