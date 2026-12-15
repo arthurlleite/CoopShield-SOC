@@ -23,6 +23,10 @@ npm install
 npm run dev          # http://localhost:5173
 npm run build        # tsc -b + vite build -> dist/
 npm run lint         # oxlint
+npm test             # Vitest (unitários e componentes)
+npm run test:coverage  # com metas de cobertura de src/lib e scripts/lib
+npm run test:e2e     # smoke E2E com Playwright sobre o build (rode npm run build antes)
+npm run sbom         # SBOM CycloneDX das dependências de produção -> sbom/
 npm run sync:data    # copia o relatório de samples/log-audit/report para public/
 npm run gen:globe    # regenera os pontos dos continentes (Natural Earth 1:110m)
 ```

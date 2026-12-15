@@ -533,8 +533,14 @@ Kafka+MongoDB reais (`eventingestion`, `eventnormalization`, `simulation`, `dete
 e os testes de integração de autenticação/RBAC/ingestão/simulação/detecção/risco/operações do SOC/proteção de dados/auditoria de logs no módulo
 `app` (também via Testcontainers, ver `AbstractIntegrationTest`). **Docker precisa
 estar em execução** para os testes de Testcontainers; sem Docker disponível, use
-`mvn verify -Dtest='!*MongoUserRepositoryTest,!*MongoAuditLogTest,!*MongoRefreshTokenRepositoryTest,!*IntegrationTest' -DfailIfNoTests=false -pl '!app'`
-para rodar apenas os testes que não dependem de MongoDB/Kafka reais.
+`mvn verify -Pno-docker` para rodar apenas os testes que não dependem de MongoDB/Kafka
+reais.
+
+O `verify` também gera a cobertura JaCoCo (por módulo em `<módulo>/target/site/jacoco` e
+agregada em `app/target/site/jacoco-aggregate`) e falha se algum pacote `domain`/`application`
+ficar abaixo da meta. O SBOM CycloneDX do reactor sai com
+`mvn cyclonedx:makeAggregateBom` (`target/coopshield-soc-backend-bom.json`). Metas, gates
+de segurança e exceções: [docs/devsecops.md](../docs/devsecops.md).
 
 O build empacota o artefato executável em `app/target/coopshield-soc.jar`.
 
