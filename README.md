@@ -5,6 +5,8 @@
 <br>
 
 [![CI](https://github.com/arthurlleite/CoopShield-SOC/actions/workflows/ci.yml/badge.svg)](https://github.com/arthurlleite/CoopShield-SOC/actions/workflows/ci.yml)
+[![Security](https://github.com/arthurlleite/CoopShield-SOC/actions/workflows/security.yml/badge.svg)](https://github.com/arthurlleite/CoopShield-SOC/actions/workflows/security.yml)
+[![CodeQL](https://github.com/arthurlleite/CoopShield-SOC/actions/workflows/codeql.yml/badge.svg)](https://github.com/arthurlleite/CoopShield-SOC/actions/workflows/codeql.yml)
 [![GitHub Pages](https://github.com/arthurlleite/CoopShield-SOC/actions/workflows/pages.yml/badge.svg)](https://arthurlleite.github.io/CoopShield-SOC/)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot 3.5](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?logo=springboot&logoColor=white)
@@ -207,8 +209,8 @@ Detalhes em [docs/architecture/overview.md](docs/architecture/overview.md) e nos
 | **Dados e eventos** | Apache Kafka · MongoDB · Elastic Common Schema · NDJSON para SIEM |
 | **Segurança** | MITRE ATT&CK · RBAC · tokenização · CSP · neutralização de *CSV injection* · STRIDE |
 | **Frontend** | React 19 · TypeScript 6 · Vite 8 · Three.js · React Three Fiber · postprocessing (bloom) |
-| **Qualidade** | JUnit 5 · AssertJ · Mockito · Testcontainers · oxlint · `npm audit` no CI |
-| **DevOps** | GitHub Actions (CI + deploy no Pages) · Docker · Docker Compose |
+| **Qualidade** | JUnit 5 · AssertJ · Mockito · Testcontainers · JaCoCo · Vitest · Testing Library · Playwright · k6 · oxlint |
+| **DevSecOps** | GitHub Actions (CI + deploy no Pages) · CodeQL · gitleaks · Trivy · SBOM CycloneDX · dependency review · Dependabot · Docker · Docker Compose |
 
 ## 🚀 Como executar
 
@@ -273,7 +275,7 @@ cd infrastructure && cp .env.example .env && docker compose up --build
 | 7. Motor de risco | ✅ |
 | ➕ Auditoria automatizada de logs e documentação de GRC | ✅ |
 | 10. Dashboard e laboratório visual | 🟡 site 3D publicado |
-| 12. Testes e DevSecOps | 🟡 CI com testes, lint e audit |
+| 12. Testes e DevSecOps | ✅ |
 | 13. GitHub Pages e modo demonstração | 🟡 auditoria de logs no ar |
 | 8, 9, 11, 14. Alertas e incidentes, proteção de dados, observabilidade, entrega final | ⏳ |
 
@@ -290,6 +292,7 @@ Veja o [roadmap completo](docs/roadmap.md).
 | [Modelo de ameaça (STRIDE)](docs/threat-model/stride.md) | [Programa de auditoria](docs/grc/audit-program.md) | [Regras de detecção](docs/detection-rules/catalog.md) |
 | [Riscos técnicos](docs/architecture/technical-risks.md) | [Anatomia do ataque](docs/grc/attack-anatomy.md) | [Política de segurança](SECURITY.md) |
 | [Estrutura do repositório](docs/architecture/repository-structure.md) | [Contexto regulatório](docs/grc/regulatory-context.md) | [Contribuição](CONTRIBUTING.md) |
+| | | [Testes e DevSecOps](docs/devsecops.md) |
 
 ## ⚖️ Independência e dados sintéticos
 
