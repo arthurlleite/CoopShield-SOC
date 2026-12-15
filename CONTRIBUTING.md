@@ -36,7 +36,9 @@ com a fase em andamento.
 
 1. Descreva claramente o que foi alterado e por quê.
 2. Referencie a fase do roadmap relacionada, se aplicável.
-3. Garanta que build e testes aplicáveis passem localmente antes de abrir o PR.
+3. Garanta que build e testes aplicáveis passem localmente antes de abrir o PR (ver
+   "Como rodar localmente" em [docs/devsecops.md](docs/devsecops.md)); o PR só pode ser
+   mesclado com todos os gates do CI verdes.
 4. Atualize a documentação relacionada na mesma mudança, quando aplicável.
 
 ## Testes
@@ -45,7 +47,10 @@ A partir da Fase 1, cada camada do projeto terá suas próprias instruções de 
 `backend/README.md`, `frontend/README.md` e `simulator/README.md`. Nenhuma
 contribuição de código deve reduzir a cobertura de testes das áreas prioritárias
 (domínio, segurança, regras de detecção, risco, tokenização, autorização, incidentes,
-auditoria).
+auditoria). As metas mínimas são verificadas pelo CI (JaCoCo no backend, Vitest no
+frontend) e estão descritas em [docs/devsecops.md](docs/devsecops.md). Exceções a
+gates de segurança (`.gitleaks.toml`, `.trivyignore`) exigem justificativa no próprio
+arquivo e, no caso do Trivy, data de expiração.
 
 ## Dúvidas
 

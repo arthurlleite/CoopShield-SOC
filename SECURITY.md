@@ -33,8 +33,11 @@ comportamento que trate o projeto como se processasse dados reais de forma inade
   persistência ou publicação para análise.
 - Logs estruturados sem senhas, tokens, chaves ou dados sensíveis não mascarados.
 - Auditoria de ações privilegiadas e de tentativas de destokenização.
-- Pipeline de CI com análise estática (CodeQL), análise de dependências, secret
-  scanning e geração de SBOM (a partir da Fase 12).
+- Pipeline de CI que falha diante de segredo detectado (gitleaks), vulnerabilidade alta
+  ou crítica em dependência ou imagem (dependency review, `npm audit`, Trivy),
+  vulnerabilidade de código (CodeQL) ou teste falho, com SBOM CycloneDX publicado a
+  cada execução e atualização semanal de dependências pelo Dependabot. Detalhes e
+  exceções aceitas em [docs/devsecops.md](docs/devsecops.md).
 - Gerenciamento de segredos via variáveis de ambiente no ambiente local, com caminho de
   evolução documentado para HashiCorp Vault, AWS KMS, Azure Key Vault ou Google Cloud
   KMS (ver [ADR-004](docs/adr/ADR-004-tokenizacao.md)).
