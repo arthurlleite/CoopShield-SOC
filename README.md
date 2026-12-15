@@ -290,7 +290,7 @@ Com a stack no ar, abra `http://localhost:8081/#/entrar` (ou o site público, ap
 | 11. Observabilidade (Prometheus, Grafana, OpenTelemetry) | ✅ |
 | 12. Testes e DevSecOps | ✅ |
 | 13. GitHub Pages e modo demonstração | ✅ |
-| 14. Documentação, validação e entrega final | ⏳ |
+| 14. Documentação, validação e entrega final | ✅ |
 
 Veja o [roadmap completo](docs/roadmap.md).
 

@@ -563,19 +563,19 @@ A imagem usa build multi-stage (Maven + JDK 21 para build, JRE 21 para runtime),
 com usuário não privilegiado e expõe um `HEALTHCHECK` sobre `/actuator/health/liveness`,
 na porta de gerenciamento quando `MANAGEMENT_SERVER_PORT` está definida (perfil `docker`).
 
-## Limitações desta Fase
+## Limitações conhecidas
 
-- Autenticação/RBAC (Fase 2), persistência MongoDB (Fase 3), o pipeline de
-  ingestão/normalização de eventos via Kafka (Fase 4), o laboratório de simulação (Fase 5),
-  o motor de detecção (Fase 6), o motor de risco (Fase 7), alertas, incidentes e playbooks
-  (Fase 8) e a proteção de dados (Fase 9) já são reais (ver acima).
+Todas as fases do roadmap estão concluídas. O que segue são limites assumidos do MVP, não
+trabalho pendente:
+
 - Nenhuma ação de playbook é real: todo passo executado é registrado como simulado.
 - A promoção a incidente grava `incidents` e depois `alerts`, sem transação
   multi-documento; as métricas do SOC varrem as duas coleções a cada chamada
   (adequado ao volume sintético do MVP) — ver ADR-017.
-- O laboratório publica em lote, de forma síncrona; controle visual de velocidade e
-  execução passo a passo são responsabilidade do Laboratory do frontend (Fase 10),
-  construído sobre esta capacidade de backend.
+- O laboratório publica em lote, de forma síncrona; o acompanhamento visual etapa por
+  etapa fica no Laboratório do frontend, que consulta os alertas pelo `correlationId`.
+  A API não filtra alertas por `correlationId` nem expõe os eventos de uma execução, por
+  isso o frontend filtra no cliente e, no modo ao vivo, mostra só a contagem de eventos.
 - `riskScore` gravado em `detection_matches` continua sendo o `baseRiskScore`
   provisório da regra; a pontuação final explicável vive em `risk_assessments` (Fase 7),
   porque nenhum módulo escreve na coleção de outro — ver
@@ -590,6 +590,11 @@ na porta de gerenciamento quando `MANAGEMENT_SERVER_PORT` está definida (perfil
   chave de token não deve ser trocada sem migração, pois quebra a correlação com eventos
   antigos. `networkContext.ipHash` continua SHA-256 sem chave (Fase 4) — ver
   [ADR-018](../docs/adr/ADR-018-protecao-de-dados-implementacao.md).
+- Spring Framework 6.2 (via Spring Boot 3.5) tem dois CVEs críticos corrigidos só no
+  Spring 7 (CVE-2026-47884, XsltView; CVE-2026-47890, SSE com view fragments). Nenhum dos
+  dois recursos é usado; a exceção está em `.trivyignore` com validade até 2027-06-30,
+  quando a migração para o Spring Boot 4 precisa estar decidida — ver
+  [DevSecOps](../docs/devsecops.md).
 - Sem política de arquivamento/expurgo formal para `audit_logs` além do TTL nativo já
   aplicado a `refresh_tokens` — retenção é indefinida no MVP (ver
   [Riscos Técnicos](../docs/architecture/technical-risks.md)).

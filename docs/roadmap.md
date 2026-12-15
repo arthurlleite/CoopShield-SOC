@@ -73,6 +73,20 @@ métricas e a destokenização com trilha, sobre um histórico sintético gerado
 E2E percorre laboratório → alerta → incidente → playbook, e a lógica do motor tem cobertura
 unitária no Vitest.
 
+### Fase 14 concluída: documentação, validação e entrega final
+
+Documentação revisada contra o código: status do README, catálogo de eventos, ADRs 017 a
+019, regras de detecção (15 do pipeline, 14 detectores da auditoria de logs) e limitações
+conhecidas do backend. Validação ponta a ponta feita em duas frentes: no CI, os testes de
+integração com MongoDB e Kafka reais (Testcontainers) cobrem simulação → ingestão →
+normalização → detecção → risco (`RiskEndToEndIntegrationTest`), pontuação de risco →
+alerta → incidente → encerramento pela API (`SocOperationsIntegrationTest`, que parte de
+uma mensagem em `security.risk-scores`), proteção de dados e RBAC; no
+navegador, o Playwright percorre a demonstração do laboratório até a execução simulada de
+um passo de playbook, em desktop e celular. Revisão final de segurança: segredo do JWT
+configurável no compose e com aviso quando o padrão local está em uso, chaves de
+`dataprotection` idem, gates de segredos, dependências, imagem e análise estática verdes.
+
 ### Entrega adicional: auditoria automatizada de logs e GRC
 
 Fora da sequência original, foi entregue o módulo `logaudit`
