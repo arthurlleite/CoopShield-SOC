@@ -35,6 +35,20 @@ class SyntheticUserSeederTest {
         }
     }
 
+    @Test
+    void runningAgainstAnAlreadySeededDatabaseKeepsTheExistingUsers() {
+        FakeUserRepository repository = new FakeUserRepository();
+        SyntheticUserSeeder seeder = new SyntheticUserSeeder(repository, new BCryptPasswordEncoder());
+        seeder.run(new DefaultApplicationArguments());
+        UUID firstAnalystId = repository.findByUsername("synthetic-soc-analyst-01").orElseThrow().userId();
+
+        seeder.run(new DefaultApplicationArguments());
+
+        assertThat(repository.findByUsername("synthetic-soc-analyst-01").orElseThrow().userId())
+                .isEqualTo(firstAnalystId);
+        assertThat(repository.inserts).isEqualTo(Role.values().length);
+    }
+
     /**
      * Duplo de teste minimo (nao a antiga classe de producao em memoria,
      * removida na Fase 3 em favor do adaptador MongoDB): usado aqui apenas
@@ -43,6 +57,7 @@ class SyntheticUserSeederTest {
      */
     private static final class FakeUserRepository implements UserRepository {
         private final Map<String, User> byUsername = new HashMap<>();
+        private int inserts;
 
         @Override
         public Optional<User> findByUsername(String username) {
@@ -56,6 +71,14 @@ class SyntheticUserSeederTest {
 
         @Override
         public void save(User user) {
+            User existing = byUsername.get(user.username());
+            if (existing != null && !existing.userId().equals(user.userId())) {
+                // Como o indice unico de users.username no MongoDB.
+                throw new IllegalStateException("duplicate username " + user.username());
+            }
+            if (existing == null) {
+                inserts++;
+            }
             byUsername.put(user.username(), user);
         }
     }

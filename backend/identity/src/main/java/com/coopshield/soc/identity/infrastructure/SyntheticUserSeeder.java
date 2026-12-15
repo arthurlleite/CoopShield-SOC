@@ -45,11 +45,19 @@ public class SyntheticUserSeeder implements ApplicationRunner {
         PasswordPolicy.validate(SYNTHETIC_PASSWORD);
         String hash = passwordEncoder.encode(SYNTHETIC_PASSWORD);
 
+        // Idempotente: num reinicio contra o mesmo MongoDB (docker compose restart) os
+        // usuarios ja existem e o indice unico de username rejeitaria a segunda insercao.
+        // Usuarios existentes ficam como estao (inclusive bloqueio e historico).
+        int created = 0;
         for (Role role : Role.values()) {
             String username = "synthetic-" + role.name().toLowerCase().replace('_', '-') + "-01";
-            userRepository.save(new User(UUID.randomUUID(), username, hash, role, true));
+            if (userRepository.findByUsername(username).isEmpty()) {
+                userRepository.save(new User(UUID.randomUUID(), username, hash, role, true));
+                created++;
+            }
         }
 
-        log.info("Seeded {} synthetic users (one per role) for local/demo login.", Role.values().length);
+        log.info("Synthetic users for local/demo login: {} created, {} already present.",
+                created, Role.values().length - created);
     }
 }
