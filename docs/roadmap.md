@@ -39,6 +39,14 @@ justificativa e limite por ator, com auditoria de toda tentativa. Os testes cobr
 ausência de dado sensível em log, auditoria, MongoDB e Kafka. Ver
 [ADR-018](adr/ADR-018-protecao-de-dados-implementacao.md).
 
+### Fase 12 concluída: testes e DevSecOps
+
+Cobertura com JaCoCo (metas por pacote nas áreas prioritárias, que falham o build), testes
+unitários e de componente no frontend com Vitest, smoke E2E com Playwright, teste de carga
+com k6 e os gates de segurança do RNF-09: CodeQL, gitleaks, dependency review, SBOM
+CycloneDX e Trivy (dependências, Dockerfiles e imagem do backend). Ver
+[Testes e DevSecOps](devsecops.md).
+
 ### Fase 11 concluída: observabilidade
 
 Métricas do pipeline e da plataforma no formato Prometheus, probes de liveness e
@@ -55,7 +63,6 @@ Junto vieram a [documentação de GRC](grc/README.md) e um site estático com o 
 interativo e visualizações 3D, que antecipa parte das Fases 10, 12 e 13:
 
 - **Fase 10:** o site está publicado, mas o dashboard ainda não roda em Live Mode.
-- **Fase 12:** o CI roda testes, lint e `npm audit`.
 - **Fase 13:** o GitHub Pages está publicado, mas o DEMO_MODE cobre apenas a auditoria de logs.
 
 Essas fases continuam **em andamento** até atenderem integralmente aos critérios abaixo.
