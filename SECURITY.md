@@ -36,7 +36,7 @@ comportamento que trate o projeto como se processasse dados reais de forma inade
 - Pipeline de CI que falha diante de segredo detectado (gitleaks), vulnerabilidade alta
   ou crítica em dependência ou imagem (dependency review, `npm audit`, Trivy),
   vulnerabilidade de código (CodeQL) ou teste falho, com SBOM CycloneDX publicado a
-  cada execução e atualização semanal de dependências pelo Dependabot. Detalhes e
+  cada execução e varredura semanal de vulnerabilidades (Trivy). Detalhes e
   exceções aceitas em [docs/devsecops.md](docs/devsecops.md).
 - Gerenciamento de segredos via variáveis de ambiente no ambiente local, com caminho de
   evolução documentado para HashiCorp Vault, AWS KMS, Azure Key Vault ou Google Cloud

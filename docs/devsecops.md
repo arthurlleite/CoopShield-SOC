@@ -20,7 +20,6 @@ incidentes e auditoria) da [visão do produto](product/vision.md).
 | [`codeql.yml`](../.github/workflows/codeql.yml) | push e PR na `main`, segunda-feira 05:41 UTC, manual | `analyze` (Java/Kotlin, JavaScript/TypeScript, Actions) | sim, via *code scanning* |
 | [`pages.yml`](../.github/workflows/pages.yml) | push na `main` (frontend/amostra), de hora em hora, manual | `build` (lint, testes, build), `deploy` | — (publica o site) |
 | [`load-test.yml`](../.github/workflows/load-test.yml) | só manual | `k6` | não (informativo) |
-| [`dependabot.yml`](../.github/dependabot.yml) | segunda-feira | PRs de atualização (Maven, npm, Actions, Docker) | — |
 
 Os jobs rodam em paralelo, o que mantém o tempo total próximo do job mais lento (o build
 do backend com Testcontainers), como previsto no risco técnico R-08
@@ -170,8 +169,9 @@ positivo e não precisam de exceção.
   dependências de produção.
 - **Dependency review** (`dependency-review`, só em PR): falha se o PR introduz
   dependência com vulnerabilidade alta ou crítica, em qualquer ecossistema.
-- **Dependabot** ([`dependabot.yml`](../.github/dependabot.yml)): PRs semanais agrupados
-  para Maven, npm, GitHub Actions e imagens Docker, que passam pelos mesmos gates.
+- **Atualização de dependências:** feita manualmente, sem PRs automáticos de bot. A
+  execução semanal de `security.yml` (Trivy) acusa CVEs novos, que são corrigidos com um
+  commit próprio, como as correções de Tomcat, Jackson, lz4-java e snappy-java.
 
 ### SBOM (CycloneDX)
 

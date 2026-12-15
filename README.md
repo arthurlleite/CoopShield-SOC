@@ -217,7 +217,7 @@ Detalhes em [docs/architecture/overview.md](docs/architecture/overview.md) e nos
 | **Segurança** | MITRE ATT&CK · RBAC · tokenização · CSP · neutralização de *CSV injection* · STRIDE |
 | **Frontend** | React 19 · TypeScript 6 · Vite 8 · Three.js · React Three Fiber · postprocessing (bloom) |
 | **Qualidade** | JUnit 5 · AssertJ · Mockito · Testcontainers · JaCoCo · Vitest · Testing Library · Playwright · k6 · oxlint |
-| **DevSecOps** | GitHub Actions (CI + deploy no Pages) · CodeQL · gitleaks · Trivy · SBOM CycloneDX · dependency review · Dependabot · Docker · Docker Compose |
+| **DevSecOps** | GitHub Actions (CI + deploy no Pages) · CodeQL · gitleaks · Trivy · SBOM CycloneDX · dependency review · Docker · Docker Compose |
 
 ## 🚀 Como executar
 
