@@ -103,16 +103,16 @@ export function liveGateway(client: ApiClient): DataGateway {
 }
 
 /** Latencia curta e variavel: os estados de carregamento tambem aparecem na demonstracao. */
-const latency = () => new Promise((resolve) => setTimeout(resolve, 120 + Math.random() * 220));
+const latency = () => new Promise<void>((resolve) => setTimeout(resolve, 120 + Math.random() * 220));
 
-export function demoGateway(identity: () => { username: string; role: Role }): DataGateway {
+export function demoGateway(identity: () => { username: string; role: Role }, delay: () => Promise<void> = latency): DataGateway {
   const guard = (capability: Capability) => {
     if (!can(identity().role, capability)) {
       throw new ApiError('forbidden', 403, engine.uuid(demoCtx()), { error: 'access_denied', message: 'Acesso negado.' });
     }
   };
   const call = async <T>(capability: Capability | null, fn: () => T): Promise<T> => {
-    await latency();
+    await delay();
     if (capability) guard(capability);
     return fn();
   };
@@ -150,7 +150,7 @@ export function demoGateway(identity: () => { username: string; role: Role }): D
     runEvents: (correlationId) => call('lab.run', () => engine.runEvents(demoState(), correlationId, now())),
     classify: (fields) => call('dataprotection.use', () => engine.classify(fields)),
     detokenize: async (request) => {
-      await latency();
+      await delay();
       guard('dataprotection.use');
       const { response, error } = updateDemo((s, ctx) => engine.detokenize(s, request, identity().username, identity().role, ctx));
       if (error) throw error;
