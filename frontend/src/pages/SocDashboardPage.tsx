@@ -22,6 +22,7 @@ import { effectiveRole, useSession } from '../lib/session';
 import { ALERT_STATUS_META, formatDuration, scoreHistogram, shortId, topCounts } from '../lib/socFormat';
 import { can, isAlertActive, isIncidentOpen } from '../lib/socModel';
 import { useResource } from '../lib/useResource';
+import { Icon } from '../components/Icon';
 
 export default function SocDashboardPage() {
   return (
@@ -95,7 +96,7 @@ function Dashboard() {
           Atualizado às {formatShortTime(metrics.generatedAt)} · atualização automática a cada {gateway.mode === 'LIVE' ? '15' : '10'} s
         </span>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => void data.reload()} disabled={data.refreshing}>
-          ↻ Atualizar
+          <Icon name="rotate-ccw" /> Atualizar
         </button>
       </div>
       {data.status === 'error' && <ErrorState compact error={data.error} onRetry={data.reload} />}
@@ -119,7 +120,7 @@ function Dashboard() {
           note="Inclui escalados e encerrados."
           chart={
             <BarList
-              data={ALERT_STATUSES.map((s) => ({ key: `${ALERT_STATUS_META[s].icon} ${ALERT_STATUS_META[s].label}`, value: metrics.alertsByStatus[s] ?? 0 }))}
+              data={ALERT_STATUSES.map((s) => ({ key: ALERT_STATUS_META[s].label, value: metrics.alertsByStatus[s] ?? 0 }))}
             />
           }
           table={<SimpleTable head={['Status', 'Alertas']} rows={ALERT_STATUSES.map((s) => [ALERT_STATUS_META[s].label, metrics.alertsByStatus[s] ?? 0])} />}
@@ -194,14 +195,14 @@ function Kpis({ metrics }: { metrics: SocMetricsResponse }) {
           {critical > 0 ? (
             <>
               <span style={{ color: LEVELS.CRITICAL.color }} aria-hidden="true">
-                {LEVELS.CRITICAL.icon}
+                <Icon name={LEVELS.CRITICAL.icon} />
               </span>
               {critical} crítico{critical === 1 ? '' : 's'} em aberto
             </>
           ) : (
             <>
               <span style={{ color: 'var(--status-good)' }} aria-hidden="true">
-                ✓
+                <Icon name="circle-check" />
               </span>
               nenhum crítico em aberto
             </>
@@ -270,7 +271,7 @@ function SimpleTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 
 function SeverityBreakdown({ counts, total }: { counts: Record<string, number>; total: number }) {
   const tip = useTooltip();
-  if (total === 0) return <EmptyState icon="✓" title="Nenhum alerta ativo." />;
+  if (total === 0) return <EmptyState icon="circle-check" title="Nenhum alerta ativo." />;
   const order: Severity[] = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'];
   return (
     <div className="dist">
@@ -286,7 +287,7 @@ function SeverityBreakdown({ counts, total }: { counts: Record<string, number>; 
                   e,
                   <>
                     <strong>
-                      {LEVELS[s].icon} {LEVELS[s].label}
+                      <Icon name={LEVELS[s].icon} /> {LEVELS[s].label}
                     </strong>
                     {counts[s]} de {total} alertas ativos
                   </>,
@@ -300,7 +301,7 @@ function SeverityBreakdown({ counts, total }: { counts: Record<string, number>; 
         {order.map((s) => (
           <span key={s}>
             <span style={{ color: LEVELS[s].color }} aria-hidden="true">
-              {LEVELS[s].icon}
+              <Icon name={LEVELS[s].icon} />
             </span>
             {LEVELS[s].label} <strong>{counts[s] ?? 0}</strong>
           </span>
@@ -357,7 +358,7 @@ function Histogram({ scores }: { scores: number[] }) {
         ))}
       </div>
       <figcaption className="small faint" style={{ marginTop: '0.4rem' }}>
-        Pontuação 0–100 → · P4 &lt; 40 · P3 40–59 · P2 60–79 · P1 ≥ 80
+        Pontuação de 0 a 100 · P4 abaixo de 40 · P3 de 40 a 59 · P2 de 60 a 79 · P1 a partir de 80
       </figcaption>
       {tip.node}
     </figure>
@@ -372,7 +373,7 @@ function RecentAlerts({ alerts }: { alerts: AlertResponse[] }) {
       <div className="panel-title">
         <h2>Alertas recentes</h2>
         <Link className="link-more" to="/soc/alertas">
-          Todos os alertas →
+          Todos os alertas <Icon name="arrow-right" />
         </Link>
       </div>
       {recent.length === 0 ? (
@@ -435,11 +436,11 @@ function OpenIncidents({ incidents }: { incidents: IncidentResponse[] }) {
       <div className="panel-title">
         <h2>Incidentes em aberto</h2>
         <Link className="link-more" to="/soc/incidentes">
-          Todos →
+          Todos <Icon name="arrow-right" />
         </Link>
       </div>
       {open.length === 0 ? (
-        <EmptyState icon="✓" title="Nenhum incidente em aberto." />
+        <EmptyState icon="circle-check" title="Nenhum incidente em aberto." />
       ) : (
         <ul className="incident-mini">
           {open.map((i) => (

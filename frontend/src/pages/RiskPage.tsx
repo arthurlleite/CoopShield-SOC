@@ -3,6 +3,7 @@ import { LevelBadge, Reveal, SectionHead } from '../components/ui';
 import { FRAMEWORKS, RISK_REGISTER, blob } from '../data/site';
 import { LEVELS, levelFromScore } from '../lib/format';
 import { useReport, type RiskLevel } from '../lib/report';
+import { Icon } from '../components/Icon';
 
 const DOCS = [
   ['Registro de riscos e cenários de incidente', 'docs/grc/risk-register.md'],
@@ -20,11 +21,11 @@ export function RiskPage() {
     <>
       <header className="page-head">
         <div className="container">
-          <div className="eyebrow">Gestão de risco cibernético</div>
-          <h1>Risco medido, priorizado e acompanhado.</h1>
+          <div className="eyebrow">ISO/IEC 27005</div>
+          <h1>Gestão de risco cibernético</h1>
           <p className="lead">
-            Identificação, análise, avaliação, tratamento e monitoramento, no ciclo da ISO/IEC 27005, alimentados por evidência
-            dos logs e não por questionário.
+            Identificação, análise, avaliação, tratamento e monitoramento de riscos no ciclo da ISO/IEC 27005, com base em
+            evidências extraídas dos logs.
           </p>
         </div>
       </header>
@@ -80,7 +81,7 @@ export function RiskPage() {
 
       <section className="section">
         <div className="container">
-          <SectionHead eyebrow="Registro de riscos" title="Riscos inerentes e tratamento.">
+          <SectionHead eyebrow="Registro de riscos" title="Riscos inerentes e tratamento">
             Riscos de uma cooperativa financeira fictícia. Os de R-01 a R-09 têm detecção automatizada: quando o detector dispara, a
             probabilidade observada sobe.
           </SectionHead>
@@ -123,7 +124,7 @@ export function RiskPage() {
 
       <section className="section" style={{ background: 'linear-gradient(180deg, transparent, var(--bg-2) 30%, transparent)' }}>
         <div className="container">
-          <SectionHead eyebrow="Indicadores-chave de risco" title="10 KRIs calculados a cada auditoria.">
+          <SectionHead eyebrow="Indicadores-chave de risco" title="10 KRIs calculados a cada auditoria">
             Cada indicador tem fórmula, fonte, limites âmbar e vermelho versionados no código e o controle ISO que monitora. A barra
             mostra as zonas e o marcador mostra o valor do cenário.
           </SectionHead>
@@ -144,7 +145,7 @@ export function RiskPage() {
       <section className="section">
         <div className="container grid grid-2" style={{ gap: '3rem' }}>
           <div>
-            <SectionHead eyebrow="Normas e frameworks" title="Conformidade com evidência.">
+            <SectionHead eyebrow="Normas e frameworks" title="Conformidade com evidência">
               O projeto não "cumpre" norma sozinho, mas gera automaticamente a evidência que auditoria interna e conformidade
               precisam.
             </SectionHead>
@@ -152,7 +153,7 @@ export function RiskPage() {
               <div className="grid" style={{ gap: '0.5rem' }}>
                 {DOCS.map(([label, path]) => (
                   <a key={path} className="card card-hover" style={{ padding: '0.8rem 1.1rem', color: 'var(--text)' }} href={blob(path)} target="_blank" rel="noreferrer">
-                    {label} <span className="faint">↗</span>
+                    {label} <Icon name="arrow-up-right" className="faint" />
                   </a>
                 ))}
               </div>

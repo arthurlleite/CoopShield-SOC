@@ -28,6 +28,7 @@ import {
 } from '../lib/socFormat';
 import { acceptsResponseActions, canCloseIncident, closingClassifications, groupStepsByPhase } from '../lib/socModel';
 import { toApiError, useResource } from '../lib/useResource';
+import { Icon } from '../components/Icon';
 
 const LIFECYCLE: IncidentStatus[] = ['OPEN', 'INVESTIGATING', 'CONTAINED', 'ERADICATED', 'RECOVERED', 'CLOSED'];
 
@@ -70,7 +71,7 @@ function IncidentWorkspace() {
     return (
       <div style={{ paddingTop: '3rem' }}>
         <Link to="/soc/incidentes" className="small">
-          ← Incidentes
+          <Icon name="arrow-left" /> Incidentes
         </Link>
         <h1 style={{ fontSize: '2rem', marginTop: '1rem' }}>Incidente indisponível</h1>
         <ErrorState error={ws.error!} onRetry={ws.reload} />
@@ -90,7 +91,7 @@ function IncidentWorkspace() {
     <>
       <header className="incident-head">
         <Link to="/soc/incidentes" className="small">
-          ← Incidentes
+          <Icon name="arrow-left" /> Incidentes
         </Link>
         <div className="chips" style={{ marginTop: '1rem' }}>
           <SeverityBadge severity={incident.severity} />
@@ -132,7 +133,7 @@ function Lifecycle({ status }: { status: IncidentStatus }) {
       {LIFECYCLE.map((s, i) => (
         <li key={s} className={i < index ? 'done' : i === index ? 'current' : ''} aria-current={i === index ? 'step' : undefined}>
           <span className="lc-dot" aria-hidden="true">
-            {i < index ? '✓' : INCIDENT_STATUS_META[s].icon}
+            <Icon name={i < index ? 'check' : INCIDENT_STATUS_META[s].icon} />
           </span>
           <span className="lc-label">{INCIDENT_STATUS_META[s].label}</span>
         </li>
@@ -202,7 +203,7 @@ function StatusActions({ gateway, incident, onApplied }: { gateway: DataGateway;
           <div className="action-row">
             {forward.map((t) => (
               <button key={t} type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void move(t)}>
-                <span aria-hidden="true">{INCIDENT_STATUS_META[t].icon}</span> {INCIDENT_STATUS_META[t].verb}
+                <Icon name={INCIDENT_STATUS_META[t].icon} /> {INCIDENT_STATUS_META[t].verb}
               </button>
             ))}
             {closable && (
@@ -216,7 +217,7 @@ function StatusActions({ gateway, incident, onApplied }: { gateway: DataGateway;
                   setClassification(allowedClasses.length === 1 ? allowedClasses[0] : '');
                 }}
               >
-                ✓ Encerrar…
+                <Icon name="circle-check" /> Encerrar…
               </button>
             )}
           </div>
@@ -357,7 +358,7 @@ function PlaybookPanel({
               return (
                 <li key={step.stepId} className={isDone ? 'done' : ''}>
                   <span className="step-mark" aria-hidden="true">
-                    {isDone ? '✓' : step.order}
+                    {isDone ? <Icon name="check" /> : step.order}
                   </span>
                   <div className="step-body">
                     <div className="step-top">
@@ -374,7 +375,17 @@ function PlaybookPanel({
                       <p className="small faint">Executado.</p>
                     ) : (
                       <button type="button" className="btn btn-ghost btn-sm" disabled={!enabled || running !== null} onClick={() => void execute(step.stepId)}>
-                        {running === step.stepId ? 'Executando…' : step.automated ? '▶ Executar (simulado)' : '✓ Marcar como feito'}
+                        {running === step.stepId ? (
+                          'Executando…'
+                        ) : step.automated ? (
+                          <>
+                            <Icon name="play" /> Executar (simulado)
+                          </>
+                        ) : (
+                          <>
+                            <Icon name="check" /> Marcar como feito
+                          </>
+                        )}
                       </button>
                     )}
                   </div>
@@ -429,7 +440,7 @@ function TimelinePanel({ gateway, incident, onApplied }: { gateway: DataGateway;
         <textarea id={noteId} className="textarea" placeholder="Nota do analista: hipótese, contato com o titular, decisão…" value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} />
         <div className="action-row">
           <button type="submit" className="btn btn-ghost btn-sm" disabled={busy || !text.trim()}>
-            ✎ Adicionar nota
+            <Icon name="pencil" /> Adicionar nota
           </button>
           <span className="counter">{text.length}/4000</span>
         </div>
@@ -439,7 +450,7 @@ function TimelinePanel({ gateway, incident, onApplied }: { gateway: DataGateway;
         {entries.map((entry) => (
           <li key={entry.entryId} className={`tl-${entry.type.toLowerCase()}`}>
             <span className="tl-icon" aria-hidden="true">
-              {TIMELINE_LABEL[entry.type].icon}
+              <Icon name={TIMELINE_LABEL[entry.type].icon} />
             </span>
             <div>
               <div className="small faint">
@@ -496,7 +507,7 @@ function EvidencePanel({ incident }: { incident: IncidentResponse }) {
       <details className="evidence-details">
         <summary>
           <h2>Evidências</h2>
-          <span className="small faint">{incident.evidence.length} itens ▾</span>
+          <span className="small faint">{incident.evidence.length} itens <Icon name="chevron-down" /></span>
         </summary>
         <ul className="evidence-list">
           {incident.evidence.map((e) => (

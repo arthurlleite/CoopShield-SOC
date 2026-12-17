@@ -5,6 +5,7 @@ import { LevelBadge, Reveal } from '../components/ui';
 import { blob, tree } from '../data/site';
 import { LEVELS, levelStyle, formatBytes, formatDate, formatDateTime, formatNumber, formatShortTime, phaseShort } from '../lib/format';
 import { REPORT_HTML_URL, REPORT_URL, useReport, type Finding, type LogAuditReport, type RiskLevel } from '../lib/report';
+import { Icon } from '../components/Icon';
 
 const TABS = [
   ['overview', 'Visão geral'],
@@ -34,13 +35,13 @@ export function AuditPage() {
           </p>
           <div className="hero-actions" style={{ marginTop: '1.25rem' }}>
             <a className="btn btn-primary" href={REPORT_HTML_URL} target="_blank" rel="noreferrer">
-              Relatório HTML completo ↗
+              Relatório HTML completo <Icon name="arrow-up-right" />
             </a>
             <a className="btn btn-ghost" href={REPORT_URL} download>
               JSON
             </a>
             <a className="btn btn-ghost" href={tree('samples/log-audit')} target="_blank" rel="noreferrer">
-              Logs de entrada, CSV e NDJSON ↗
+              Logs de entrada, CSV e NDJSON <Icon name="arrow-up-right" />
             </a>
           </div>
         </div>
@@ -118,7 +119,7 @@ function Overview({ report, onNavigate }: { report: LogAuditReport; onNavigate: 
               {counts.map(({ level, n }) => (
                 <span key={level}>
                   <span style={{ color: LEVELS[level].color }} aria-hidden="true">
-                    {LEVELS[level].icon}
+                    <Icon name={LEVELS[level].icon} />
                   </span>
                   {n} {LEVELS[level].label.toLowerCase()}
                   {n === 1 ? '' : 's'}
@@ -160,7 +161,7 @@ function Overview({ report, onNavigate }: { report: LogAuditReport; onNavigate: 
             </p>
           ))}
           <button className="btn btn-ghost" onClick={() => onNavigate('findings')}>
-            Ver os {report.findings.length} achados →
+            Ver os {report.findings.length} achados <Icon name="arrow-right" />
           </button>
         </div>
       </Reveal>

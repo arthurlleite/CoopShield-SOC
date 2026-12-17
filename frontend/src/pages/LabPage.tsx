@@ -10,14 +10,15 @@ import { effectiveRole, useSession } from '../lib/session';
 import { RISK_FACTOR_LABEL, ROLE_LABEL, SCENARIO_ICON, shortId, techniqueId } from '../lib/socFormat';
 import { can } from '../lib/socModel';
 import { toApiError, useResource } from '../lib/useResource';
+import { Icon } from '../components/Icon';
 
 export default function LabPage() {
   return (
     <>
       <PageHead
         eyebrow="Laboratório de simulação"
-        title="Do cenário ao alerta, em segundos."
-        lead="Escolha um personagem e um cenário sintético. Os eventos passam pelo mesmo caminho dos eventos reais: ingestão, detecção por regra, pontuação de risco e alerta no SOC."
+        title="Laboratório"
+        lead="Selecione um personagem e um cenário sintético. Os eventos percorrem o mesmo fluxo dos eventos de produção: ingestão, detecção por regra, pontuação de risco e alerta no SOC."
       />
       <div className="container soc-page">
         <RequireCapability capability="lab.run" what="O laboratório">
@@ -159,7 +160,7 @@ function LabRunner({ gateway, catalog }: { gateway: DataGateway; catalog: Catalo
                   }}
                 />
                 <span className="scenario-icon" aria-hidden="true">
-                  {SCENARIO_ICON[s.id] ?? '◇'}
+                  <Icon name={SCENARIO_ICON[s.id] ?? 'circle'} size={18} />
                 </span>
                 <span className="scenario-text">
                   <strong>{s.name}</strong>
@@ -195,7 +196,15 @@ function LabRunner({ gateway, catalog }: { gateway: DataGateway; catalog: Catalo
             <span className="hint">1 a 100 · padrão {scenario?.defaultEventCount}</span>
           </label>
           <button type="button" className="btn btn-primary" disabled={starting || polling || !validCount || !scenarioId || !characterId} onClick={() => void start()}>
-            {starting ? 'Publicando…' : polling ? 'Pipeline em andamento…' : '▶ Executar cenário'}
+            {starting ? (
+              'Publicando…'
+            ) : polling ? (
+              'Pipeline em andamento…'
+            ) : (
+              <>
+                <Icon name="play" /> Executar cenário
+              </>
+            )}
           </button>
         </div>
         {error && <ErrorState compact error={error} />}
@@ -213,13 +222,13 @@ function LabRunner({ gateway, catalog }: { gateway: DataGateway; catalog: Catalo
           </h2>
           {snapshot && (
             <span className="refresh-meta">
-              {polling ? <span className="spinner" aria-hidden="true" /> : <span aria-hidden="true">✓</span>}
+              {polling ? <span className="spinner" aria-hidden="true" /> : <Icon name="check" />}
               {polling ? 'acompanhando' : 'pipeline assentado'} · correlation <CopyText value={snapshot.run.correlationId} label={shortId(snapshot.run.correlationId)} />
             </span>
           )}
         </div>
         {!snapshot ? (
-          <EmptyState icon="⇢" title="Nenhuma execução ainda.">
+          <EmptyState icon="play" title="Nenhuma execução ainda.">
             Execute um cenário: os eventos entram à esquerda e o que eles provocam aparece em cada etapa, conforme chega.
           </EmptyState>
         ) : (
@@ -259,7 +268,7 @@ function Pipeline({ snapshot, polling, seesAlerts, role }: { snapshot: Snapshot;
             ? events.map((e) => (
                 <li key={e.eventId} className="item item-event">
                   <span className={`outcome ${e.outcome === 'SUCCESS' ? 'ok' : 'fail'}`} aria-label={e.outcome === 'SUCCESS' ? 'sucesso' : 'falha'}>
-                    {e.outcome === 'SUCCESS' ? '✓' : '✕'}
+                    <Icon name={e.outcome === 'SUCCESS' ? 'check' : 'x'} />
                   </span>
                   <span className="mono">{e.eventType}</span>
                   <span className="faint">{formatTime(e.occurredAt)}</span>
@@ -274,7 +283,7 @@ function Pipeline({ snapshot, polling, seesAlerts, role }: { snapshot: Snapshot;
               ))
             : Array.from({ length: Math.min(eventTotal, 40) }, (_, i) => (
                 <li key={i} className="item item-dot" aria-hidden="true">
-                  ●
+                  <Icon name="circle" size={8} filled />
                 </li>
               ))}
           {!events && eventTotal > 0 && <li className="small faint">A API não expõe os eventos; contagem do run.</li>}
@@ -333,19 +342,19 @@ function Pipeline({ snapshot, polling, seesAlerts, role }: { snapshot: Snapshot;
         <div className="lab-summary" role="status">
           {matches.length === 0 ? (
             <span>
-              <span aria-hidden="true">○ </span>
+              <Icon name="circle-check" className="icon-lead" />
               {eventTotal} evento{eventTotal === 1 ? '' : 's'} publicado{eventTotal === 1 ? '' : 's'} e nenhuma regra acionada: comportamento dentro da linha de base (ou abaixo do limite das regras).
             </span>
           ) : (
             <span>
-              <span aria-hidden="true">◆ </span>
+              <Icon name="triangle-alert" className="icon-lead" />
               {eventTotal} eventos → {matches.length} detecç{matches.length === 1 ? 'ão' : 'ões'} → {assessments.length} avaliaç{assessments.length === 1 ? 'ão' : 'ões'} de risco
               {alerts ? ` → ${alerts.length} alerta${alerts.length === 1 ? '' : 's'}` : ''}.
             </span>
           )}
           {seesAlerts && alerts && alerts.length > 0 && (
             <Link className="btn btn-ghost btn-sm" to="/soc/alertas">
-              Triar no centro de alertas →
+              Triar no centro de alertas <Icon name="arrow-right" />
             </Link>
           )}
         </div>

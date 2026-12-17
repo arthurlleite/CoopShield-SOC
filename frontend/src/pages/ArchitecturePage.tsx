@@ -3,6 +3,7 @@ import { Reveal, SectionHead } from '../components/ui';
 import { blob } from '../data/site';
 import { prefersReducedMotion } from '../lib/format';
 import { NetworkScene, SceneSlot } from '../three/Scene';
+import { Icon } from '../components/Icon';
 
 const MODULES = [
   ['identity · accesscontrol', 'Autenticação JWT e RBAC por perfil (analista, gestor SOC, auditor, TI, colaborador).'],
@@ -34,10 +35,10 @@ export function ArchitecturePage() {
       <header className="page-head">
         <div className="container">
           <div className="eyebrow">Arquitetura</div>
-          <h1>Rede, módulos e fluxo de dados.</h1>
+          <h1>Arquitetura de rede e de software</h1>
           <p className="lead">
-            Uma rede de referência com LAN segmentada em VLANs, DMZ, VPN e links WAN redundantes. É de onde nascem os logs que a
-            plataforma audita.
+            Rede de referência com LAN segmentada em VLANs, DMZ, VPN e enlaces WAN redundantes, origem dos logs auditados pela
+            plataforma.
           </p>
         </div>
       </header>
@@ -53,10 +54,10 @@ export function ArchitecturePage() {
             </label>
             <span className="legend">
               <span>
-                <span style={{ color: '#36e0c8' }}>●</span> tráfego legítimo
+                <span style={{ color: '#36e0c8' }}><Icon name="circle" size={10} filled /></span> tráfego legítimo
               </span>
               <span>
-                <span style={{ color: '#ff4d5e' }}>◆</span> fluxo do ataque
+                <span style={{ color: '#ff4d5e' }}><Icon name="diamond" size={10} filled /></span> fluxo do ataque
               </span>
             </span>
           </div>
@@ -72,13 +73,13 @@ export function ArchitecturePage() {
       <section className="section">
         <div className="container grid grid-2" style={{ gap: '2.5rem' }}>
           <div>
-            <SectionHead eyebrow="Segmentação" title="Cada VLAN, um nível de confiança.">
+            <SectionHead eyebrow="Segmentação" title="Níveis de confiança por VLAN">
               A política entre segmentos é deny-by-default. Quando um fluxo viola a matriz, um detector abre um achado: VLAN 99
               alcançando servidores (LA-011), SMB a partir do pool VPN (LA-012), serviço admin exposto (LA-004).
             </SectionHead>
             <Reveal>
               <a className="btn btn-ghost" href={blob('docs/grc/network-architecture.md')} target="_blank" rel="noreferrer">
-                Topologia, TCP/IP e matriz de fluxos ↗
+                Topologia, TCP/IP e matriz de fluxos <Icon name="arrow-up-right" />
               </a>
             </Reveal>
           </div>
@@ -102,7 +103,7 @@ export function ArchitecturePage() {
                       <td className="mono small">{net}</td>
                       <td className="small">{role}</td>
                       <td className="small nowrap" style={{ color: trust === 'Não confiável' ? 'var(--status-critical)' : undefined }}>
-                        {trust === 'Não confiável' ? '✕ ' : ''}
+                        {trust === 'Não confiável' ? <Icon name="circle-x" className="icon-lead" /> : null}
                         {trust}
                       </td>
                     </tr>
@@ -116,7 +117,7 @@ export function ArchitecturePage() {
 
       <section className="section" style={{ background: 'linear-gradient(180deg, transparent, var(--bg-2) 30%, transparent)' }}>
         <div className="container">
-          <SectionHead eyebrow="Software" title="Monólito modular, hexagonal, orientado a eventos.">
+          <SectionHead eyebrow="Software" title="Monólito modular, hexagonal e orientado a eventos">
             Java 21 e Spring Boot 3.5, com domínio isolado de infraestrutura (portas e adaptadores), Kafka entre os estágios do pipeline
             e MongoDB para persistência. Cada decisão está registrada em ADRs.
           </SectionHead>

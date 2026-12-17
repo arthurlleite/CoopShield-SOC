@@ -1,3 +1,4 @@
+import type { IconName } from './icons';
 import type {
   AlertStatus,
   DataClassification,
@@ -33,27 +34,27 @@ export const ROLE_PERSONA: Record<Role, string> = {
 
 export interface StatusMeta {
   label: string;
-  icon: string;
+  icon: IconName;
   /** Acao no botao que leva a este estado. */
   verb: string;
 }
 
 export const ALERT_STATUS_META: Record<AlertStatus, StatusMeta> = {
-  NEW: { label: 'Novo', icon: '✦', verb: 'Reabrir' },
-  ACKNOWLEDGED: { label: 'Reconhecido', icon: '◉', verb: 'Reconhecer' },
-  IN_TRIAGE: { label: 'Em triagem', icon: '◐', verb: 'Iniciar triagem' },
-  ESCALATED: { label: 'Escalado', icon: '⇪', verb: 'Escalar' },
-  RESOLVED: { label: 'Resolvido', icon: '✓', verb: 'Resolver' },
-  FALSE_POSITIVE: { label: 'Falso positivo', icon: '⊘', verb: 'Marcar falso positivo' },
+  NEW: { label: 'Novo', icon: 'bell', verb: 'Reabrir' },
+  ACKNOWLEDGED: { label: 'Reconhecido', icon: 'eye', verb: 'Reconhecer' },
+  IN_TRIAGE: { label: 'Em triagem', icon: 'scan-search', verb: 'Iniciar triagem' },
+  ESCALATED: { label: 'Escalado', icon: 'chevrons-up', verb: 'Escalar' },
+  RESOLVED: { label: 'Resolvido', icon: 'circle-check', verb: 'Resolver' },
+  FALSE_POSITIVE: { label: 'Falso positivo', icon: 'circle-slash', verb: 'Marcar falso positivo' },
 };
 
 export const INCIDENT_STATUS_META: Record<IncidentStatus, StatusMeta> = {
-  OPEN: { label: 'Aberto', icon: '✦', verb: 'Reabrir' },
-  INVESTIGATING: { label: 'Em investigação', icon: '⌕', verb: 'Iniciar investigação' },
-  CONTAINED: { label: 'Contido', icon: '▣', verb: 'Marcar como contido' },
-  ERADICATED: { label: 'Erradicado', icon: '✕', verb: 'Marcar como erradicado' },
-  RECOVERED: { label: 'Recuperado', icon: '↺', verb: 'Marcar como recuperado' },
-  CLOSED: { label: 'Encerrado', icon: '✓', verb: 'Encerrar incidente' },
+  OPEN: { label: 'Aberto', icon: 'circle-dot', verb: 'Reabrir' },
+  INVESTIGATING: { label: 'Em investigação', icon: 'search', verb: 'Iniciar investigação' },
+  CONTAINED: { label: 'Contido', icon: 'shield-half', verb: 'Marcar como contido' },
+  ERADICATED: { label: 'Erradicado', icon: 'shield-check', verb: 'Marcar como erradicado' },
+  RECOVERED: { label: 'Recuperado', icon: 'rotate-ccw', verb: 'Marcar como recuperado' },
+  CLOSED: { label: 'Encerrado', icon: 'circle-check', verb: 'Encerrar incidente' },
 };
 
 export const CLASSIFICATION_LABEL: Record<IncidentClassification, string> = {
@@ -84,13 +85,13 @@ export const ACTION_TYPE_LABEL: Record<string, string> = {
   MANUAL_CHECKLIST: 'Checklist manual',
 };
 
-export const TIMELINE_LABEL: Record<TimelineEntryType, { label: string; icon: string }> = {
-  CREATED: { label: 'Abertura', icon: '✦' },
-  STATUS_CHANGED: { label: 'Status', icon: '→' },
-  ASSIGNED: { label: 'Responsável', icon: '◎' },
-  NOTE: { label: 'Nota', icon: '✎' },
-  EVIDENCE_ADDED: { label: 'Evidência', icon: '⊞' },
-  PLAYBOOK_STEP_EXECUTED: { label: 'Playbook', icon: '▶' },
+export const TIMELINE_LABEL: Record<TimelineEntryType, { label: string; icon: IconName }> = {
+  CREATED: { label: 'Abertura', icon: 'circle-plus' },
+  STATUS_CHANGED: { label: 'Status', icon: 'arrow-right-left' },
+  ASSIGNED: { label: 'Responsável', icon: 'user' },
+  NOTE: { label: 'Nota', icon: 'pencil' },
+  EVIDENCE_ADDED: { label: 'Evidência', icon: 'paperclip' },
+  PLAYBOOK_STEP_EXECUTED: { label: 'Playbook', icon: 'play' },
 };
 
 export const RISK_FACTOR_LABEL: Record<string, string> = {
@@ -113,11 +114,11 @@ export const DATA_TYPE_LABEL: Record<SensitiveDataType, string> = {
   IP_ADDRESS: 'Endereço IP',
 };
 
-export const CLASSIFICATION_LEVEL_META: Record<DataClassification, { label: string; icon: string; color: string }> = {
-  PUBLIC: { label: 'Público', icon: '○', color: 'var(--status-good)' },
-  INTERNAL: { label: 'Interno', icon: '●', color: 'var(--accent-2)' },
-  SENSITIVE: { label: 'Sensível', icon: '▲', color: 'var(--status-warning)' },
-  RESTRICTED: { label: 'Restrito', icon: '◆', color: 'var(--status-critical)' },
+export const CLASSIFICATION_LEVEL_META: Record<DataClassification, { label: string; icon: IconName; color: string }> = {
+  PUBLIC: { label: 'Público', icon: 'globe', color: 'var(--status-good)' },
+  INTERNAL: { label: 'Interno', icon: 'building', color: 'var(--accent-2)' },
+  SENSITIVE: { label: 'Sensível', icon: 'lock', color: 'var(--status-warning)' },
+  RESTRICTED: { label: 'Restrito', icon: 'shield-alert', color: 'var(--status-critical)' },
 };
 
 export const DENIAL_LABEL: Record<DetokenizationDenialReason, string> = {
@@ -130,19 +131,19 @@ export const DENIAL_LABEL: Record<DetokenizationDenialReason, string> = {
   INTEGRITY_FAILURE: 'Falha de integridade',
 };
 
-export const SCENARIO_ICON: Record<string, string> = {
-  normal: '○',
-  'account-compromised': '⚿',
-  'privilege-abuse': '⇧',
-  'mass-query': '≣',
-  'atypical-export': '⇲',
-  'pii-exposed': '◈',
-  'admin-change': '⚙',
-  'api-anomaly': '⌁',
-  'atypical-auth': '☾',
-  'unknown-device': '⌧',
-  'failures-then-success': '↯',
-  'unauthorized-endpoint': '⊘',
+export const SCENARIO_ICON: Record<string, IconName> = {
+  normal: 'activity',
+  'account-compromised': 'key',
+  'privilege-abuse': 'user-cog',
+  'mass-query': 'database',
+  'atypical-export': 'file-output',
+  'pii-exposed': 'id-card',
+  'admin-change': 'settings',
+  'api-anomaly': 'webhook',
+  'atypical-auth': 'moon',
+  'unknown-device': 'laptop',
+  'failures-then-success': 'log-in',
+  'unauthorized-endpoint': 'ban',
 };
 
 /** Duracao em segundos de forma compacta: "45 s", "3 min 20 s", "2 h 05 min", "3 d 4 h". */

@@ -23,6 +23,7 @@ import { ALERT_STATUS_META, shortId } from '../lib/socFormat';
 import { alertRequiresReason, isAlertActive, isAlertPromotable } from '../lib/socModel';
 import { timeAgo } from '../lib/threats';
 import { toApiError, useResource } from '../lib/useResource';
+import { Icon } from '../components/Icon';
 
 export default function AlertsPage() {
   return (
@@ -95,7 +96,7 @@ function AlertCenter() {
           </button>
           {ALERT_STATUSES.map((s) => (
             <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)}>
-              <span aria-hidden="true">{ALERT_STATUS_META[s].icon}</span>
+              <Icon name={ALERT_STATUS_META[s].icon} />
               {ALERT_STATUS_META[s].label}
             </button>
           ))}
@@ -106,7 +107,7 @@ function AlertCenter() {
             <option value="">Todas as severidades</option>
             {SEVERITIES.map((s) => (
               <option key={s} value={s}>
-                {LEVELS[s].icon} {LEVELS[s].label}
+                {LEVELS[s].label}
               </option>
             ))}
           </select>
@@ -134,7 +135,7 @@ function AlertCenter() {
             onChange={(e) => setTitle(e.target.value)}
           />
           <button type="button" className="btn btn-primary btn-sm" disabled={promoting} onClick={() => void promote(selected)}>
-            {promoting ? 'Promovendo…' : 'Promover a incidente →'}
+            {promoting ? 'Promovendo…' : <>Promover a incidente <Icon name="arrow-right" /></>}
           </button>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelected([])}>
             Limpar
@@ -151,7 +152,7 @@ function AlertCenter() {
         <ErrorState error={list.error} onRetry={list.reload} />
       ) : alerts.length === 0 ? (
         <div className="card">
-          <EmptyState icon="✓" title="Nenhum alerta com esses filtros.">
+          <EmptyState icon="circle-check" title="Nenhum alerta com esses filtros.">
             Rode um cenário no <Link to="/laboratorio">laboratório</Link> para ver alertas chegando.
           </EmptyState>
         </div>
@@ -295,17 +296,17 @@ function AlertDetail({ gateway, alertId, onChanged, onPromote }: { gateway: Data
                   else void act(() => gateway.transitionAlert(alert.alertId, t), `Alerta movido para ${ALERT_STATUS_META[t].label.toLowerCase()}.`);
                 }}
               >
-                <span aria-hidden="true">{ALERT_STATUS_META[t].icon}</span> {ALERT_STATUS_META[t].verb}
+                <Icon name={ALERT_STATUS_META[t].icon} /> {ALERT_STATUS_META[t].verb}
               </button>
             ))}
             {isAlertPromotable(alert.status) && (
               <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => onPromote(alert.alertId)}>
-                ⇪ Promover a incidente
+                <Icon name="chevrons-up" /> Promover a incidente
               </button>
             )}
             {isAlertActive(alert.status) && alert.assignee !== me && (
               <button type="button" className="btn btn-sm btn-ghost" disabled={busy} onClick={() => void act(() => gateway.assignAlert(alert.alertId, me), 'Alerta atribuído a você.')}>
-                ◎ Assumir
+                <Icon name="user" /> Assumir
               </button>
             )}
           </div>
@@ -337,7 +338,7 @@ function AlertDetail({ gateway, alertId, onChanged, onPromote }: { gateway: Data
         {error && <ErrorState compact error={error} />}
         {alert.incidentId && (
           <Link className="btn btn-ghost btn-sm" to={`/soc/incidentes/${alert.incidentId}`}>
-            Abrir incidente {shortId(alert.incidentId)} →
+            Abrir incidente {shortId(alert.incidentId)} <Icon name="arrow-right" />
           </Link>
         )}
       </section>

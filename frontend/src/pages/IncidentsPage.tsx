@@ -8,6 +8,7 @@ import { useGateway } from '../lib/gateway';
 import { CLASSIFICATION_LABEL, INCIDENT_STATUS_META, shortId } from '../lib/socFormat';
 import { timeAgo } from '../lib/threats';
 import { useResource } from '../lib/useResource';
+import { Icon } from '../components/Icon';
 
 export default function IncidentsPage() {
   return (
@@ -42,13 +43,13 @@ function IncidentList() {
           </button>
           {INCIDENT_STATUSES.map((s) => (
             <button key={s} type="button" aria-pressed={status === s} onClick={() => setStatus(s)}>
-              <span aria-hidden="true">{INCIDENT_STATUS_META[s].icon}</span>
+              <Icon name={INCIDENT_STATUS_META[s].icon} />
               {INCIDENT_STATUS_META[s].label}
             </button>
           ))}
         </div>
         <Link className="btn btn-ghost btn-sm" to="/soc/alertas">
-          Promover alertas →
+          Promover alertas <Icon name="arrow-right" />
         </Link>
       </div>
       {list.status === 'loading' ? (

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { formatBytes, formatDate, formatTime } from '../lib/format';
 import type { LogRecord } from '../lib/report';
+import { Icon } from './Icon';
 
 const PAGE = 25;
 
@@ -11,7 +12,7 @@ const SOURCE_LABEL: Record<LogRecord['sourceType'], string> = {
   DHCP: 'DHCP',
 };
 
-const OUTCOME: Record<LogRecord['outcome'], string> = { SUCCESS: '✓ sucesso', FAILURE: '✕ falha', UNKNOWN: '—' };
+const OUTCOME: Record<LogRecord['outcome'], string> = { SUCCESS: 'Sucesso', FAILURE: 'Falha', UNKNOWN: '—' };
 
 const endpoint = (ip: string | null, port: number | null) => (ip ? (port != null ? `${ip}:${port}` : ip) : '—');
 
@@ -133,13 +134,13 @@ export function EventsTable({ records }: { records: LogRecord[] }) {
       </div>
       <div className="toolbar" style={{ justifyContent: 'flex-end', marginTop: '0.75rem' }}>
         <button className="btn btn-ghost" disabled={current === 0} onClick={() => setPage(current - 1)}>
-          ← Anterior
+          <Icon name="arrow-left" /> Anterior
         </button>
         <span className="small muted">
           Página {current + 1} de {pages}
         </span>
         <button className="btn btn-ghost" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
-          Próxima →
+          Próxima <Icon name="arrow-right" />
         </button>
       </div>
     </div>

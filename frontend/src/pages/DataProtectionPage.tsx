@@ -10,6 +10,7 @@ import { effectiveRole, useSession } from '../lib/session';
 import { CLASSIFICATION_LEVEL_META, DATA_TYPE_LABEL, DENIAL_LABEL, ROLE_LABEL } from '../lib/socFormat';
 import { can, rolesFor } from '../lib/socModel';
 import { toApiError, useResource } from '../lib/useResource';
+import { Icon } from '../components/Icon';
 
 /** Evento sintetico de exemplo: e-mail em example.com, cartao de teste documentado, telefone ficticio 555. */
 const SAMPLE_FIELDS = [
@@ -29,8 +30,8 @@ export default function DataProtectionPage() {
   return (
     <>
       <PageHead
-        eyebrow="Proteção de dados · LGPD"
-        title="Dado sensível não circula em claro."
+        eyebrow="LGPD"
+        title="Proteção de dados"
         lead="Campos sensíveis são classificados e tokenizados antes de chegar ao Kafka e ao MongoDB. Ver o valor original exige perfil autorizado e justificativa, e toda tentativa fica na trilha de auditoria."
       />
       <div className="container soc-page grid" style={{ gap: '1.5rem' }}>
@@ -47,7 +48,7 @@ function ClassificationBadge({ level }: { level: DataClassification }) {
   return (
     <span className="level" style={{ '--level-color': meta.color } as CSSProperties}>
       <span className="level-icon" aria-hidden="true">
-        {meta.icon}
+        <Icon name={meta.icon} />
       </span>
       {meta.label}
     </span>
@@ -142,7 +143,7 @@ function ClassifyPanel({ gateway }: { gateway: DataGateway }) {
                 </span>
               </div>
               {result.sensitiveFields.length === 0 ? (
-                <EmptyState icon="○" title="Nenhum campo sensível encontrado." />
+                <EmptyState icon="circle-check" title="Nenhum campo sensível encontrado." />
               ) : (
                 <div className="table-wrap">
                   <table>
@@ -284,7 +285,7 @@ function DetokenizePanel({ gateway, onAttempt }: { gateway: DataGateway; onAttem
             />
             <span className="hint" id={ids.justHint}>
               <span className={`counter${justificationOk ? ' ok' : ''}`}>
-                {justificationOk ? '✓' : '·'} {trimmedLength}/{JUSTIFICATION_MIN}+ caracteres
+                {justificationOk ? <Icon name="check" /> : '·'} {trimmedLength}/{JUSTIFICATION_MIN}+ caracteres
               </span>{' '}
               A justificativa fica registrada na trilha, nunca o valor revelado.
             </span>
@@ -326,7 +327,7 @@ function DetokenizePanel({ gateway, onAttempt }: { gateway: DataGateway; onAttem
               </span>
             </div>
           )}
-          {!error && !granted && <EmptyState icon="⚿" title="Nenhuma solicitação ainda." />}
+          {!error && !granted && <EmptyState icon="key" title="Nenhuma solicitação ainda." />}
           <Feedback tone="warn" message={granted ? 'Valor sintético exibido só nesta tela; a resposta não é armazenada (Cache-Control: no-store).' : null} />
         </div>
       </form>
@@ -375,11 +376,11 @@ function AuditTrail({ gateway, version }: { gateway: DataGateway; version: numbe
                   <td className="nowrap small">
                     {r.outcome === 'GRANTED' ? (
                       <span className="outcome-tag ok">
-                        <span aria-hidden="true">✓</span> Concedida
+                        <Icon name="check" /> Concedida
                       </span>
                     ) : (
                       <span className="outcome-tag fail">
-                        <span aria-hidden="true">✕</span> Negada{r.reason ? ` · ${DENIAL_LABEL[r.reason]}` : ''}
+                        <Icon name="x" /> Negada{r.reason ? ` · ${DENIAL_LABEL[r.reason]}` : ''}
                       </span>
                     )}
                   </td>

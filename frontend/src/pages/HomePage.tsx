@@ -8,6 +8,7 @@ import { externalOrigins, scenarioToGlobe } from '../lib/geo';
 import { threatsToGlobe, timeAgo, useThreatIntel } from '../lib/threats';
 import { useReport } from '../lib/report';
 import { GlobeScene, SceneSlot } from '../three/Scene';
+import { Icon } from '../components/Icon';
 
 const PIPELINE = [
   { title: 'Coleta', text: 'Firewall (netfilter), DHCP, VPN/AD em ECS, NetFlow e inventário da CMDB, num único lote.' },
@@ -55,23 +56,24 @@ export function HomePage() {
         <div className="container">
           <div className="hero-content">
             <div className="hero-badges">
-              <span className="chip">● Risco cibernético</span>
-              <span className="chip">Auditoria automatizada de logs</span>
-              <span className="chip">ISO 27001 · NIST CSF · ATT&CK</span>
+              <span className="chip">Segurança da informação</span>
+              <span className="chip">Risco cibernético</span>
+              <span className="chip">ISO 27001 · NIST CSF · MITRE ATT&CK</span>
             </div>
             <h1>
-              Logs viram <span className="grad">risco medido</span>, não planilha esquecida.
+              Monitoramento de segurança e <span className="grad">risco cibernético</span>
             </h1>
             <p className="lead">
-              CoopShield SOC é uma plataforma de defesa cibernética para um ambiente financeiro fictício. Ela lê os logs da rede e
-              entrega uma <strong>auditoria pronta</strong>: quem, quando, de onde, com qual IP e MAC, qual o risco e o que fazer.
+              Plataforma de centro de operações de segurança para uma instituição financeira fictícia. Correlaciona eventos e logs
+              de rede, detecta comportamentos suspeitos, calcula o risco de forma explicável e apoia a resposta a incidentes e a
+              auditoria.
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-primary" to="/auditoria">
-                Ver a auditoria ao vivo →
+              <Link className="btn btn-primary" to="/soc">
+                Painel do SOC <Icon name="arrow-right" />
               </Link>
-              <Link className="btn btn-ghost" to="/soc">
-                Abrir o painel do SOC
+              <Link className="btn btn-ghost" to="/auditoria">
+                Relatório de auditoria
               </Link>
               <a className="btn btn-ghost" href={REPO_URL} target="_blank" rel="noreferrer">
                 <GitHubIcon /> Código-fonte
@@ -103,7 +105,7 @@ export function HomePage() {
                   <li key={row.key}>
                     <span>
                       <span style={{ color: '#ff7a45' }} aria-hidden="true">
-                        ▲
+                        <Icon name="circle" size={9} filled />
                       </span>{' '}
                       {row.label}
                     </span>
@@ -113,7 +115,9 @@ export function HomePage() {
               </ul>
               <p className="faint" style={{ margin: '0.5rem 0 0', fontSize: '0.72rem' }}>
                 Fonte: {intel.sources.map((src) => src.name).join(', ')} · atualizado {timeAgo(intel.generatedAt)}.{' '}
-                <Link to="/ameacas">Ver painel →</Link>
+                <Link to="/ameacas">
+                  Ver painel <Icon name="arrow-right" />
+                </Link>
               </p>
             </>
           ) : (
@@ -125,7 +129,7 @@ export function HomePage() {
                     <li key={o.key}>
                       <span>
                         <span style={{ color: o.hostile ? '#ff4d5e' : 'var(--accent)' }} aria-hidden="true">
-                          {o.hostile ? '◆' : '●'}
+                          <Icon name={o.hostile ? 'diamond' : 'circle'} size={9} filled />
                         </span>{' '}
                         {o.city.replace(/\s*\(.*\)/, '')}/{o.country}
                       </span>
@@ -140,10 +144,10 @@ export function HomePage() {
           )}
         </aside>
         <div className="globe-hint" aria-hidden="true">
-          ⟲ arraste o globo para girar
+          <Icon name="rotate-ccw" /> Arraste para girar o globo
         </div>
         <div className="scroll-cue" aria-hidden="true">
-          role ↓
+          <Icon name="chevron-down" size={18} />
         </div>
       </section>
 
@@ -193,9 +197,9 @@ export function HomePage() {
 
       <section className="section">
         <div className="container">
-          <SectionHead eyebrow="Por que este projeto existe" title="Nasceu do que eu vi na prática.">
-            Em trabalhos, projetos e estágios, encontrei os mesmos problemas se repetindo. O CoopShield SOC foi planejado para
-            responder a cada um deles com engenharia, automação e medição.
+          <SectionHead eyebrow="Motivação" title="Problemas observados na prática">
+            Em trabalhos, projetos e estágios, os mesmos problemas se repetiam. O CoopShield SOC foi planejado para tratar cada
+            um deles com engenharia, automação e medição.
           </SectionHead>
           <div className="grid grid-3">
             {PAINS.map((pain, i) => (
@@ -220,7 +224,7 @@ export function HomePage() {
 
       <section className="section" style={{ background: 'linear-gradient(180deg, transparent, var(--bg-2) 30%, transparent)' }}>
         <div className="container">
-          <SectionHead eyebrow="Como funciona" title="Do log bruto ao plano de ação, sem trabalho manual.">
+          <SectionHead eyebrow="Como funciona" title="Da coleta dos logs ao plano de ação">
             A auditoria roda por agendamento (a cada 15 minutos), pela API REST ou pela CLI num pipeline. O resultado é
             determinístico: os mesmos logs geram sempre o mesmo relatório.
           </SectionHead>
@@ -242,7 +246,7 @@ export function HomePage() {
 
       <section className="section">
         <div className="container grid grid-2" style={{ alignItems: 'center', gap: '3rem' }}>
-          <SectionHead eyebrow="O que é analisado" title="Cada evento responde: quem, quando, onde e como.">
+          <SectionHead eyebrow="O que é analisado" title="Contexto de cada evento: quem, quando, onde e como">
             Formatos diferentes (syslog, JSON, CSV) viram um modelo único no Elastic Common Schema. É isso que permite cruzar uma
             falha de login na VPN com o MAC que recebeu IP no DHCP e com o fluxo que saiu pelo firewall.
           </SectionHead>
@@ -282,8 +286,8 @@ export function HomePage() {
 
       <section className="section" style={{ background: 'linear-gradient(180deg, transparent, var(--bg-2) 30%, transparent)' }}>
         <div className="container">
-          <SectionHead eyebrow="Detecção" title="14 detectores, cada um com técnica, controle e evidência.">
-            Regras puras e explicáveis: cada achado diz o que disparou, quais linhas de log provam e o que pode ser falso positivo.
+          <SectionHead eyebrow="Detecção" title="14 detectores com técnica, controle e evidência">
+            Regras determinísticas e explicáveis: cada achado informa a condição acionada, as linhas de log que a comprovam e as hipóteses de falso positivo.
           </SectionHead>
           <div className="grid grid-4">
             {DETECTORS.map((d, i) => (
@@ -308,13 +312,13 @@ export function HomePage() {
       <section className="section">
         <div className="container grid grid-2" style={{ gap: '3rem' }}>
           <div>
-            <SectionHead eyebrow="Governança" title="Falando a língua de risco e auditoria.">
+            <SectionHead eyebrow="Governança" title="Alinhamento com risco, auditoria e conformidade">
               Os achados técnicos são traduzidos para os frameworks que as áreas de risco cibernético, auditoria e conformidade
               usam no dia a dia.
             </SectionHead>
             <Reveal>
               <Link className="btn btn-ghost" to="/risco">
-                Ver matriz, KRIs e registro de riscos →
+                Ver matriz, KRIs e registro de riscos <Icon name="arrow-right" />
               </Link>
             </Reveal>
           </div>
@@ -333,7 +337,7 @@ export function HomePage() {
 
       <section className="section" style={{ background: 'linear-gradient(180deg, transparent, var(--bg-2) 30%, transparent)' }}>
         <div className="container">
-          <SectionHead eyebrow="Tecnologias" title="Stack moderna e ferramentas do mercado." />
+          <SectionHead eyebrow="Tecnologias" title="Tecnologias e ferramentas utilizadas" />
           <div className="grid grid-3">
             {TECH_STACK.map((group, i) => (
               <Reveal key={group.group} delay={i * 80}>
@@ -362,12 +366,12 @@ export function HomePage() {
               </div>
               <h2>Uma madrugada, {formatNumber(report?.parsedRecords ?? 410)} eventos, 6 fases de ataque.</h2>
               <p className="lead" style={{ marginInline: 'auto' }}>
-                Varredura, spraying, credencial comprometida, movimentação lateral e 2,29 GB exfiltrados. Veja como a auditoria
-                reconstrói tudo só a partir dos logs.
+                Varredura de portas, password spraying, credencial comprometida, movimentação lateral e exfiltração de 2,29 GB. A
+                análise reconstrói a sequência a partir dos logs.
               </p>
               <div className="hero-actions" style={{ justifyContent: 'center' }}>
                 <Link className="btn btn-primary" to="/ataque">
-                  Anatomia do ataque →
+                  Anatomia do ataque <Icon name="arrow-right" />
                 </Link>
                 <Link className="btn btn-ghost" to="/auditoria">
                   Abrir o relatório

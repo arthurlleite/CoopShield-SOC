@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { KRI_STATUS, LEVELS, prefersReducedMotion } from '../lib/format';
 import type { KriStatus, RiskLevel } from '../lib/report';
+import { Icon } from './Icon';
 
 /** Faz o conteudo surgir ao entrar na viewport. */
 export function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; delay?: number; className?: string }) {
@@ -68,7 +69,7 @@ export function LevelBadge({ level, score }: { level: RiskLevel; score?: number 
   return (
     <span className="level" style={{ '--level-color': meta.color } as CSSProperties}>
       <span className="level-icon" aria-hidden="true">
-        {meta.icon}
+        <Icon name={meta.icon} />
       </span>
       {meta.label}
       {score !== undefined && <span className="faint">· {score}</span>}
@@ -81,7 +82,7 @@ export function KriBadge({ status }: { status: KriStatus }) {
   return (
     <span className="level" style={{ '--level-color': meta.color } as CSSProperties}>
       <span className="level-icon" aria-hidden="true">
-        {meta.icon}
+        <Icon name={meta.icon} />
       </span>
       {meta.label}
     </span>

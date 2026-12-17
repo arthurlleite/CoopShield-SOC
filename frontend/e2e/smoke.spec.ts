@@ -2,18 +2,18 @@ import { expect, test, type Page } from '@playwright/test';
 
 // group: menu suspenso da navegacao (no desktop o grupo precisa ser aberto antes do clique).
 const ROUTES: { hash: string; nav: string; heading: string | RegExp; group?: 'SOC' | 'Mais' }[] = [
-  { hash: '#/', nav: 'Início', heading: /Logs viram risco medido/ },
+  { hash: '#/', nav: 'Início', heading: /Monitoramento de segurança e risco cibernético/ },
   { hash: '#/auditoria', nav: 'Auditoria de logs', heading: 'Relatório de auditoria' },
-  { hash: '#/risco', nav: 'Risco & KRIs', heading: 'Risco medido, priorizado e acompanhado.' },
-  { hash: '#/ameacas', nav: 'Ameaças ao vivo', heading: 'O que está atacando a internet agora.' },
+  { hash: '#/risco', nav: 'Risco & KRIs', heading: 'Gestão de risco cibernético' },
+  { hash: '#/ameacas', nav: 'Ameaças ao vivo', heading: 'Panorama de ameaças' },
   { hash: '#/soc', nav: 'Painel do SOC', heading: 'Painel do SOC', group: 'SOC' },
   { hash: '#/soc/alertas', nav: 'Alertas', heading: 'Alertas', group: 'SOC' },
   { hash: '#/soc/incidentes', nav: 'Incidentes', heading: 'Incidentes', group: 'SOC' },
-  { hash: '#/laboratorio', nav: 'Laboratório', heading: 'Do cenário ao alerta, em segundos.', group: 'SOC' },
-  { hash: '#/protecao-de-dados', nav: 'Proteção de dados', heading: 'Dado sensível não circula em claro.', group: 'SOC' },
-  { hash: '#/ataque', nav: 'Anatomia do ataque', heading: 'Uma intrusão contada só pelos logs.', group: 'Mais' },
-  { hash: '#/arquitetura', nav: 'Arquitetura', heading: 'Rede, módulos e fluxo de dados.', group: 'Mais' },
-  { hash: '#/sobre', nav: 'Sobre', heading: 'Um projeto pensado a partir da experiência.', group: 'Mais' },
+  { hash: '#/laboratorio', nav: 'Laboratório', heading: 'Laboratório', group: 'SOC' },
+  { hash: '#/protecao-de-dados', nav: 'Proteção de dados', heading: 'Proteção de dados', group: 'SOC' },
+  { hash: '#/ataque', nav: 'Anatomia do ataque', heading: 'Anatomia de uma intrusão', group: 'Mais' },
+  { hash: '#/arquitetura', nav: 'Arquitetura', heading: 'Arquitetura de rede e de software', group: 'Mais' },
+  { hash: '#/sobre', nav: 'Sobre', heading: 'Sobre o projeto', group: 'Mais' },
 ];
 
 // Sem GPU (CI headless) o three.js pode registrar a falha ao criar o contexto WebGL;
@@ -36,7 +36,7 @@ async function expectNoHorizontalOverflow(page: Page) {
   expect(overflow, 'largura da pagina maior que a viewport').toBeLessThanOrEqual(0);
 }
 
-for (const route of [...ROUTES, { hash: '#/entrar', nav: '', heading: 'Demonstração ou ao vivo.' }]) {
+for (const route of [...ROUTES, { hash: '#/entrar', nav: '', heading: 'Acesso à plataforma' }]) {
   test(`rota ${route.hash} renderiza o titulo sem erros nem rolagem horizontal`, async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto(route.hash);

@@ -153,29 +153,29 @@ export const PHASES: Array<{ name: string; status: 'done' | 'partial' | 'planned
   { name: '6 · Motor de detecção', status: 'done' },
   { name: '7 · Motor de risco', status: 'done' },
   { name: '+ · Auditoria automatizada de logs e GRC', status: 'done' },
-  { name: '8 · Alertas e incidentes', status: 'planned' },
-  { name: '9 · Proteção de dados', status: 'planned' },
-  { name: '10 · Dashboard e laboratório visual', status: 'partial' },
-  { name: '11 · Observabilidade', status: 'planned' },
-  { name: '12 · Testes e DevSecOps', status: 'partial' },
-  { name: '13 · GitHub Pages e modo demonstração', status: 'partial' },
-  { name: '14 · Documentação, validação e entrega final', status: 'planned' },
+  { name: '8 · Alertas, incidentes e playbooks', status: 'done' },
+  { name: '9 · Proteção de dados', status: 'done' },
+  { name: '10 · Painel do SOC e laboratório', status: 'done' },
+  { name: '11 · Observabilidade', status: 'done' },
+  { name: '12 · Testes e DevSecOps', status: 'done' },
+  { name: '13 · Publicação e modo demonstração', status: 'done' },
+  { name: '14 · Documentação, validação e entrega final', status: 'done' },
 ];
 
 export const PAINS = [
   {
     title: 'Sistemas com falhas de segurança',
-    text: 'Serviços expostos, senhas fracas, redes sem segmentação e permissões que ninguém revisava. Problemas conhecidos que continuavam abertos porque ninguém os media.',
+    text: 'Serviços expostos, senhas fracas, redes sem segmentação e permissões sem revisão periódica. Problemas conhecidos permaneciam abertos por falta de medição.',
     answer: '14 detectores transformam essas falhas em achados com evidência, nível de risco e responsável.',
   },
   {
     title: 'Falta de automação',
-    text: 'Auditorias montadas à mão, logs copiados para planilhas, relatórios refeitos a cada ciclo. Lento, caro e impossível de repetir do mesmo jeito.',
-    answer: 'A auditoria roda sozinha (agendamento, API ou CLI) e entrega o relatório pronto em HTML, Markdown, JSON e CSV.',
+    text: 'Auditorias conduzidas manualmente, logs copiados para planilhas e relatórios refeitos a cada ciclo, com alto custo e pouca reprodutibilidade.',
+    answer: 'A auditoria é executada por agendamento, API ou linha de comando e gera relatórios em HTML, Markdown, JSON e CSV.',
   },
   {
     title: 'Medição insegura ou inexistente',
-    text: 'Logs coletados mas nunca lidos, indicadores sem limite definido e riscos discutidos sem número para sustentar a conversa.',
-    answer: '10 KRIs com limites versionados, matriz 5×5 e trilha de auditoria imutável: o risco passa a ser medido.',
+    text: 'Logs coletados e não analisados, indicadores sem limites definidos e decisões de risco sem base quantitativa.',
+    answer: '10 KRIs com limites versionados, matriz de risco 5×5 e trilha de auditoria imutável.',
   },
 ];

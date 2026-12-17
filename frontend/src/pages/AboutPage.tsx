@@ -1,5 +1,6 @@
 import { Reveal, SectionHead } from '../components/ui';
 import { PAINS, PHASES, REPO_URL, blob } from '../data/site';
+import { Icon } from '../components/Icon';
 
 export function AboutPage() {
   const done = PHASES.filter((p) => p.status === 'done').length;
@@ -9,11 +10,11 @@ export function AboutPage() {
       <header className="page-head">
         <div className="container">
           <div className="eyebrow">Sobre</div>
-          <h1>Um projeto pensado a partir da experiência.</h1>
+          <h1>Sobre o projeto</h1>
           <p className="lead">
-            O CoopShield SOC foi planejado a partir do que encontrei em trabalhos, projetos e estágios: sistemas com falhas de
-            segurança, processos sem automação e riscos que ninguém media com segurança. A pergunta que guiou o projeto foi: como
-            seria se isso fosse feito direito, de ponta a ponta?
+            O CoopShield SOC foi planejado a partir de problemas observados em trabalhos, projetos e estágios: sistemas com falhas
+            de segurança, processos sem automação e riscos sem medição confiável. O objetivo é tratá-los de ponta a ponta, da
+            coleta de eventos ao relatório para a gestão.
           </p>
         </div>
       </header>
@@ -37,7 +38,7 @@ export function AboutPage() {
       <section className="section">
         <div className="container grid grid-2" style={{ gap: '3rem' }}>
           <div>
-            <SectionHead eyebrow="Princípios" title="Como o projeto foi construído." />
+            <SectionHead eyebrow="Princípios" title="Princípios de construção" />
             <Reveal>
               <ul className="muted" style={{ paddingLeft: '1.2rem', display: 'grid', gap: '0.6rem' }}>
                 <li>
@@ -76,7 +77,7 @@ export function AboutPage() {
                       }}
                       aria-hidden="true"
                     >
-                      {p.status === 'done' ? '✓' : p.status === 'partial' ? '◐' : '·'}
+                      {p.status === 'done' ? <Icon name="check" /> : p.status === 'partial' ? <Icon name="circle-dashed" /> : '·'}
                     </span>
                     <span style={{ color: p.status === 'done' ? 'var(--text)' : 'var(--text-3)' }}>{p.name}</span>
                     <span className="small faint" style={{ marginLeft: 'auto' }}>

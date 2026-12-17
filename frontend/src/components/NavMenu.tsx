@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { dismissNotice, useSession } from '../lib/session';
 import { ROLE_LABEL } from '../lib/socFormat';
+import { Icon } from './Icon';
 
 export interface NavItem {
   to: string;
@@ -52,7 +53,7 @@ export function NavGroup({ label, items }: { label: string; items: NavItem[] }) 
       >
         {label}
         <span className="nav-caret" aria-hidden="true">
-          ▾
+          <Icon name="chevron-down" size={14} />
         </span>
       </button>
       <span className="nav-group-label" aria-hidden="true">
@@ -107,7 +108,7 @@ export function SessionNotice() {
             Entrar
           </Link>
           <button type="button" onClick={dismissNotice} aria-label="Dispensar aviso">
-            ✕
+            <Icon name="x" size={14} />
           </button>
         </span>
       </div>

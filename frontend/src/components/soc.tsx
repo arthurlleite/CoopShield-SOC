@@ -5,10 +5,12 @@ import type { ApiError } from '../lib/api/client';
 import { describeBaseUrl } from '../lib/api/client';
 import type { AlertStatus, IncidentStatus, RiskFactorResponse, Severity } from '../lib/api/types';
 import { LEVELS } from '../lib/format';
+import type { IconName } from '../lib/icons';
 import { effectiveRole, useSession } from '../lib/session';
 import { ALERT_STATUS_META, INCIDENT_STATUS_META, RISK_FACTOR_LABEL, ROLE_LABEL, type StatusMeta } from '../lib/socFormat';
 import { can, rolesFor, type Capability } from '../lib/socModel';
 import '../styles/soc.css';
+import { Icon } from './Icon';
 
 /** Severidade da API usa a mesma regua de niveis do site (icone + rotulo + cor). */
 export function SeverityBadge({ severity, score }: { severity: Severity; score?: number }) {
@@ -16,7 +18,7 @@ export function SeverityBadge({ severity, score }: { severity: Severity; score?:
   return (
     <span className="level" style={{ '--level-color': meta.color } as CSSProperties}>
       <span className="level-icon" aria-hidden="true">
-        {meta.icon}
+        <Icon name={meta.icon} />
       </span>
       {meta.label}
       {score !== undefined && <span className="faint">· {score}</span>}
@@ -27,7 +29,7 @@ export function SeverityBadge({ severity, score }: { severity: Severity; score?:
 function StatusPill({ meta, tone }: { meta: StatusMeta; tone: 'active' | 'escalated' | 'done' }) {
   return (
     <span className={`status-pill status-${tone}`}>
-      <span aria-hidden="true">{meta.icon}</span>
+      <Icon name={meta.icon} />
       {meta.label}
     </span>
   );
@@ -60,11 +62,11 @@ export function LoadingBlock({ label = 'Carregando…', lines = 4 }: { label?: s
   );
 }
 
-export function EmptyState({ icon = '◌', title, children }: { icon?: string; title: string; children?: ReactNode }) {
+export function EmptyState({ icon = 'inbox', title, children }: { icon?: IconName; title: string; children?: ReactNode }) {
   return (
     <div className="empty-state">
       <span className="empty-icon" aria-hidden="true">
-        {icon}
+        <Icon name={icon} size={22} />
       </span>
       <strong>{title}</strong>
       {children && <div className="small muted">{children}</div>}
@@ -78,7 +80,7 @@ export function ErrorState({ error, onRetry, compact = false }: { error: ApiErro
     <div className={`error-state${compact ? ' compact' : ''}`} role="alert">
       <div>
         <strong>
-          <span aria-hidden="true">✕ </span>
+          <Icon name="circle-x" className="icon-lead" />
           {error.message}
         </strong>
         {error.detail && error.detail !== error.message && <div className="small muted">{error.detail}</div>}
@@ -251,7 +253,7 @@ export function Drawer({ open, title, onClose, children }: { open: boolean; titl
             {title}
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Fechar painel">
-            ✕
+            <Icon name="x" size={16} />
           </button>
         </div>
         <div className="drawer-body">{children}</div>
@@ -266,7 +268,7 @@ export function Feedback({ message, tone = 'ok' }: { message: string | null; ton
   if (!message) return null;
   return (
     <div className={`feedback feedback-${tone}`} role="status">
-      <span aria-hidden="true">{tone === 'ok' ? '✓' : '!'}</span> {message}
+      <Icon name={tone === 'ok' ? 'circle-check' : 'triangle-alert'} /> {message}
     </div>
   );
 }

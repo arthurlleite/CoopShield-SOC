@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { REPO_URL } from '../data/site';
+import { Icon } from './Icon';
 import { ScrollProgress } from './Motion';
 import { ModePill, NavGroup, SessionNotice, type NavItem } from './NavMenu';
 import { useCardTilt } from './useCardTilt';
@@ -16,7 +17,7 @@ const SOC_LINKS: NavItem[] = [
   { to: '/soc', label: 'Painel do SOC', end: true, hint: 'KPIs, MTTD, MTTA e MTTR' },
   { to: '/soc/alertas', label: 'Alertas', hint: 'Triagem e promoção a incidente' },
   { to: '/soc/incidentes', label: 'Incidentes', hint: 'Investigação e playbooks' },
-  { to: '/laboratorio', label: 'Laboratório', hint: 'Do cenário ao alerta, ao vivo' },
+  { to: '/laboratorio', label: 'Laboratório', hint: 'Simulação de cenários de ataque' },
   { to: '/protecao-de-dados', label: 'Proteção de dados', hint: 'Classificação e destokenização' },
 ];
 
@@ -91,7 +92,7 @@ export function Layout() {
             aria-label={open ? 'Fechar menu' : 'Abrir menu'}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? '✕' : '☰'}
+            <Icon name={open ? 'x' : 'menu'} size={20} />
           </button>
         </nav>
       </header>

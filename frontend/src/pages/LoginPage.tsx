@@ -9,6 +9,7 @@ import { ROLE_LABEL, ROLE_PERSONA } from '../lib/socFormat';
 import { can } from '../lib/socModel';
 import { toApiError } from '../lib/useResource';
 import '../styles/soc.css';
+import { Icon } from '../components/Icon';
 
 /** Senha documentada (backend/README.md) dos usuarios sinteticos semeados so no ambiente local. */
 const SYNTHETIC_PASSWORD = 'Synthetic#Pass123';
@@ -67,11 +68,11 @@ export default function LoginPage() {
     <>
       <header className="page-head page-head-soc">
         <div className="container">
-          <div className="eyebrow">Sessão</div>
-          <h1>Demonstração ou ao vivo.</h1>
+          <div className="eyebrow">Acesso</div>
+          <h1>Acesso à plataforma</h1>
           <p className="lead">
-            O mesmo site roda de dois jeitos. Sem login, tudo funciona no seu navegador com dados sintéticos. Conectado a um backend
-            CoopShield, as mesmas telas usam a API real, com JWT, Kafka e MongoDB.
+            A interface opera em dois modos. Sem autenticação, funciona no navegador com dados sintéticos. Conectada a um backend
+            CoopShield, utiliza a API, com autenticação JWT, Kafka e MongoDB.
           </p>
         </div>
       </header>
@@ -94,7 +95,7 @@ export default function LoginPage() {
               </dl>
               <div className="toolbar" style={{ margin: 0 }}>
                 <Link className="btn btn-primary btn-sm" to="/soc">
-                  Abrir o painel do SOC →
+                  Abrir o painel do SOC <Icon name="arrow-right" />
                 </Link>
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => void logout()}>
                   Sair e voltar à demonstração

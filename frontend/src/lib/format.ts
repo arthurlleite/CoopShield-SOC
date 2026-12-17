@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { IconName } from './icons';
 import type { KriStatus, RiskLevel } from './report';
 
 const TIMEZONE = 'America/Sao_Paulo';
@@ -35,22 +36,22 @@ export interface LevelMeta {
   label: string;
   /** Cor de status (paleta fixa: nunca usada como cor de serie). */
   color: string;
-  /** Icone textual que acompanha a cor: o nivel nunca depende so da cor. */
-  icon: string;
+  /** Icone que acompanha a cor: o nivel nunca depende so da cor. */
+  icon: IconName;
   sla: string;
 }
 
 export const LEVELS: Record<RiskLevel, LevelMeta> = {
-  CRITICAL: { label: 'Crítico', color: 'var(--status-critical)', icon: '◆', sla: '24 horas' },
-  HIGH: { label: 'Alto', color: 'var(--status-serious)', icon: '▲', sla: '7 dias' },
-  MEDIUM: { label: 'Médio', color: 'var(--status-warning)', icon: '●', sla: '30 dias' },
-  LOW: { label: 'Baixo', color: 'var(--status-good)', icon: '▼', sla: '90 dias' },
+  CRITICAL: { label: 'Crítico', color: 'var(--status-critical)', icon: 'octagon-alert', sla: '24 horas' },
+  HIGH: { label: 'Alto', color: 'var(--status-serious)', icon: 'triangle-alert', sla: '7 dias' },
+  MEDIUM: { label: 'Médio', color: 'var(--status-warning)', icon: 'circle-alert', sla: '30 dias' },
+  LOW: { label: 'Baixo', color: 'var(--status-good)', icon: 'info', sla: '90 dias' },
 };
 
 export const KRI_STATUS: Record<KriStatus, LevelMeta> = {
-  RED: { label: 'Vermelho', color: 'var(--status-critical)', icon: '✕', sla: '' },
-  AMBER: { label: 'Âmbar', color: 'var(--status-warning)', icon: '!', sla: '' },
-  GREEN: { label: 'Verde', color: 'var(--status-good)', icon: '✓', sla: '' },
+  RED: { label: 'Vermelho', color: 'var(--status-critical)', icon: 'circle-x', sla: '' },
+  AMBER: { label: 'Âmbar', color: 'var(--status-warning)', icon: 'triangle-alert', sla: '' },
+  GREEN: { label: 'Verde', color: 'var(--status-good)', icon: 'circle-check', sla: '' },
 };
 
 /** Mesma regua do backend (RiskLevel.fromMatrixScore). */

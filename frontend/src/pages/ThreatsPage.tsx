@@ -5,6 +5,7 @@ import { Reveal, SectionHead } from '../components/ui';
 import { formatNumber, prefersReducedMotion } from '../lib/format';
 import { THREATS_URL, threatsToGlobe, timeAgo, useThreatIntel } from '../lib/threats';
 import { GlobeScene, SceneSlot } from '../three/Scene';
+import { Icon } from '../components/Icon';
 
 /** Servico tipico de cada porta, para ler a tabela sem decorar numeros. */
 const PORT_SERVICE: Record<number, string> = {
@@ -46,10 +47,10 @@ export function ThreatsPage() {
           <div className="eyebrow">
             <span className="live-dot" aria-hidden="true" /> Inteligência de ameaças
           </div>
-          <h1>O que está atacando a internet agora.</h1>
+          <h1>Panorama de ameaças</h1>
           <p className="lead">
-            Dados públicos e reais de redes de sensores e honeypots, coletados automaticamente a cada hora e plotados no globo:
-            de onde partem os ataques, para onde vão, quais serviços são alvo e em que volume.
+            Dados públicos de redes de sensores e honeypots, coletados automaticamente a cada hora: origens e destinos dos
+            ataques, serviços visados e volume.
           </p>
           {intel && (
             <p className="small faint" style={{ marginTop: '0.75rem' }}>
@@ -79,7 +80,9 @@ export function ThreatsPage() {
                   </SceneSlot>
                 </div>
                 <div className="threat-globe-legend">
-                  <div className="small muted">⟲ Arraste para girar o globo</div>
+                  <div className="small muted">
+                    <Icon name="rotate-ccw" /> Arraste para girar o globo
+                  </div>
                   <div>
                     <span className="legend-swatch" style={{ background: '#ff7a45' }} aria-hidden="true" />
                     <strong>Colunas</strong>
@@ -224,7 +227,7 @@ export function ThreatsPage() {
                     </li>
                   </ul>
                   <Link className="btn btn-ghost" to="/ataque" style={{ marginTop: '0.5rem' }}>
-                    Ver a anatomia de um ataque →
+                    Ver a anatomia de um ataque <Icon name="arrow-right" />
                   </Link>
                 </div>
               </Reveal>
@@ -233,7 +236,7 @@ export function ThreatsPage() {
 
           <section className="section">
             <div className="container">
-              <SectionHead eyebrow="Fontes e método" title="De onde vêm estes números.">
+              <SectionHead eyebrow="Fontes e método" title="Origem e tratamento dos dados">
                 Um script (<span className="mono">scripts/fetch-threat-intel.mjs</span>) roda no GitHub Actions a cada hora, antes do
                 build do site, e grava um snapshot JSON. Nenhuma chave fica no navegador e nenhum dado pessoal é coletado.
               </SectionHead>

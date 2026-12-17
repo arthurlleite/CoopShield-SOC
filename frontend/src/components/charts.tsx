@@ -1,5 +1,6 @@
 import { KRI_STATUS, LEVELS, formatShortTime, levelFromScore, minutesOfDay, phaseShort } from '../lib/format';
 import type { Finding, Kri, RiskLevel, TimelineEntry } from '../lib/report';
+import { Icon } from './Icon';
 import { KriBadge } from './ui';
 import { useTooltip } from './useTooltip';
 
@@ -36,7 +37,7 @@ export function RiskMatrix({ findings }: { findings: Finding[] }) {
           {(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as RiskLevel[]).map((l) => (
             <span key={l}>
               <span style={{ color: LEVELS[l].color }} aria-hidden="true">
-                {LEVELS[l].icon}
+                <Icon name={LEVELS[l].icon} />
               </span>
               {LEVELS[l].label}
             </span>
@@ -276,7 +277,7 @@ export function TimelineChart({ entries }: { entries: TimelineEntry[] }) {
                               </strong>
                               {e.summary.replace(/^Inicio:\s*/, '')}
                               <div className="faint small">
-                                {LEVELS[e.level].icon} {LEVELS[e.level].label}
+                                <Icon name={LEVELS[e.level].icon} /> {LEVELS[e.level].label}
                               </div>
                             </>,
                           )

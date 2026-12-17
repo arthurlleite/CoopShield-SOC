@@ -21,12 +21,12 @@ describe('LevelBadge', () => {
 
 describe('KriBadge', () => {
   it.each([
-    ['RED', 'Vermelho', '✕'],
-    ['AMBER', 'Âmbar', '!'],
-    ['GREEN', 'Verde', '✓'],
+    ['RED', 'Vermelho', 'lucide-circle-x'],
+    ['AMBER', 'Âmbar', 'lucide-triangle-alert'],
+    ['GREEN', 'Verde', 'lucide-circle-check'],
   ] as const)('status %s tem rotulo e icone proprios', (status, label, icon) => {
     const { container } = render(<KriBadge status={status} />);
     expect(container).toHaveTextContent(label);
-    expect(container.querySelector('.level-icon')).toHaveTextContent(icon);
+    expect(container.querySelector(`.level-icon svg.${icon}`)).not.toBeNull();
   });
 });

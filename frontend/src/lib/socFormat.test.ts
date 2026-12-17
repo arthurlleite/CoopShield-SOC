@@ -24,7 +24,7 @@ describe('rotulos', () => {
     RESPONSE_PHASES.forEach((p) => expect(PHASE_LABEL[p]).toBeTruthy());
     expect(Object.keys(DATA_TYPE_LABEL)).toHaveLength(10);
     expect(Object.keys(DENIAL_LABEL)).toHaveLength(7);
-    expect(CLASSIFICATION_LEVEL_META.RESTRICTED.icon).toBe('◆');
+    expect(CLASSIFICATION_LEVEL_META.RESTRICTED.icon).toBe('shield-alert');
   });
 });
 

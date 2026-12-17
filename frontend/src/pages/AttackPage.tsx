@@ -3,6 +3,7 @@ import { TimelineChart } from '../components/charts';
 import { LevelBadge, Reveal, SectionHead } from '../components/ui';
 import { KILL_CHAIN, blob } from '../data/site';
 import { useReport } from '../lib/report';
+import { Icon } from '../components/Icon';
 
 export function AttackPage() {
   const state = useReport();
@@ -15,11 +16,11 @@ export function AttackPage() {
     <>
       <header className="page-head">
         <div className="container">
-          <div className="eyebrow">Anatomia de um ataque</div>
-          <h1>Uma intrusão contada só pelos logs.</h1>
+          <div className="eyebrow">Cenário de exemplo</div>
+          <h1>Anatomia de uma intrusão</h1>
           <p className="lead">
-            Madrugada de 10/12/2026 numa cooperativa fictícia. Isolado, cada evento parece ruído. Correlacionados por IP, usuário,
-            MAC, VLAN, local e horário, eles percorrem seis fases da Cyber Kill Chain em menos de duas horas.
+            Madrugada de 10/12/2026 em uma cooperativa fictícia. Isoladamente, cada evento se confunde com ruído. Correlacionados
+            por IP, usuário, MAC, VLAN, localização e horário, revelam seis fases da Cyber Kill Chain em menos de duas horas.
           </p>
         </div>
       </header>
@@ -82,7 +83,7 @@ export function AttackPage() {
 
       <section className="section">
         <div className="container">
-          <SectionHead eyebrow="Linha do tempo" title="A cadeia completa em 24 horas.">
+          <SectionHead eyebrow="Linha do tempo" title="Sequência completa em 24 horas">
             Cada marca é o início de um achado. Passe o mouse para ver o detalhe. Quase tudo acontece fora do expediente, o que já é,
             por si só, um sinal de risco.
           </SectionHead>
@@ -99,7 +100,7 @@ export function AttackPage() {
                 segmentação e MFA em até 7 dias.
               </p>
               <a href={blob('docs/grc/attack-anatomy.md')} target="_blank" rel="noreferrer">
-                Ler a análise completa ↗
+                Ler a análise completa <Icon name="arrow-up-right" />
               </a>
             </div>
           </Reveal>
