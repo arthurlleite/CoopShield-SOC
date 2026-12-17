@@ -83,18 +83,32 @@ evidências e os fatores que compõem a pontuação de risco.
 
 ## Telas
 
+Todas as telas abaixo funcionam na demonstração online, sem backend: os dados são sintéticos e
+processados no navegador com as mesmas regras do servidor.
+
 <table>
 <tr>
-<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/"><img src="docs/assets/screenshots/home.jpg" alt="Página inicial com globo 3D de origens e destinos de ataques"></a><p align="center"><sub><b>Panorama de ameaças</b>: origens e destinos de ataques em um globo 3D</sub></p></td>
+<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/"><img src="docs/assets/screenshots/home.jpg" alt="Página inicial com globo 3D de origens e destinos de ataques"></a><p align="center"><sub><b>Visão geral</b>: origens e destinos de ataques reais em um globo 3D</sub></p></td>
+<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/soc"><img src="docs/assets/screenshots/soc.jpg" alt="Painel do SOC com alertas ativos, incidentes abertos e tempos de resposta"></a><p align="center"><sub><b>Painel do SOC</b>: alertas ativos, incidentes abertos, MTTD, MTTA e MTTR</sub></p></td>
+</tr>
+<tr>
+<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/soc/alertas"><img src="docs/assets/screenshots/alertas.jpg" alt="Detalhe de um alerta com a pontuação de risco decomposta em fatores"></a><p align="center"><sub><b>Triagem de alertas</b>: pontuação de risco explicada fator a fator, com técnica MITRE e evidências</sub></p></td>
+<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/soc/incidentes"><img src="docs/assets/screenshots/incidente.jpg" alt="Incidente em investigação com ciclo de vida, playbook e linha do tempo"></a><p align="center"><sub><b>Resposta a incidentes</b>: ciclo de vida do NIST, playbook recomendado e trilha de auditoria</sub></p></td>
+</tr>
+<tr>
+<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/laboratorio"><img src="docs/assets/screenshots/laboratorio.jpg" alt="Laboratório executando um cenário de ataque pelo pipeline"></a><p align="center"><sub><b>Laboratório</b>: um cenário de ataque percorrendo eventos, detecções, risco e alertas</sub></p></td>
+<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/protecao-de-dados"><img src="docs/assets/screenshots/protecao-de-dados.jpg" alt="Classificação e mascaramento de campos sensíveis"></a><p align="center"><sub><b>Proteção de dados</b>: classificação LGPD e mascaramento antes do Kafka e do MongoDB</sub></p></td>
+</tr>
+<tr>
 <td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/auditoria"><img src="docs/assets/screenshots/auditoria.jpg" alt="Relatório interativo com risco global e matriz de risco"></a><p align="center"><sub><b>Relatório de auditoria</b>: risco global, matriz P×I, achados e evidências</sub></p></td>
+<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/risco"><img src="docs/assets/screenshots/kris.jpg" alt="Indicadores-chave de risco com limites âmbar e vermelho"></a><p align="center"><sub><b>KRIs</b>: valor atual, limites âmbar e vermelho e controle ISO associado</sub></p></td>
 </tr>
 <tr>
-<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/risco"><img src="docs/assets/screenshots/kris.jpg" alt="Indicadores-chave de risco com limites de atenção e alerta"></a><p align="center"><sub><b>KRIs</b>: valor atual, limites de atenção e alerta, controle ISO associado</sub></p></td>
-<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/ataque"><img src="docs/assets/screenshots/ataque.jpg" alt="Anatomia do ataque pela Cyber Kill Chain"></a><p align="center"><sub><b>Anatomia do ataque</b>: Cyber Kill Chain e MITRE ATT&CK a partir dos logs</sub></p></td>
-</tr>
-<tr>
+<td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/ataque"><img src="docs/assets/screenshots/ataque.jpg" alt="Anatomia do ataque pela Cyber Kill Chain"></a><p align="center"><sub><b>Anatomia do ataque</b>: Cyber Kill Chain e MITRE ATT&CK reconstruídos a partir dos logs</sub></p></td>
 <td width="50%"><a href="https://arthurlleite.github.io/CoopShield-SOC/#/arquitetura"><img src="docs/assets/screenshots/arquitetura.jpg" alt="Topologia de rede 3D com VLANs e fluxo do ataque"></a><p align="center"><sub><b>Topologia de rede</b>: VLANs, DMZ, VPN e o caminho do ataque</sub></p></td>
-<td width="50%" align="center"><img src="docs/assets/screenshots/mobile.jpg" alt="Interface em um celular" width="42%"><p align="center"><sub><b>Layout responsivo</b>: do celular ao monitor ultrawide</sub></p></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/assets/screenshots/mobile.jpg" alt="Interface em um celular" width="260"><p align="center"><sub><b>Layout responsivo</b>: do celular ao monitor ultrawide</sub></p></td>
 </tr>
 </table>
 
