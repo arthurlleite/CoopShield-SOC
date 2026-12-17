@@ -59,6 +59,10 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: [version-update:semver-major]
+      # A tag da imagem de build embute o JDK (ex.: 3.10.0-eclipse-temurin-27): uma
+      # atualizacao "minor" do Maven trocaria o Java 21 do projeto. Atualizada a mao.
+      - dependency-name: maven
+        versions: ['>= 3.10']
     groups:
       docker:
         patterns: ['*']
