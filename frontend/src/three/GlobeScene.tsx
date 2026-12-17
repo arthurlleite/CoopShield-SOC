@@ -35,6 +35,12 @@ function toVector(lat: number, lon: number, radius = R): THREE.Vector3 {
   return new THREE.Vector3(-radius * Math.sin(phi) * Math.cos(theta), radius * Math.cos(phi), radius * Math.sin(phi) * Math.sin(theta));
 }
 
+/** Pseudoaleatorio deterministico em [0, 1): o brilho de cada ponto nao muda entre renderizacoes. */
+const hash01 = (n: number) => {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+
 /** Continentes como nuvem de pontos, com brilho maior na face voltada para a camera. */
 function LandDots() {
   const geometry = useMemo(() => {
@@ -44,7 +50,7 @@ function LandDots() {
     for (let i = 0; i < data.length; i += 2) {
       const v = toVector(data[i] / 10, data[i + 1] / 10, R * 1.002);
       positions.set([v.x, v.y, v.z], (i / 2) * 3);
-      seeds[i / 2] = Math.random();
+      seeds[i / 2] = hash01(i);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(positions, 3));

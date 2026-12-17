@@ -21,7 +21,10 @@ export function useResource<T>(load: () => Promise<T>, deps: unknown[], options:
   const [state, setState] = useState<Resource<T>>({ status: 'loading', data: null, error: null });
   const [refreshing, setRefreshing] = useState(false);
   const loadRef = useRef(load);
-  loadRef.current = load;
+  // A ref acompanha a ultima funcao de carga sem reexecutar o efeito de busca.
+  useEffect(() => {
+    loadRef.current = load;
+  });
   const generation = useRef(0);
 
   const run = useCallback(async (initial: boolean) => {
@@ -39,6 +42,7 @@ export function useResource<T>(load: () => Promise<T>, deps: unknown[], options:
   }, []);
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- busca de dados: o estado de carregamento acompanha a requisicao
     void run(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

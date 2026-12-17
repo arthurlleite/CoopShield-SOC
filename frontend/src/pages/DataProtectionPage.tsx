@@ -102,6 +102,7 @@ function ClassifyPanel({ gateway }: { gateway: DataGateway }) {
   }
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- classifica o exemplo inicial pela API ou pelo modo demonstracao
     void classify();
     // Classifica o exemplo ao abrir a pagina (e ao trocar de modo).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -200,6 +201,7 @@ function DetokenizePanel({ gateway, onAttempt }: { gateway: DataGateway; onAttem
   const correlationOk = correlationId.trim() === '' || UUID_RE.test(correlationId.trim());
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- preenche o token com o primeiro valor carregado da API
     if (!token && known.data && known.data.length > 0) setToken(known.data[0].token);
   }, [known.data, token]);
 

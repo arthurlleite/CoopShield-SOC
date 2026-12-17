@@ -63,6 +63,7 @@ function AlertCenter() {
   // A selecao so guarda alertas ainda promoviveis (o estado pode mudar a cada atualizacao).
   useEffect(() => {
     if (!list.data) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- a selecao descarta alertas que deixaram de ser promoviveis apos a atualizacao
     setSelected((prev) => prev.filter((id) => list.data!.some((a) => a.alertId === id && isAlertPromotable(a.status))));
   }, [list.data]);
 

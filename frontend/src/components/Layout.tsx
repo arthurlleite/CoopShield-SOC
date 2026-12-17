@@ -49,6 +49,7 @@ export function Layout() {
   useCardTilt();
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- fecha o menu e volta ao topo quando a rota muda
     setOpen(false);
     window.scrollTo({ top: 0 });
   }, [location.pathname]);

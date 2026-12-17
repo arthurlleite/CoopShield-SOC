@@ -22,6 +22,7 @@ export function NavGroup({ label, items }: { label: string; items: NavItem[] }) 
   const menuId = useId();
   const active = items.some((item) => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)));
 
+  // oxlint-disable-next-line react/set-state-in-effect -- fecha o submenu quando a rota muda
   useEffect(() => setOpen(false), [location.pathname]);
   useEffect(() => {
     if (!open) return;
