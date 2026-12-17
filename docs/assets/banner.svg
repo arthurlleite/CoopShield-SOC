@@ -88,9 +88,9 @@
 
     <!-- texto -->
     <g class="t">
-      <text x="64" y="92" class="m fade d1" font-size="14" letter-spacing="3" fill="#36e0c8">RISCO CIBERNÉTICO · AUDITORIA DE LOGS</text>
+      <text x="64" y="92" class="m fade d1" font-size="14" letter-spacing="3" fill="#36e0c8">SEGURANÇA DA INFORMAÇÃO · RISCO CIBERNÉTICO</text>
       <text x="62" y="160" class="fade d2" font-size="64" font-weight="800" fill="#e8eefc" letter-spacing="-1.5">CoopShield <tspan fill="url(#brand)">SOC</tspan></text>
-      <text x="64" y="206" class="fade d3" font-size="22" fill="#a3b1cc">Logs viram risco medido, não planilha esquecida.</text>
+      <text x="64" y="206" class="fade d3" font-size="22" fill="#a3b1cc">Monitoramento de segurança e gestão de risco cibernético.</text>
       <g class="fade d4 m" font-size="13" fill="#a3b1cc">
         <rect x="64" y="240" width="122" height="30" rx="15" fill="#121b30" stroke="#24304a"/>
         <text x="125" y="260" text-anchor="middle">14 detectores</text>
@@ -101,7 +101,7 @@
         <rect x="462" y="240" width="118" height="30" rx="15" fill="#121b30" stroke="#24304a"/>
         <text x="521" y="260" text-anchor="middle">MITRE ATT&amp;CK</text>
       </g>
-      <text x="64" y="316" class="m fade d4" font-size="14" fill="#6f7d99">$ logaudit --sample  →  risco global <tspan fill="#dc3c3d">◆ Crítico 100/100</tspan> · 15 achados<tspan class="blink" fill="#36e0c8"> ▌</tspan></text>
+      <text x="64" y="316" class="m fade d4" font-size="14" fill="#6f7d99">$ logaudit --sample  →  risco global <tspan fill="#dc3c3d">Crítico 100/100</tspan> · 15 achados<tspan class="blink" fill="#36e0c8"> ▌</tspan></text>
     </g>
   </g>
   <rect x="0.5" y="0.5" width="1199" height="379" rx="22" fill="none" stroke="#24304a"/>
