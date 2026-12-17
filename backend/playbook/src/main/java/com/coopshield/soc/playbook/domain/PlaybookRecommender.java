@@ -43,11 +43,11 @@ public final class PlaybookRecommender {
 
     private static String rationale(List<String> matched, int hints) {
         String coverage = matched.isEmpty()
-                ? "Nao cobre diretamente as regras acionadas"
+                ? "Não cobre diretamente as regras acionadas"
                 : "Cobre " + matched.size() + " regra(s) acionada(s): " + String.join(", ", matched);
         String hinted = hints == 0
-                ? "nenhuma regra de deteccao o indica como playbook padrao"
-                : "indicado como playbook padrao por " + hints + " alerta(s)";
+                ? "nenhuma regra de detecção o indica como playbook padrão"
+                : "indicado como playbook padrão por " + hints + " alerta(s)";
         return coverage + "; " + hinted + ".";
     }
 }

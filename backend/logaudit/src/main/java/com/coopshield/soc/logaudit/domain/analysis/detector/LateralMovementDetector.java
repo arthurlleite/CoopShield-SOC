@@ -46,24 +46,24 @@ public final class LateralMovementDetector implements Detector {
             List<String> targets = window.stream().map(LogRecord::destinationIp).distinct().sorted().toList();
             long allowed = window.stream().filter(r -> AnalysisContext.CONNECTION_ALLOWED.equals(r.action())).count();
             findings.add(FindingBuilder.of(ID)
-                    .title("Movimentacao lateral a partir de " + context.describeIp(ip))
-                    .category("Movimentacao lateral")
+                    .title("Movimentação lateral a partir de " + context.describeIp(ip))
+                    .category("Movimentação lateral")
                     .description("O host " + context.describeIp(ip)
-                            + (context.isVpnClient(ip) ? " (cliente VPN)" : "") + " tentou administracao remota em "
-                            + targets.size() + " hosts internos em ate "
+                            + (context.isVpnClient(ip) ? " (cliente VPN)" : "") + " tentou administração remota em "
+                            + targets.size() + " hosts internos em até "
                             + context.settings().lateralWindow().toMinutes() + " min: "
                             + targets.stream().map(context::describeIp).collect(Collectors.joining(", ")) + ". "
-                            + allowed + " de " + window.size() + " conexoes foram permitidas.")
+                            + allowed + " de " + window.size() + " conexões foram permitidas.")
                     .likelihood(4)
                     .impact(context.impactOf(targets, 4))
                     .mitre("T1021.002 Remote Services: SMB/Windows Admin Shares", "Lateral Movement")
-                    .killChain("Acoes no objetivo (Actions on Objectives)")
-                    .iso("A.8.22 Segregacao de redes", "A.8.20 Seguranca de redes",
+                    .killChain("Ações no objetivo (Actions on Objectives)")
+                    .iso("A.8.22 Segregação de redes", "A.8.20 Segurança de redes",
                             "A.8.16 Atividades de monitoramento")
                     .nist("DE.CM-01", "PR.IR-01", "RS.MI-01")
-                    .recommendation("Isolar o host de origem, bloquear SMB/RDP entre estacoes (microsegmentacao), "
-                            + "restringir administracao remota a jump servers e investigar a conta em uso.")
-                    .falsePositives("Ferramenta de inventario/antivirus corporativo varrendo compartilhamentos a "
+                    .recommendation("Isolar o host de origem, bloquear SMB/RDP entre estações (microssegmentação), "
+                            + "restringir administração remota a jump servers e investigar a conta em uso.")
+                    .falsePositives("Ferramenta de inventário/antivirus corporativo varrendo compartilhamentos a "
                             + "partir de servidor conhecido.")
                     .evidence(window)
                     .build());

@@ -1,29 +1,29 @@
-# Auditoria de logs - conjunto sintetico 2026-12-10
+# Auditoria de logs - conjunto sintético 2026-12-10
 
-> Relatorio gerado automaticamente pelo CoopShield SOC. Dados sinteticos - ambiente educacional.
+> Relatório gerado automaticamente pelo CoopShield SOC. Dados sintéticos - ambiente educacional.
 
 | Campo | Valor |
 |---|---|
-| ID do relatorio | `3440e6ef-adf2-4238-a5b5-1f83ee953aac` |
+| ID do relatório | `168dac20-5881-4157-bb6b-4831d919fd53` |
 | Gerado em | 11/12/2026 06:00:00 (America/Sao_Paulo) |
 | Gerado por | coopshield-cli (gatilho: CLI) |
-| Periodo | 10/12/2026 00:06:00 a 10/12/2026 23:18:00 |
-| Volume | 444 linhas, 410 eventos, 2 ilegiveis, 32 ativos no inventario |
-| **Risco global** | **CRITICO (100/100)** |
+| Período | 10/12/2026 00:06:00 a 10/12/2026 23:18:00 |
+| Volume | 444 linhas, 410 eventos, 2 ilegíveis, 32 ativos no inventário |
+| **Risco global** | **CRÍTICO (100/100)** |
 
-## 1. Sumario executivo
+## 1. Sumário executivo
 
-Foram auditadas 5 fontes de log (444 linhas, 410 eventos normalizados) do periodo 10/12/2026 00:06 a 10/12/2026 23:18 (America/Sao_Paulo), confrontadas com um inventario de 32 ativos.
+Foram auditadas 5 fontes de log (444 linhas, 410 eventos normalizados) do período 10/12/2026 00:06 a 10/12/2026 23:18 (America/Sao_Paulo), confrontadas com um inventário de 32 ativos.
 
-Nivel de risco global: CRITICO (100/100). Foram identificados 15 achados: 6 criticos, 8 altos, 0 medios e 1 baixos.
+Nível de risco global: CRÍTICO (100/100). Foram identificados 15 achados: 6 críticos, 8 altos, 0 médios e 1 baixos.
 
-Principais riscos: F-01 - Possivel exfiltracao de dados: 2.29 GB para 203.0.113.66 (Critico); F-02 - Falha de segregacao: VLAN nao confiavel alcanca a rede interna (Critico); F-03 - Conta provavelmente comprometida por forca bruta: fernanda.lima (Critico).
+Principais riscos: F-01 - Possível exfiltração de dados: 2.29 GB para 203.0.113.66 (Crítico); F-02 - Falha de segregação: VLAN não confiável alcança a rede interna (Crítico); F-03 - Conta provavelmente comprometida por força bruta: fernanda.lima (Crítico).
 
-Os achados cobrem 6 fases da Cyber Kill Chain (Acoes no objetivo (Actions on Objectives), Entrega (Delivery), Exploracao (Exploitation), Instalacao (Installation), Reconhecimento (Reconnaissance), Transversal (monitoramento)), o que sugere uma intrusao encadeada e nao eventos isolados: recomenda-se tratar o conjunto como incidente de seguranca.
+Os achados cobrem 6 fases da Cyber Kill Chain (Ações no objetivo (Actions on Objectives), Entrega (Delivery), Exploração (Exploitation), Instalação (Installation), Reconhecimento (Reconnaissance), Transversal (monitoramento)), o que sugere uma intrusão encadeada e não eventos isolados: recomenda-se tratar o conjunto como incidente de segurança.
 
-7 de 10 indicadores-chave de risco (KRIs) estao em vermelho. O plano de acao anexo traz 15 itens 5W2H com prazos derivados do nivel de risco (critico 24h, alto 7 dias, medio 30 dias, baixo 90 dias).
+7 de 10 indicadores-chave de risco (KRIs) estão em vermelho. O plano de ação anexo traz 15 itens 5W2H com prazos derivados do nível de risco (crítico 24h, alto 7 dias, médio 30 dias, baixo 90 dias).
 
-Distribuicao por categoria: Vazamento de dados (1), Seguranca de rede e perimetro (3), Credenciais e acesso (5), Movimentacao lateral (1), Gestao de identidades e privilegios (1), Integridade de logs (2), Gestao de ativos (1), Reconhecimento e descoberta (1).
+Distribuição por categoria: Vazamento de dados (1), Segurança de rede e perímetro (3), Credenciais e acesso (5), Movimentação lateral (1), Gestão de identidades e privilégios (1), Integridade de logs (2), Gestão de ativos (1), Reconhecimento e descoberta (1).
 
 ## 2. Escopo e fontes
 
@@ -33,22 +33,22 @@ Distribuicao por categoria: Vazamento de dados (1), Seguranca de rede e perimetr
 | dhcp.log | ISC dhcpd (syslog) | 46 | 46 | 0 |
 | auth.jsonl | ECS JSON Lines | 79 | 79 | 0 |
 | netflow.jsonl | ECS JSON Lines | 123 | 123 | 0 |
-| asset-inventory.csv | Inventario de ativos (CSV) | 32 | 32 | 0 |
+| asset-inventory.csv | Inventário de ativos (CSV) | 32 | 32 | 0 |
 
 ## 3. Indicadores-chave de risco (KRIs)
 
 | KRI | Indicador | Valor | Limites (ambar/vermelho) | Status | Controle |
 |---|---|---:|---|---|---|
-| KRI-01 | Taxa de falhas de autenticacao<br><sub>25 falhas em 53 tentativas de login</sub> | 47.17 % | >= 5 / 15 | Vermelho | A.8.5 Autenticacao segura |
-| KRI-02 | Contas sob ataque de credenciais<br><sub>Contas alvo de forca bruta ou password spraying</sub> | 11 contas | >= 1 / 5 | Vermelho | A.5.17 Informacoes de autenticacao |
-| KRI-03 | Contas com indicio de comprometimento<br><sub>Forca bruta seguida de sucesso ou viagem impossivel</sub> | 2 contas | >= 1 / 1 | Vermelho | A.5.17 Informacoes de autenticacao |
-| KRI-04 | Servicos administrativos expostos a internet<br><sub>RDP/SSH/SMB/WinRM aceitos a partir de IP externo</sub> | 1 servicos | >= 1 / 1 | Vermelho | A.8.20 Seguranca de redes |
-| KRI-05 | Cobertura do inventario de ativos<br><sub>3 de 25 MACs observados fora do inventario</sub> | 88 % | <= 98 / 90 | Vermelho | A.5.9 Inventario de ativos |
-| KRI-06 | Logins fora do horario comercial<br><sub>Logins bem-sucedidos fora do expediente ou em fim de semana</sub> | 3 logins | >= 3 / 10 | Ambar | A.8.16 Atividades de monitoramento |
-| KRI-07 | Volume suspeito enviado para fora<br><sub>Soma dos fluxos classificados como possivel exfiltracao</sub> | 2.29 GB | >= 0.50 / 1 | Vermelho | A.8.12 Prevencao de vazamento de dados |
-| KRI-08 | Trafego bloqueado no firewall<br><sub>44 de 162 conexoes registradas</sub> | 27.16 % | >= 20 / 40 | Ambar | A.8.20 Seguranca de redes |
+| KRI-01 | Taxa de falhas de autenticação<br><sub>25 falhas em 53 tentativas de login</sub> | 47.17 % | >= 5 / 15 | Vermelho | A.8.5 Autenticação segura |
+| KRI-02 | Contas sob ataque de credenciais<br><sub>Contas alvo de força bruta ou password spraying</sub> | 11 contas | >= 1 / 5 | Vermelho | A.5.17 Informações de autenticação |
+| KRI-03 | Contas com indício de comprometimento<br><sub>Força bruta seguida de sucesso ou viagem impossível</sub> | 2 contas | >= 1 / 1 | Vermelho | A.5.17 Informações de autenticação |
+| KRI-04 | Serviços administrativos expostos a internet<br><sub>RDP/SSH/SMB/WinRM aceitos a partir de IP externo</sub> | 1 serviços | >= 1 / 1 | Vermelho | A.8.20 Segurança de redes |
+| KRI-05 | Cobertura do inventário de ativos<br><sub>3 de 25 MACs observados fora do inventário</sub> | 88 % | <= 98 / 90 | Vermelho | A.5.9 Inventário de ativos |
+| KRI-06 | Logins fora do horário comercial<br><sub>Logins bem-sucedidos fora do expediente ou em fim de semana</sub> | 3 logins | >= 3 / 10 | Ambar | A.8.16 Atividades de monitoramento |
+| KRI-07 | Volume suspeito enviado para fora<br><sub>Soma dos fluxos classificados como possível exfiltração</sub> | 2.29 GB | >= 0.50 / 1 | Vermelho | A.8.12 Prevenção de vazamento de dados |
+| KRI-08 | Tráfego bloqueado no firewall<br><sub>44 de 162 conexões registradas</sub> | 27.16 % | >= 20 / 40 | Ambar | A.8.20 Segurança de redes |
 | KRI-09 | Integridade da coleta de logs<br><sub>442 de 444 linhas interpretadas</sub> | 99.55 % | <= 99.50 / 97 | Verde | A.8.15 Registro de logs |
-| KRI-10 | Achados de risco alto ou critico<br><sub>Achados que exigem tratamento em ate 7 dias</sub> | 14 achados | >= 1 / 3 | Vermelho | A.5.7 Inteligencia de ameacas / A.5.24 Gestao de incidentes |
+| KRI-10 | Achados de risco alto ou crítico<br><sub>Achados que exigem tratamento em até 7 dias</sub> | 14 achados | >= 1 / 3 | Vermelho | A.5.7 Inteligência de ameaças / A.5.24 Gestão de incidentes |
 
 ## 4. Matriz de risco (probabilidade x impacto)
 
@@ -62,30 +62,30 @@ Distribuicao por categoria: Vazamento de dados (1), Seguranca de rede e perimetr
 
 ## 5. Achados
 
-### F-01 - Possivel exfiltracao de dados: 2.29 GB para 203.0.113.66
+### F-01 - Possível exfiltração de dados: 2.29 GB para 203.0.113.66
 
 | | |
 |---|---|
-| Nivel | **Critico** (P5 x I5 = 25/25) |
+| Nível | **Crítico** (P5 x I5 = 25/25) |
 | Categoria | Vazamento de dados |
 | MITRE ATT&CK | T1048 Exfiltration Over Alternative Protocol - Exfiltration |
-| Cyber Kill Chain | Acoes no objetivo (Actions on Objectives) |
-| ISO/IEC 27001:2022 | A.8.12 Prevencao de vazamento de dados; A.5.14 Transferencia de informacoes; A.5.24 Planejamento da gestao de incidentes |
+| Cyber Kill Chain | Ações no objetivo (Actions on Objectives) |
+| ISO/IEC 27001:2022 | A.8.12 Prevenção de vazamento de dados; A.5.14 Transferência de informações; A.5.24 Planejamento da gestão de incidentes |
 | NIST CSF 2.0 | DE.CM-01, PR.DS-02, RS.CO-02 |
-| Usuarios | - |
+| Usuários | - |
 | IPs | 10.10.10.20, 203.0.113.66 |
 | Ativos / MACs | - |
 | Janela | 10/12/2026 03:13:00 a 10/12/2026 03:35:00 |
 
-O host 10.10.10.20 (FS-FIN-01) enviou 2.29 GB em 12 fluxo(s) para o destino externo 203.0.113.66 (Amsterdam (VPS/hosting)/NL), fora do horario comercial. Limite configurado: 500.0 MB. Havendo dado pessoal, avaliar comunicacao a ANPD (LGPD art. 48) e ao regulador.
+O host 10.10.10.20 (FS-FIN-01) enviou 2.29 GB em 12 fluxo(s) para o destino externo 203.0.113.66 (Amsterdam (VPS/hosting)/NL), fora do horário comercial. Limite configurado: 500.0 MB. Havendo dado pessoal, avaliar comunicação a ANPD (LGPD art. 48) e ao regulador.
 
-**Recomendacao:** Bloquear o destino, preservar evidencias, acionar o plano de resposta a incidentes, implantar DLP/egress filtering e alertas de volume por host.
+**Recomendação:** Bloquear o destino, preservar evidências, acionar o plano de resposta a incidentes, implantar DLP/egress filtering e alertas de volume por host.
 
-**Possiveis falsos positivos:** Backup em nuvem ou replicacao legitima para provedor contratado - manter lista de destinos autorizados.
+**Possíveis falsos positivos:** Backup em nuvem ou replicação legítima para provedor contratado - manter lista de destinos autorizados.
 
-<details><summary>Evidencias (12 de 12)</summary>
+<details><summary>Evidências (12 de 12)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `netflow.jsonl:1` | 10/12/2026 03:13:00 | `network-flow src=10.10.10.20:47541 dst=203.0.113.66:443 proto=TCP vlan=10 bytes=196596766 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
 | `netflow.jsonl:2` | 10/12/2026 03:15:00 | `network-flow src=10.10.10.20:33401 dst=203.0.113.66:443 proto=TCP vlan=10 bytes=217432129 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
@@ -102,30 +102,30 @@ O host 10.10.10.20 (FS-FIN-01) enviou 2.29 GB em 12 fluxo(s) para o destino exte
 
 </details>
 
-### F-02 - Falha de segregacao: VLAN nao confiavel alcanca a rede interna
+### F-02 - Falha de segregação: VLAN não confiável alcança a rede interna
 
 | | |
 |---|---|
-| Nivel | **Critico** (P4 x I5 = 20/25) |
-| Categoria | Seguranca de rede e perimetro |
+| Nível | **Crítico** (P4 x I5 = 20/25) |
+| Categoria | Segurança de rede e perímetro |
 | MITRE ATT&CK | T1599 Network Boundary Bridging - Defense Evasion |
 | Cyber Kill Chain | Entrega (Delivery) |
-| ISO/IEC 27001:2022 | A.8.22 Segregacao de redes; A.8.20 Seguranca de redes; A.8.21 Seguranca dos servicos de rede |
+| ISO/IEC 27001:2022 | A.8.22 Segregação de redes; A.8.20 Segurança de redes; A.8.21 Segurança dos serviços de rede |
 | NIST CSF 2.0 | PR.IR-01, PR.PS-01 |
-| Usuarios | - |
+| Usuários | - |
 | IPs | 10.10.10.10, 10.10.10.20, 10.10.99.23 |
 | Ativos / MACs | 02:99:00:00:0b:ad |
 | Janela | 10/12/2026 01:58:00 a 10/12/2026 01:59:00 |
 
-3 conexao(oes) permitida(s) a partir da(s) VLAN(s) [99] para 10.10.10.20 (FS-FIN-01):445, 10.10.10.10 (DC-01):445. A rede de convidados nunca deveria alcancar servidores internos.
+3 conexão(oes) permitida(s) a partir da(s) VLAN(s) [99] para 10.10.10.20 (FS-FIN-01):445, 10.10.10.10 (DC-01):445. A rede de convidados nunca deveria alcancar servidores internos.
 
-**Recomendacao:** Corrigir a ACL inter-VLAN (negar por padrao a partir da VLAN de convidados), revisar regras com auditoria de firewall e validar com teste de segmentacao.
+**Recomendação:** Corrigir a ACL inter-VLAN (negar por padrão a partir da VLAN de convidados), revisar regras com auditoria de firewall e validar com teste de segmentação.
 
-**Possiveis falsos positivos:** Servico explicitamente publicado para convidados (ex.: portal captive) - deve estar documentado.
+**Possíveis falsos positivos:** Serviço explicitamente publicado para convidados (ex.: portal captive) - deve estar documentado.
 
-<details><summary>Evidencias (3 de 3)</summary>
+<details><summary>Evidências (3 de 3)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `firewall.log:7` | 10/12/2026 01:58:00 | `connection-allowed src=10.10.99.23:38835 mac=02:99:00:00:0b:ad dst=10.10.10.20:445 proto=TCP vlan=99 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
 | `firewall.log:8` | 10/12/2026 01:58:20 | `connection-allowed src=10.10.99.23:44724 mac=02:99:00:00:0b:ad dst=10.10.10.20:445 proto=TCP vlan=99 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
@@ -133,30 +133,30 @@ O host 10.10.10.20 (FS-FIN-01) enviou 2.29 GB em 12 fluxo(s) para o destino exte
 
 </details>
 
-### F-03 - Conta provavelmente comprometida por forca bruta: fernanda.lima
+### F-03 - Conta provavelmente comprometida por força bruta: fernanda.lima
 
 | | |
 |---|---|
-| Nivel | **Critico** (P5 x I4 = 20/25) |
+| Nível | **Crítico** (P5 x I4 = 20/25) |
 | Categoria | Credenciais e acesso |
 | MITRE ATT&CK | T1110.001 Password Guessing + T1078 Valid Accounts - Credential Access |
-| Cyber Kill Chain | Exploracao (Exploitation) |
-| ISO/IEC 27001:2022 | A.5.17 Informacoes de autenticacao; A.8.5 Autenticacao segura; A.8.16 Atividades de monitoramento |
+| Cyber Kill Chain | Exploração (Exploitation) |
+| ISO/IEC 27001:2022 | A.5.17 Informações de autenticação; A.8.5 Autenticação segura; A.8.16 Atividades de monitoramento |
 | NIST CSF 2.0 | PR.AA-03, DE.CM-01, RS.MI-01 |
-| Usuarios | fernanda.lima |
+| Usuários | fernanda.lima |
 | IPs | 172.16.50.5, 203.0.113.66 |
 | Ativos / MACs | 02:77:aa:00:66:01, DESKTOP-K3V9QX |
 | Janela | 10/12/2026 02:27:00 a 10/12/2026 02:31:40 |
 
-14 falhas de autenticacao da conta 'fernanda.lima' em 3 min, a partir de 203.0.113.66. Em seguida houve LOGIN BEM-SUCEDIDO a partir de 203.0.113.66 (Amsterdam (VPS/hosting)/NL): a conta deve ser tratada como comprometida.
+14 falhas de autenticação da conta 'fernanda.lima' em 3 min, a partir de 203.0.113.66. Em seguida houve LOGIN BEM-SUCEDIDO a partir de 203.0.113.66 (Amsterdam (VPS/hosting)/NL): a conta deve ser tratada como comprometida.
 
-**Recomendacao:** Revogar sessoes ativas, redefinir a senha, exigir MFA resistente a phishing (FIDO2) e investigar todas as acoes da conta apos o login suspeito.
+**Recomendação:** Revogar sessões ativas, redefinir a senha, exigir MFA resistente a phishing (FIDO2) e investigar todas as ações da conta após o login suspeito.
 
-**Possiveis falsos positivos:** Usuario que esqueceu a senha apos troca recente; aplicativo com senha antiga em cache tentando reconectar.
+**Possíveis falsos positivos:** Usuário que esqueceu a senha após troca recente; aplicativo com senha antiga em cache tentando reconectar.
 
-<details><summary>Evidencias (15 de 15)</summary>
+<details><summary>Evidências (15 de 15)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `auth.jsonl:11` | 10/12/2026 02:27:00 | `user-login user=fernanda.lima src=203.0.113.66:64379 mac=02:77:aa:00:66:01 dst=172.16.50.5:443 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=FAILURE` |
 | `auth.jsonl:12` | 10/12/2026 02:27:17 | `user-login user=fernanda.lima src=203.0.113.66:48013 mac=02:77:aa:00:66:01 dst=172.16.50.5:443 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=FAILURE` |
@@ -176,30 +176,30 @@ O host 10.10.10.20 (FS-FIN-01) enviou 2.29 GB em 12 fluxo(s) para o destino exte
 
 </details>
 
-### F-04 - Movimentacao lateral a partir de 10.10.200.14
+### F-04 - Movimentação lateral a partir de 10.10.200.14
 
 | | |
 |---|---|
-| Nivel | **Critico** (P4 x I5 = 20/25) |
-| Categoria | Movimentacao lateral |
+| Nível | **Crítico** (P4 x I5 = 20/25) |
+| Categoria | Movimentação lateral |
 | MITRE ATT&CK | T1021.002 Remote Services: SMB/Windows Admin Shares - Lateral Movement |
-| Cyber Kill Chain | Acoes no objetivo (Actions on Objectives) |
-| ISO/IEC 27001:2022 | A.8.22 Segregacao de redes; A.8.20 Seguranca de redes; A.8.16 Atividades de monitoramento |
+| Cyber Kill Chain | Ações no objetivo (Actions on Objectives) |
+| ISO/IEC 27001:2022 | A.8.22 Segregação de redes; A.8.20 Segurança de redes; A.8.16 Atividades de monitoramento |
 | NIST CSF 2.0 | DE.CM-01, PR.IR-01, RS.MI-01 |
-| Usuarios | - |
+| Usuários | - |
 | IPs | 10.10.10.10, 10.10.10.20, 10.10.10.30, 10.10.10.40, 10.10.10.50, 10.10.200.14, 10.10.30.11, 10.10.30.12 |
 | Ativos / MACs | 02:1a:2b:32:00:05 |
 | Janela | 10/12/2026 02:38:00 a 10/12/2026 02:43:00 |
 
-O host 10.10.200.14 (cliente VPN) tentou administracao remota em 7 hosts internos em ate 30 min: 10.10.10.10 (DC-01), 10.10.10.20 (FS-FIN-01), 10.10.10.30 (APP-CORE-01), 10.10.10.40 (DB-CORE-01), 10.10.10.50 (BKP-01), 10.10.30.11 (WS-FIN-001), 10.10.30.12 (WS-FIN-002). 5 de 7 conexoes foram permitidas.
+O host 10.10.200.14 (cliente VPN) tentou administração remota em 7 hosts internos em até 30 min: 10.10.10.10 (DC-01), 10.10.10.20 (FS-FIN-01), 10.10.10.30 (APP-CORE-01), 10.10.10.40 (DB-CORE-01), 10.10.10.50 (BKP-01), 10.10.30.11 (WS-FIN-001), 10.10.30.12 (WS-FIN-002). 5 de 7 conexões foram permitidas.
 
-**Recomendacao:** Isolar o host de origem, bloquear SMB/RDP entre estacoes (microsegmentacao), restringir administracao remota a jump servers e investigar a conta em uso.
+**Recomendação:** Isolar o host de origem, bloquear SMB/RDP entre estações (microssegmentação), restringir administração remota a jump servers e investigar a conta em uso.
 
-**Possiveis falsos positivos:** Ferramenta de inventario/antivirus corporativo varrendo compartilhamentos a partir de servidor conhecido.
+**Possíveis falsos positivos:** Ferramenta de inventário/antivirus corporativo varrendo compartilhamentos a partir de servidor conhecido.
 
-<details><summary>Evidencias (7 de 7)</summary>
+<details><summary>Evidências (7 de 7)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `firewall.log:34` | 10/12/2026 02:38:00 | `connection-allowed src=10.10.200.14:40427 mac=02:1a:2b:32:00:05 dst=10.10.10.10:445 proto=TCP vlan=200 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
 | `firewall.log:35` | 10/12/2026 02:38:50 | `connection-allowed src=10.10.200.14:39744 mac=02:1a:2b:32:00:05 dst=10.10.10.20:445 proto=TCP vlan=200 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
@@ -211,88 +211,88 @@ O host 10.10.200.14 (cliente VPN) tentou administracao remota em 7 hosts interno
 
 </details>
 
-### F-05 - Escalonamento de privilegio suspeito
+### F-05 - Escalonamento de privilégio suspeito
 
 | | |
 |---|---|
-| Nivel | **Critico** (P4 x I5 = 20/25) |
-| Categoria | Gestao de identidades e privilegios |
+| Nível | **Crítico** (P4 x I5 = 20/25) |
+| Categoria | Gestão de identidades e privilégios |
 | MITRE ATT&CK | T1098 Account Manipulation - Persistence / Privilege Escalation |
-| Cyber Kill Chain | Instalacao (Installation) |
-| ISO/IEC 27001:2022 | A.8.2 Direitos de acesso privilegiado; A.5.18 Direitos de acesso; A.8.32 Gestao de mudancas |
+| Cyber Kill Chain | Instalação (Installation) |
+| ISO/IEC 27001:2022 | A.8.2 Direitos de acesso privilegiado; A.5.18 Direitos de acesso; A.8.32 Gestão de mudancas |
 | NIST CSF 2.0 | PR.AA-05, DE.CM-03 |
-| Usuarios | fernanda.lima, svc-backup |
+| Usuários | fernanda.lima, svc-backup |
 | IPs | 10.10.200.14 |
 | Ativos / MACs | - |
 | Janela | 10/12/2026 02:55:00 a 10/12/2026 02:55:00 |
 
-1 alteracao(oes) de privilegio/conta: svc-backup -> fernanda.lima (privilege-grant: Usuario adicionado ao grupo 'Domain Admins' (EventID 4728)). Ao menos uma foi feita por conta de servico ou fora do horario, sem evidencia de mudanca aprovada.
+1 alteração(oes) de privilégio/conta: svc-backup -> fernanda.lima (privilege-grant: Usuário adicionado ao grupo 'Domain Admins' (EventID 4728)). Ao menos uma foi feita por conta de serviço ou fora do horário, sem evidência de mudança aprovada.
 
-**Recomendacao:** Reverter concessoes sem chamado aprovado, exigir fluxo de aprovacao (IGA/PAM) para grupos privilegiados, impedir login interativo de contas de servico e fazer recertificacao periodica de acessos.
+**Recomendação:** Reverter concessões sem chamado aprovado, exigir fluxo de aprovação (IGA/PAM) para grupos privilegiados, impedir login interativo de contas de serviço e fazer recertificação periódica de acessos.
 
-**Possiveis falsos positivos:** Concessao legitima vinculada a GMUD/chamado aprovado.
+**Possíveis falsos positivos:** Concessão legítima vinculada a GMUD/chamado aprovado.
 
-<details><summary>Evidencias (1 de 1)</summary>
+<details><summary>Evidências (1 de 1)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `auth.jsonl:27` | 10/12/2026 02:55:00 | `privilege-grant user=svc-backup target=fernanda.lima src=10.10.200.14:60339 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
 
 </details>
 
-### F-06 - Limpeza/desativacao de trilha de auditoria
+### F-06 - Limpeza/desativação de trilha de auditoria
 
 | | |
 |---|---|
-| Nivel | **Critico** (P5 x I4 = 20/25) |
+| Nível | **Crítico** (P5 x I4 = 20/25) |
 | Categoria | Integridade de logs |
 | MITRE ATT&CK | T1070.001 Indicator Removal: Clear Windows Event Logs - Defense Evasion |
-| Cyber Kill Chain | Acoes no objetivo (Actions on Objectives) |
-| ISO/IEC 27001:2022 | A.8.15 Registro de logs; A.8.16 Atividades de monitoramento; A.5.28 Coleta de evidencias |
+| Cyber Kill Chain | Ações no objetivo (Actions on Objectives) |
+| ISO/IEC 27001:2022 | A.8.15 Registro de logs; A.8.16 Atividades de monitoramento; A.5.28 Coleta de evidências |
 | NIST CSF 2.0 | PR.PS-04, DE.CM-09 |
-| Usuarios | svc-backup |
+| Usuários | svc-backup |
 | IPs | 10.10.200.14 |
 | Ativos / MACs | - |
 | Janela | 10/12/2026 03:50:00 a 10/12/2026 03:50:00 |
 
-1 evento(s) de limpeza ou desativacao de logs, o primeiro por 'svc-backup' em dc-01. Apagar a trilha de auditoria e tipico da fase final de um ataque.
+1 evento(s) de limpeza ou desativação de logs, o primeiro por 'svc-backup' em dc-01. Apagar a trilha de auditoria e típico da fase final de um ataque.
 
-**Recomendacao:** Enviar logs em tempo real para repositorio imutavel (WORM/SIEM), restringir o direito de limpar logs, preservar evidencias e abrir incidente.
+**Recomendação:** Enviar logs em tempo real para repositório imutável (WORM/SIEM), restringir o direito de limpar logs, preservar evidências e abrir incidente.
 
-**Possiveis falsos positivos:** Rotacao de logs automatizada mal configurada (confirmar origem da acao).
+**Possíveis falsos positivos:** Rotação de logs automatizada mal configurada (confirmar origem da ação).
 
-<details><summary>Evidencias (1 de 1)</summary>
+<details><summary>Evidências (1 de 1)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `auth.jsonl:28` | 10/12/2026 03:50:00 | `audit-log-cleared user=svc-backup src=10.10.200.14:49312 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
 
 </details>
 
-### F-07 - Dispositivos nao inventariados na rede (3)
+### F-07 - Dispositivos não inventariados na rede (3)
 
 | | |
 |---|---|
-| Nivel | **Alto** (P4 x I4 = 16/25) |
-| Categoria | Gestao de ativos |
+| Nível | **Alto** (P4 x I4 = 16/25) |
+| Categoria | Gestão de ativos |
 | MITRE ATT&CK | T1200 Hardware Additions - Initial Access |
 | Cyber Kill Chain | Entrega (Delivery) |
-| ISO/IEC 27001:2022 | A.5.9 Inventario de informacoes e outros ativos associados; A.8.1 Dispositivos endpoint do usuario; A.8.20 Seguranca de redes |
+| ISO/IEC 27001:2022 | A.5.9 Inventário de informações e outros ativos associados; A.8.1 Dispositivos endpoint do usuário; A.8.20 Segurança de redes |
 | NIST CSF 2.0 | ID.AM-01, DE.CM-01 |
-| Usuarios | aline.rocha, bruno.alves, camila.ribeiro, diego.martins, elisa.carvalho, fernanda.lima, joao.pereira, marcos.vieira, natalia.moura, otavio.ramos, rafael.dias, roberto.nogueira |
+| Usuários | aline.rocha, bruno.alves, camila.ribeiro, diego.martins, elisa.carvalho, fernanda.lima, joao.pereira, marcos.vieira, natalia.moura, otavio.ramos, rafael.dias, roberto.nogueira |
 | IPs | 10.10.10.10, 10.10.10.20, 10.10.10.40, 10.10.30.15, 10.10.99.23, 172.16.50.5, 192.0.2.44, 203.0.113.66 |
 | Ativos / MACs | 02:55:10:00:00:44, 02:77:aa:00:66:01, 02:99:00:00:0b:ad, DESKTOP-7Q2K9LM, DESKTOP-K3V9QX, NB-ROB-PESSOAL |
 | Janela | 10/12/2026 01:52:00 a 10/12/2026 09:40:01 |
 
-3 endereco(s) MAC sem registro no inventario: 02:55:10:00:00:44 (NB-ROB-PESSOAL, IP 192.0.2.44); 02:77:aa:00:66:01 (DESKTOP-K3V9QX, IP 203.0.113.66); 02:99:00:00:0b:ad (DESKTOP-7Q2K9LM, IP 10.10.99.23/10.10.30.15, VLAN 99/30). Ao menos um deles AUTENTICOU com sucesso em conta corporativa.
+3 endereço(s) MAC sem registro no inventário: 02:55:10:00:00:44 (NB-ROB-PESSOAL, IP 192.0.2.44); 02:77:aa:00:66:01 (DESKTOP-K3V9QX, IP 203.0.113.66); 02:99:00:00:0b:ad (DESKTOP-7Q2K9LM, IP 10.10.99.23/10.10.30.15, VLAN 99/30). Ao menos um deles AUTENTICOU com sucesso em conta corporativa.
 
-**Recomendacao:** Implantar NAC/802.1X para bloquear dispositivos nao registrados, conciliar o inventario (CMDB) com o DHCP semanalmente e verificar fisicamente os dispositivos.
+**Recomendação:** Implantar NAC/802.1X para bloquear dispositivos não registrados, conciliar o inventário (CMDB) com o DHCP semanalmente e verificar fisicamente os dispositivos.
 
-**Possiveis falsos positivos:** Equipamento novo ainda nao cadastrado; MAC aleatorio (privacidade) de celulares na rede de convidados.
+**Possíveis falsos positivos:** Equipamento novo ainda não cadastrado; MAC aleatório (privacidade) de celulares na rede de convidados.
 
-<details><summary>Evidencias (25 de 35)</summary>
+<details><summary>Evidências (25 de 35)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `dhcp.log:1` | 10/12/2026 01:52:00 | `dhcp-discover mac=02:99:00:00:0b:ad vlan=99 outcome=UNKNOWN` |
 | `dhcp.log:2` | 10/12/2026 01:52:01 | `dhcp-ack src=10.10.99.23 mac=02:99:00:00:0b:ad vlan=99 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
@@ -322,30 +322,30 @@ O host 10.10.200.14 (cliente VPN) tentou administracao remota em 7 hosts interno
 
 </details>
 
-### F-08 - Servico RDP exposto a internet em 172.16.50.20 (JUMP-RDP-01)
+### F-08 - Serviço RDP exposto a internet em 172.16.50.20 (JUMP-RDP-01)
 
 | | |
 |---|---|
-| Nivel | **Alto** (P4 x I4 = 16/25) |
-| Categoria | Seguranca de rede e perimetro |
+| Nível | **Alto** (P4 x I4 = 16/25) |
+| Categoria | Segurança de rede e perímetro |
 | MITRE ATT&CK | T1133 External Remote Services - Initial Access |
 | Cyber Kill Chain | Entrega (Delivery) |
-| ISO/IEC 27001:2022 | A.8.20 Seguranca de redes; A.8.21 Seguranca dos servicos de rede; A.8.22 Segregacao de redes |
+| ISO/IEC 27001:2022 | A.8.20 Segurança de redes; A.8.21 Segurança dos serviços de rede; A.8.22 Segregação de redes |
 | NIST CSF 2.0 | PR.IR-01, PR.PS-01, ID.RA-01 |
-| Usuarios | - |
+| Usuários | - |
 | IPs | 172.16.50.20, 203.0.113.66 |
 | Ativos / MACs | 02:00:5e:00:00:01, 172.16.50.20:3389 |
 | Janela | 10/12/2026 02:11:24 a 10/12/2026 02:15:15 |
 
-6 conexoes TCP aceitas de 1 origem(ns) externa(s) para 172.16.50.20 (JUMP-RDP-01) porta 3389 (RDP). Servicos de administracao remota expostos sao um dos principais vetores de ransomware.
+6 conexões TCP aceitas de 1 origem(ns) externa(s) para 172.16.50.20 (JUMP-RDP-01) porta 3389 (RDP). Serviços de administração remota expostos são um dos principais vetores de ransomware.
 
-**Recomendacao:** Remover a regra de publicacao direta; acesso administrativo somente via VPN com MFA/ZTNA e bastion com PAM (gravacao de sessao). Recertificar regras de firewall periodicamente.
+**Recomendação:** Remover a regra de públicação direta; acesso administrativo somente via VPN com MFA/ZTNA e bastion com PAM (gravação de sessão). Recertificar regras de firewall periodicamente.
 
-**Possiveis falsos positivos:** Nenhum aceitavel para administracao remota direta pela internet.
+**Possíveis falsos positivos:** Nenhum aceitável para administração remota direta pela internet.
 
-<details><summary>Evidencias (6 de 6)</summary>
+<details><summary>Evidências (6 de 6)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `firewall.log:23` | 10/12/2026 02:11:24 | `connection-allowed src=203.0.113.66:49011 mac=02:00:5e:00:00:01 dst=172.16.50.20:3389 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=SUCCESS` |
 | `firewall.log:27` | 10/12/2026 02:12:00 | `connection-allowed src=203.0.113.66:35561 mac=02:00:5e:00:00:01 dst=172.16.50.20:3389 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=SUCCESS` |
@@ -356,60 +356,60 @@ O host 10.10.200.14 (cliente VPN) tentou administracao remota em 7 hosts interno
 
 </details>
 
-### F-09 - Viagem impossivel na conta fernanda.lima
+### F-09 - Viagem impossível na conta fernanda.lima
 
 | | |
 |---|---|
-| Nivel | **Alto** (P4 x I4 = 16/25) |
+| Nível | **Alto** (P4 x I4 = 16/25) |
 | Categoria | Credenciais e acesso |
 | MITRE ATT&CK | T1078 Valid Accounts - Initial Access |
-| Cyber Kill Chain | Exploracao (Exploitation) |
-| ISO/IEC 27001:2022 | A.8.16 Atividades de monitoramento; A.8.5 Autenticacao segura; A.5.17 Informacoes de autenticacao |
+| Cyber Kill Chain | Exploração (Exploitation) |
+| ISO/IEC 27001:2022 | A.8.16 Atividades de monitoramento; A.8.5 Autenticação segura; A.5.17 Informações de autenticação |
 | NIST CSF 2.0 | DE.AE-02, DE.CM-01, PR.AA-03 |
-| Usuarios | fernanda.lima |
+| Usuários | fernanda.lima |
 | IPs | 10.10.20.11, 172.16.50.5, 203.0.113.66 |
 | Ativos / MACs | 02:1a:2b:14:00:0b, 02:77:aa:00:66:01, DESKTOP-K3V9QX, WS-ATD-001 |
 | Janela | 10/12/2026 02:31:40 a 10/12/2026 08:24:34 |
 
-Login de 'fernanda.lima' em Amsterdam (VPS/hosting)/NL (203.0.113.66) e, 352 min depois, em Curitiba (sede - rede interna)/BR (10.10.20.11): 10118 km, o que exigiria 1720 km/h (limite 900 km/h). Indica credencial usada por terceiro ou sessao sequestrada.
+Login de 'fernanda.lima' em Amsterdam (VPS/hosting)/NL (203.0.113.66) e, 352 min depois, em Curitiba (sede - rede interna)/BR (10.10.20.11): 10118 km, o que exigiria 1720 km/h (limite 900 km/h). Indica credencial usada por terceiro ou sessão sequestrada.
 
-**Recomendacao:** Confirmar com o usuario por canal independente, revogar sessoes e tokens, redefinir credenciais e aplicar acesso condicional por geolocalizacao.
+**Recomendação:** Confirmar com o usuário por canal independente, revogar sessões e tokens, redefinir credenciais e aplicar acesso condicional por geolocalização.
 
-**Possiveis falsos positivos:** Uso de VPN pessoal/proxy, ou base GeoIP imprecisa para o provedor.
+**Possíveis falsos positivos:** Uso de VPN pessoal/proxy, ou base GeoIP imprecisa para o provedor.
 
-<details><summary>Evidencias (2 de 2)</summary>
+<details><summary>Evidências (2 de 2)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `auth.jsonl:25` | 10/12/2026 02:31:40 | `user-login user=fernanda.lima src=203.0.113.66:58268 mac=02:77:aa:00:66:01 dst=172.16.50.5:443 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=SUCCESS` |
 | `auth.jsonl:40` | 10/12/2026 08:24:34 | `user-login user=fernanda.lima src=10.10.20.11:56916 mac=02:1a:2b:14:00:0b geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
 
 </details>
 
-### F-10 - Viagem impossivel na conta roberto.nogueira
+### F-10 - Viagem impossível na conta roberto.nogueira
 
 | | |
 |---|---|
-| Nivel | **Alto** (P4 x I4 = 16/25) |
+| Nível | **Alto** (P4 x I4 = 16/25) |
 | Categoria | Credenciais e acesso |
 | MITRE ATT&CK | T1078 Valid Accounts - Initial Access |
-| Cyber Kill Chain | Exploracao (Exploitation) |
-| ISO/IEC 27001:2022 | A.8.16 Atividades de monitoramento; A.8.5 Autenticacao segura; A.5.17 Informacoes de autenticacao |
+| Cyber Kill Chain | Exploração (Exploitation) |
+| ISO/IEC 27001:2022 | A.8.16 Atividades de monitoramento; A.8.5 Autenticação segura; A.5.17 Informações de autenticação |
 | NIST CSF 2.0 | DE.AE-02, DE.CM-01, PR.AA-03 |
-| Usuarios | roberto.nogueira |
+| Usuários | roberto.nogueira |
 | IPs | 10.10.30.11, 172.16.50.5, 192.0.2.44 |
 | Ativos / MACs | 02:1a:2b:1e:00:0b, 02:55:10:00:00:44, NB-ROB-PESSOAL, WS-FIN-001 |
 | Janela | 10/12/2026 09:09:08 a 10/12/2026 09:40:01 |
 
-Login de 'roberto.nogueira' em Curitiba (sede - rede interna)/BR (10.10.30.11) e, 30 min depois, em Lisboa/PT (192.0.2.44): 8265 km, o que exigiria 16057 km/h (limite 900 km/h). Indica credencial usada por terceiro ou sessao sequestrada.
+Login de 'roberto.nogueira' em Curitiba (sede - rede interna)/BR (10.10.30.11) e, 30 min depois, em Lisboa/PT (192.0.2.44): 8265 km, o que exigiria 16057 km/h (limite 900 km/h). Indica credencial usada por terceiro ou sessão sequestrada.
 
-**Recomendacao:** Confirmar com o usuario por canal independente, revogar sessoes e tokens, redefinir credenciais e aplicar acesso condicional por geolocalizacao.
+**Recomendação:** Confirmar com o usuário por canal independente, revogar sessões e tokens, redefinir credenciais e aplicar acesso condicional por geolocalização.
 
-**Possiveis falsos positivos:** Uso de VPN pessoal/proxy, ou base GeoIP imprecisa para o provedor.
+**Possíveis falsos positivos:** Uso de VPN pessoal/proxy, ou base GeoIP imprecisa para o provedor.
 
-<details><summary>Evidencias (2 de 2)</summary>
+<details><summary>Evidências (2 de 2)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `auth.jsonl:53` | 10/12/2026 09:09:08 | `user-login user=roberto.nogueira src=10.10.30.11:40805 mac=02:1a:2b:1e:00:0b geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
 | `auth.jsonl:54` | 10/12/2026 09:40:01 | `user-login user=roberto.nogueira src=192.0.2.44:44722 mac=02:55:10:00:00:44 dst=172.16.50.5:443 proto=TCP geo=Lisboa/PT outcome=SUCCESS` |
@@ -420,26 +420,26 @@ Login de 'roberto.nogueira' em Curitiba (sede - rede interna)/BR (10.10.30.11) e
 
 | | |
 |---|---|
-| Nivel | **Alto** (P4 x I3 = 12/25) |
+| Nível | **Alto** (P4 x I3 = 12/25) |
 | Categoria | Reconhecimento e descoberta |
 | MITRE ATT&CK | T1595.001 Active Scanning: Scanning IP Blocks - Reconnaissance |
 | Cyber Kill Chain | Reconhecimento (Reconnaissance) |
-| ISO/IEC 27001:2022 | A.8.20 Seguranca de redes; A.8.16 Atividades de monitoramento; A.8.8 Gestao de vulnerabilidades tecnicas |
+| ISO/IEC 27001:2022 | A.8.20 Segurança de redes; A.8.16 Atividades de monitoramento; A.8.8 Gestão de vulnerabilidades técnicas |
 | NIST CSF 2.0 | DE.CM-01, ID.RA-01 |
-| Usuarios | - |
+| Usuários | - |
 | IPs | 172.16.50.10, 172.16.50.20, 203.0.113.66 |
 | Ativos / MACs | 02:00:5e:00:00:01 |
 | Janela | 10/12/2026 02:10:00 a 10/12/2026 02:11:45 |
 
 A origem 203.0.113.66 testou 16 portas distintas (21, 22, 23, 25, 53, 80, 110, 143, 443, 445, 1433, 3306, 3389, 5900, 8080, 8443) em 172.16.50.10 (WEB-01), 172.16.50.20 (JUMP-RDP-01) dentro de 5 min: 15 bloqueadas e 1 permitidas pelo firewall. As portas permitidas indicam superficie de ataque exposta.
 
-**Recomendacao:** Bloquear a origem (lista de bloqueio/IPS), revisar as regras que permitiram portas e reduzir a superficie exposta ao minimo necessario.
+**Recomendação:** Bloquear a origem (lista de bloqueio/IPS), revisar as regras que permitiram portas e reduzir a superficie exposta ao mínimo necessário.
 
-**Possiveis falsos positivos:** Scanner de vulnerabilidades autorizado (janela de pentest) - manter lista de origens autorizadas.
+**Possíveis falsos positivos:** Scanner de vulnerabilidades autorizado (janela de pentest) - manter lista de origens autorizadas.
 
-<details><summary>Evidencias (16 de 16)</summary>
+<details><summary>Evidências (16 de 16)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `firewall.log:11` | 10/12/2026 02:10:00 | `connection-denied src=203.0.113.66:38706 mac=02:00:5e:00:00:01 dst=172.16.50.20:21 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=FAILURE` |
 | `firewall.log:12` | 10/12/2026 02:10:07 | `connection-denied src=203.0.113.66:59979 mac=02:00:5e:00:00:01 dst=172.16.50.10:22 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=FAILURE` |
@@ -464,26 +464,26 @@ A origem 203.0.113.66 testou 16 portas distintas (21, 22, 23, 25, 53, 80, 110, 1
 
 | | |
 |---|---|
-| Nivel | **Alto** (P4 x I3 = 12/25) |
+| Nível | **Alto** (P4 x I3 = 12/25) |
 | Categoria | Credenciais e acesso |
 | MITRE ATT&CK | T1110.003 Password Spraying - Credential Access |
-| Cyber Kill Chain | Exploracao (Exploitation) |
-| ISO/IEC 27001:2022 | A.5.17 Informacoes de autenticacao; A.8.5 Autenticacao segura; A.8.20 Seguranca de redes |
+| Cyber Kill Chain | Exploração (Exploitation) |
+| ISO/IEC 27001:2022 | A.5.17 Informações de autenticação; A.8.5 Autenticação segura; A.8.20 Segurança de redes |
 | NIST CSF 2.0 | PR.AA-03, DE.CM-01, DE.AE-02 |
-| Usuarios | aline.rocha, bruno.alves, camila.ribeiro, diego.martins, elisa.carvalho, fernanda.lima, joao.pereira, marcos.vieira, natalia.moura, otavio.ramos, rafael.dias |
+| Usuários | aline.rocha, bruno.alves, camila.ribeiro, diego.martins, elisa.carvalho, fernanda.lima, joao.pereira, marcos.vieira, natalia.moura, otavio.ramos, rafael.dias |
 | IPs | 172.16.50.5, 203.0.113.66 |
 | Ativos / MACs | 02:77:aa:00:66:01, DESKTOP-K3V9QX |
 | Janela | 10/12/2026 02:20:00 a 10/12/2026 02:27:00 |
 
-A origem 203.0.113.66 (Amsterdam (VPS/hosting)/NL) falhou a autenticacao contra 11 contas distintas dentro de 30 min - padrao classico de spraying (uma senha comum testada em muitas contas).
+A origem 203.0.113.66 (Amsterdam (VPS/hosting)/NL) falhou a autenticação contra 11 contas distintas dentro de 30 min - padrão clássico de spraying (uma senha comum testada em muitas contas).
 
-**Recomendacao:** Bloquear a origem no perimetro/WAF, aplicar limite de tentativas por IP, exigir MFA em todos os acessos externos e proibir senhas comuns (lista de senhas vazadas).
+**Recomendação:** Bloquear a origem no perímetro/WAF, aplicar limite de tentativas por IP, exigir MFA em todos os acessos externos e proibir senhas comuns (lista de senhas vazadas).
 
-**Possiveis falsos positivos:** Proxy/NAT corporativo concentrando varios usuarios legitimos atras do mesmo IP.
+**Possíveis falsos positivos:** Proxy/NAT corporativo concentrando vários usuários legitimos atras do mesmo IP.
 
-<details><summary>Evidencias (11 de 11)</summary>
+<details><summary>Evidências (11 de 11)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `auth.jsonl:1` | 10/12/2026 02:20:00 | `user-login user=joao.pereira src=203.0.113.66:41257 mac=02:77:aa:00:66:01 dst=172.16.50.5:443 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=FAILURE` |
 | `auth.jsonl:2` | 10/12/2026 02:20:37 | `user-login user=aline.rocha src=203.0.113.66:52601 mac=02:77:aa:00:66:01 dst=172.16.50.5:443 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=FAILURE` |
@@ -499,30 +499,30 @@ A origem 203.0.113.66 (Amsterdam (VPS/hosting)/NL) falhou a autenticacao contra 
 
 </details>
 
-### F-13 - Acessos fora do horario comercial (3)
+### F-13 - Acessos fora do horário comercial (3)
 
 | | |
 |---|---|
-| Nivel | **Alto** (P4 x I3 = 12/25) |
+| Nível | **Alto** (P4 x I3 = 12/25) |
 | Categoria | Credenciais e acesso |
 | MITRE ATT&CK | T1078 Valid Accounts - Initial Access / Persistence |
-| Cyber Kill Chain | Exploracao (Exploitation) |
+| Cyber Kill Chain | Exploração (Exploitation) |
 | ISO/IEC 27001:2022 | A.8.16 Atividades de monitoramento; A.5.15 Controle de acesso; A.8.2 Direitos de acesso privilegiado |
 | NIST CSF 2.0 | DE.CM-03, PR.AA-05 |
-| Usuarios | fernanda.lima, marina.souza, svc-backup |
+| Usuários | fernanda.lima, marina.souza, svc-backup |
 | IPs | 10.10.200.14, 10.10.40.11, 172.16.50.5, 203.0.113.66 |
 | Ativos / MACs | 02:1a:2b:28:00:0b, 02:77:aa:00:66:01, DESKTOP-K3V9QX, WS-TI-001 |
 | Janela | 10/12/2026 02:31:40 a 10/12/2026 22:10:00 |
 
-3 login(s) bem-sucedido(s) fora do expediente (7h-20h, America/Sao_Paulo), incluindo conta de servico/privilegiada: fernanda.lima as 10/12 02:31 de 203.0.113.66; svc-backup as 10/12 02:52 de 10.10.200.14; marina.souza as 10/12 22:10 de 10.10.40.11.
+3 login(s) bem-sucedido(s) fora do expediente (7h-20h, America/Sao_Paulo), incluindo conta de serviço/privilegiada: fernanda.lima as 10/12 02:31 de 203.0.113.66; svc-backup as 10/12 02:52 de 10.10.200.14; marina.souza as 10/12 22:10 de 10.10.40.11.
 
-**Recomendacao:** Validar cada acesso com o gestor (plantao ou janela de mudanca aprovada?), restringir horario de login por perfil e alertar o SOC em tempo real para contas privilegiadas.
+**Recomendação:** Validar cada acesso com o gestor (plantão ou janela de mudança aprovada?), restringir horário de login por perfil e alertar o SOC em tempo real para contas privilegiadas.
 
-**Possiveis falsos positivos:** Plantao, janela de manutencao aprovada (GMUD) ou colaborador em outro fuso.
+**Possíveis falsos positivos:** Plantão, janela de manutenção aprovada (GMUD) ou colaborador em outro fuso.
 
-<details><summary>Evidencias (3 de 3)</summary>
+<details><summary>Evidências (3 de 3)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `auth.jsonl:25` | 10/12/2026 02:31:40 | `user-login user=fernanda.lima src=203.0.113.66:58268 mac=02:77:aa:00:66:01 dst=172.16.50.5:443 proto=TCP geo=Amsterdam (VPS/hosting)/NL outcome=SUCCESS` |
 | `auth.jsonl:26` | 10/12/2026 02:52:00 | `user-login user=svc-backup src=10.10.200.14:61399 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
@@ -530,30 +530,30 @@ A origem 203.0.113.66 (Amsterdam (VPS/hosting)/NL) falhou a autenticacao contra 
 
 </details>
 
-### F-14 - Conflito IP x MAC em 10.10.30.15 (WS-FIN-005) (possivel ARP spoofing)
+### F-14 - Conflito IP x MAC em 10.10.30.15 (WS-FIN-005) (possível ARP spoofing)
 
 | | |
 |---|---|
-| Nivel | **Alto** (P4 x I3 = 12/25) |
-| Categoria | Seguranca de rede e perimetro |
+| Nível | **Alto** (P4 x I3 = 12/25) |
+| Categoria | Segurança de rede e perímetro |
 | MITRE ATT&CK | T1557.002 Adversary-in-the-Middle: ARP Cache Poisoning - Credential Access / Collection |
-| Cyber Kill Chain | Exploracao (Exploitation) |
-| ISO/IEC 27001:2022 | A.8.20 Seguranca de redes; A.8.22 Segregacao de redes; A.5.9 Inventario de ativos |
+| Cyber Kill Chain | Exploração (Exploitation) |
+| ISO/IEC 27001:2022 | A.8.20 Segurança de redes; A.8.22 Segregação de redes; A.5.9 Inventário de ativos |
 | NIST CSF 2.0 | DE.CM-01, PR.IR-01 |
-| Usuarios | - |
+| Usuários | - |
 | IPs | 10.10.10.20, 10.10.30.15 |
 | Ativos / MACs | 02:99:00:00:0b:ad |
 | Janela | 10/12/2026 03:05:00 a 10/12/2026 03:06:00 |
 
-O IP 10.10.30.15 foi observado com 2 enderecos MAC distintos: 02:1a:2b:1e:00:0f, 02:99:00:00:0b:ad. O inventario registra 02:1a:2b:1e:00:0f (WS-FIN-005). Um host respondendo pelo IP de outro permite interceptar trafego (MITM).
+O IP 10.10.30.15 foi observado com 2 endereços MAC distintos: 02:1a:2b:1e:00:0f, 02:99:00:00:0b:ad. O inventário registra 02:1a:2b:1e:00:0f (WS-FIN-005). Um host respondendo pelo IP de outro permite interceptar tráfego (MITM).
 
-**Recomendacao:** Habilitar DHCP snooping + Dynamic ARP Inspection e port security nos switches, localizar a porta fisica do MAC divergente e isola-la.
+**Recomendação:** Habilitar DHCP snooping + Dynamic ARP Inspection e port security nos switches, localizar a porta física do MAC divergente e isola-la.
 
-**Possiveis falsos positivos:** Troca de placa de rede sem atualizacao do inventario; cluster com IP virtual (VRRP/HSRP).
+**Possíveis falsos positivos:** Troca de placa de rede sem atualização do inventário; cluster com IP virtual (VRRP/HSRP).
 
-<details><summary>Evidencias (3 de 3)</summary>
+<details><summary>Evidências (3 de 3)</summary>
 
-| Referencia | Data/hora | Evento |
+| Referência | Data/hora | Evento |
 |---|---|---|
 | `firewall.log:42` | 10/12/2026 03:05:00 | `connection-denied src=10.10.30.15:52208 mac=02:99:00:00:0b:ad dst=10.10.10.20:445 proto=TCP vlan=30 geo=Curitiba (sede - rede interna)/BR outcome=FAILURE` |
 | `firewall.log:43` | 10/12/2026 03:05:30 | `connection-allowed src=10.10.30.15:54937 mac=02:99:00:00:0b:ad dst=10.10.10.20:445 proto=TCP vlan=30 geo=Curitiba (sede - rede interna)/BR outcome=SUCCESS` |
@@ -561,81 +561,81 @@ O IP 10.10.30.15 foi observado com 2 enderecos MAC distintos: 02:1a:2b:1e:00:0f,
 
 </details>
 
-### F-15 - Registros de log ilegiveis ou incompletos (2)
+### F-15 - Registros de log ilegíveis ou incompletos (2)
 
 | | |
 |---|---|
-| Nivel | **Baixo** (P2 x I2 = 4/25) |
+| Nível | **Baixo** (P2 x I2 = 4/25) |
 | Categoria | Integridade de logs |
 | MITRE ATT&CK | T1562.006 Impair Defenses: Indicator Blocking - Defense Evasion |
 | Cyber Kill Chain | Transversal (monitoramento) |
-| ISO/IEC 27001:2022 | A.8.15 Registro de logs; A.8.17 Sincronizacao do relogio |
+| ISO/IEC 27001:2022 | A.8.15 Registro de logs; A.8.17 Sincronização do relógio |
 | NIST CSF 2.0 | PR.PS-04, DE.CM-09 |
-| Usuarios | - |
+| Usuários | - |
 | IPs | - |
 | Ativos / MACs | firewall.log |
 | Janela | - a - |
 
-2 de 444 linhas nao puderam ser interpretadas: firewall.log:30 (campos obrigatorios ausentes (SRC/DST/PROTO) - linha truncada?); firewall.log:31 (campos obrigatorios ausentes (SRC/DST/PROTO) - linha truncada?). Linhas truncadas ou fora do padrao criam pontos cegos e podem indicar falha no coletor ou adulteracao.
+2 de 444 linhas não puderam ser interpretadas: firewall.log:30 (campos obrigatórios ausentes (SRC/DST/PROTO) - linha truncada?); firewall.log:31 (campos obrigatórios ausentes (SRC/DST/PROTO) - linha truncada?). Linhas truncadas ou fora do padrão criam pontos cegos e podem indicar falha no coletor ou adulteração.
 
-**Recomendacao:** Padronizar o formato no coletor (syslog RFC 5424/JSON), monitorar a taxa de parsing como KRI e alertar quando uma fonte parar de enviar logs.
+**Recomendação:** Padronizar o formato no coletor (syslog RFC 5424/JSON), monitorar a taxa de parsing como KRI e alertar quando uma fonte parar de enviar logs.
 
-**Possiveis falsos positivos:** Mudanca de versao do equipamento alterando o formato do log.
+**Possíveis falsos positivos:** Mudança de versão do equipamento alterando o formato do log.
 
-## 6. Plano de acao (5W2H)
+## 6. Plano de ação (5W2H)
 
-| ID | Achado | Prioridade | O que | Quem | Ate quando | Como | Quanto | Status |
+| ID | Achado | Prioridade | O que | Quem | Até quando | Como | Quanto | Status |
 |---|---|---|---|---|---|---|---|---|
-| AP-01 | F-01 | Critico | Bloquear o destino, preservar evidencias, acionar o plano de resposta a incidentes, implantar DLP/egress filtering e alertas de volume por host. | SOC + Resposta a Incidentes + DPO | 2026-12-12 | 1) Bloquear destino; 2) preservar evidencias; 3) avaliar notificacao LGPD/regulador; 4) DLP. | Alto (semanas) | ABERTO |
-| AP-02 | F-02 | Critico | Corrigir a ACL inter-VLAN (negar por padrao a partir da VLAN de convidados), revisar regras com auditoria de firewall e validar com teste de segmentacao. | Infraestrutura de Rede | 2026-12-12 | 1) Corrigir ACL inter-VLAN (deny by default); 2) teste de segmentacao; 3) revisao de regras. | Baixo (dias) | ABERTO |
-| AP-03 | F-03 | Critico | Revogar sessoes ativas, redefinir a senha, exigir MFA resistente a phishing (FIDO2) e investigar todas as acoes da conta apos o login suspeito. | IAM + SOC | 2026-12-12 | 1) Revogar sessoes e tokens; 2) redefinir senha; 3) habilitar MFA FIDO2; 4) revisar acoes pos-login. | Baixo (horas) | ABERTO |
-| AP-04 | F-04 | Critico | Isolar o host de origem, bloquear SMB/RDP entre estacoes (microsegmentacao), restringir administracao remota a jump servers e investigar a conta em uso. | SOC + Infraestrutura de Rede | 2026-12-12 | 1) Isolar host de origem (EDR); 2) bloquear SMB/RDP entre estacoes; 3) jump server obrigatorio. | Medio (dias) | ABERTO |
-| AP-05 | F-05 | Critico | Reverter concessoes sem chamado aprovado, exigir fluxo de aprovacao (IGA/PAM) para grupos privilegiados, impedir login interativo de contas de servico e fazer recertificacao periodica de acessos. | IAM + Governanca de Acessos | 2026-12-12 | 1) Reverter concessoes sem chamado; 2) fluxo de aprovacao IGA/PAM; 3) recertificacao trimestral. | Medio (semanas) | ABERTO |
-| AP-06 | F-06 | Critico | Enviar logs em tempo real para repositorio imutavel (WORM/SIEM), restringir o direito de limpar logs, preservar evidencias e abrir incidente. | SOC + Resposta a Incidentes | 2026-12-12 | 1) Preservar evidencias; 2) abrir incidente; 3) envio de logs para SIEM imutavel (WORM). | Medio (dias) | ABERTO |
-| AP-07 | F-07 | Alto | Implantar NAC/802.1X para bloquear dispositivos nao registrados, conciliar o inventario (CMDB) com o DHCP semanalmente e verificar fisicamente os dispositivos. | Gestao de Ativos + Infraestrutura de Rede | 2026-12-18 | 1) Identificar e remover dispositivos; 2) conciliar CMDB x DHCP; 3) NAC/802.1X. | Alto (semanas) | ABERTO |
-| AP-08 | F-08 | Alto | Remover a regra de publicacao direta; acesso administrativo somente via VPN com MFA/ZTNA e bastion com PAM (gravacao de sessao). Recertificar regras de firewall periodicamente. | Infraestrutura de Rede + Arquitetura de Seguranca | 2026-12-18 | 1) Remover NAT/regra publica; 2) publicar via VPN+MFA ou ZTNA; 3) bastion com PAM e gravacao. | Medio (dias) | ABERTO |
-| AP-09 | F-09 | Alto | Confirmar com o usuario por canal independente, revogar sessoes e tokens, redefinir credenciais e aplicar acesso condicional por geolocalizacao. | IAM + SOC | 2026-12-18 | 1) Validar com o usuario; 2) revogar sessoes; 3) acesso condicional por geolocalizacao. | Baixo (horas) | ABERTO |
-| AP-10 | F-10 | Alto | Confirmar com o usuario por canal independente, revogar sessoes e tokens, redefinir credenciais e aplicar acesso condicional por geolocalizacao. | IAM + SOC | 2026-12-18 | 1) Validar com o usuario; 2) revogar sessoes; 3) acesso condicional por geolocalizacao. | Baixo (horas) | ABERTO |
-| AP-11 | F-11 | Alto | Bloquear a origem (lista de bloqueio/IPS), revisar as regras que permitiram portas e reduzir a superficie exposta ao minimo necessario. | Infraestrutura de Rede | 2026-12-18 | 1) Bloquear a origem no IPS; 2) revisar portas expostas; 3) agendar varredura de vulnerabilidades. | Baixo (horas) | ABERTO |
-| AP-12 | F-12 | Alto | Bloquear a origem no perimetro/WAF, aplicar limite de tentativas por IP, exigir MFA em todos os acessos externos e proibir senhas comuns (lista de senhas vazadas). | SOC + Infraestrutura de Rede | 2026-12-18 | 1) Bloquear IP no firewall/WAF; 2) rate limit por IP no IdP; 3) bloquear senhas vazadas. | Baixo (horas) | ABERTO |
-| AP-13 | F-13 | Alto | Validar cada acesso com o gestor (plantao ou janela de mudanca aprovada?), restringir horario de login por perfil e alertar o SOC em tempo real para contas privilegiadas. | Gestores de area + IAM | 2026-12-18 | 1) Validar cada acesso com o gestor; 2) restringir horario por perfil; 3) alerta em tempo real. | Baixo (dias) | ABERTO |
-| AP-14 | F-14 | Alto | Habilitar DHCP snooping + Dynamic ARP Inspection e port security nos switches, localizar a porta fisica do MAC divergente e isola-la. | Infraestrutura de Rede | 2026-12-18 | 1) Localizar porta do MAC divergente; 2) DHCP snooping + DAI; 3) port security. | Medio (dias) | ABERTO |
+| AP-01 | F-01 | Crítico | Bloquear o destino, preservar evidências, acionar o plano de resposta a incidentes, implantar DLP/egress filtering e alertas de volume por host. | SOC + Resposta a Incidentes + DPO | 2026-12-12 | 1) Bloquear destino; 2) preservar evidências; 3) avaliar notificação LGPD/regulador; 4) DLP. | Alto (semanas) | ABERTO |
+| AP-02 | F-02 | Crítico | Corrigir a ACL inter-VLAN (negar por padrão a partir da VLAN de convidados), revisar regras com auditoria de firewall e validar com teste de segmentação. | Infraestrutura de Rede | 2026-12-12 | 1) Corrigir ACL inter-VLAN (deny by default); 2) teste de segmentação; 3) revisão de regras. | Baixo (dias) | ABERTO |
+| AP-03 | F-03 | Crítico | Revogar sessões ativas, redefinir a senha, exigir MFA resistente a phishing (FIDO2) e investigar todas as ações da conta após o login suspeito. | IAM + SOC | 2026-12-12 | 1) Revogar sessões e tokens; 2) redefinir senha; 3) habilitar MFA FIDO2; 4) revisar ações pos-login. | Baixo (horas) | ABERTO |
+| AP-04 | F-04 | Crítico | Isolar o host de origem, bloquear SMB/RDP entre estações (microssegmentação), restringir administração remota a jump servers e investigar a conta em uso. | SOC + Infraestrutura de Rede | 2026-12-12 | 1) Isolar host de origem (EDR); 2) bloquear SMB/RDP entre estações; 3) jump server obrigatório. | Médio (dias) | ABERTO |
+| AP-05 | F-05 | Crítico | Reverter concessões sem chamado aprovado, exigir fluxo de aprovação (IGA/PAM) para grupos privilegiados, impedir login interativo de contas de serviço e fazer recertificação periódica de acessos. | IAM + Governança de Acessos | 2026-12-12 | 1) Reverter concessões sem chamado; 2) fluxo de aprovação IGA/PAM; 3) recertificação trimestral. | Médio (semanas) | ABERTO |
+| AP-06 | F-06 | Crítico | Enviar logs em tempo real para repositório imutável (WORM/SIEM), restringir o direito de limpar logs, preservar evidências e abrir incidente. | SOC + Resposta a Incidentes | 2026-12-12 | 1) Preservar evidências; 2) abrir incidente; 3) envio de logs para SIEM imutável (WORM). | Médio (dias) | ABERTO |
+| AP-07 | F-07 | Alto | Implantar NAC/802.1X para bloquear dispositivos não registrados, conciliar o inventário (CMDB) com o DHCP semanalmente e verificar fisicamente os dispositivos. | Gestão de Ativos + Infraestrutura de Rede | 2026-12-18 | 1) Identificar e remover dispositivos; 2) conciliar CMDB x DHCP; 3) NAC/802.1X. | Alto (semanas) | ABERTO |
+| AP-08 | F-08 | Alto | Remover a regra de públicação direta; acesso administrativo somente via VPN com MFA/ZTNA e bastion com PAM (gravação de sessão). Recertificar regras de firewall periodicamente. | Infraestrutura de Rede + Arquitetura de Segurança | 2026-12-18 | 1) Remover NAT/regra pública; 2) publicar via VPN+MFA ou ZTNA; 3) bastion com PAM e gravação. | Médio (dias) | ABERTO |
+| AP-09 | F-09 | Alto | Confirmar com o usuário por canal independente, revogar sessões e tokens, redefinir credenciais e aplicar acesso condicional por geolocalização. | IAM + SOC | 2026-12-18 | 1) Validar com o usuário; 2) revogar sessões; 3) acesso condicional por geolocalização. | Baixo (horas) | ABERTO |
+| AP-10 | F-10 | Alto | Confirmar com o usuário por canal independente, revogar sessões e tokens, redefinir credenciais e aplicar acesso condicional por geolocalização. | IAM + SOC | 2026-12-18 | 1) Validar com o usuário; 2) revogar sessões; 3) acesso condicional por geolocalização. | Baixo (horas) | ABERTO |
+| AP-11 | F-11 | Alto | Bloquear a origem (lista de bloqueio/IPS), revisar as regras que permitiram portas e reduzir a superficie exposta ao mínimo necessário. | Infraestrutura de Rede | 2026-12-18 | 1) Bloquear a origem no IPS; 2) revisar portas expostas; 3) agendar varredura de vulnerabilidades. | Baixo (horas) | ABERTO |
+| AP-12 | F-12 | Alto | Bloquear a origem no perímetro/WAF, aplicar limite de tentativas por IP, exigir MFA em todos os acessos externos e proibir senhas comuns (lista de senhas vazadas). | SOC + Infraestrutura de Rede | 2026-12-18 | 1) Bloquear IP no firewall/WAF; 2) rate limit por IP no IdP; 3) bloquear senhas vazadas. | Baixo (horas) | ABERTO |
+| AP-13 | F-13 | Alto | Validar cada acesso com o gestor (plantão ou janela de mudança aprovada?), restringir horário de login por perfil e alertar o SOC em tempo real para contas privilegiadas. | Gestores de área + IAM | 2026-12-18 | 1) Validar cada acesso com o gestor; 2) restringir horário por perfil; 3) alerta em tempo real. | Baixo (dias) | ABERTO |
+| AP-14 | F-14 | Alto | Habilitar DHCP snooping + Dynamic ARP Inspection e port security nos switches, localizar a porta física do MAC divergente e isola-la. | Infraestrutura de Rede | 2026-12-18 | 1) Localizar porta do MAC divergente; 2) DHCP snooping + DAI; 3) port security. | Médio (dias) | ABERTO |
 | AP-15 | F-15 | Baixo | Padronizar o formato no coletor (syslog RFC 5424/JSON), monitorar a taxa de parsing como KRI e alertar quando uma fonte parar de enviar logs. | Engenharia de SIEM/Logs | 2027-03-11 | 1) Corrigir parser/coletor; 2) monitorar taxa de parsing; 3) alerta de fonte silenciosa. | Baixo (dias) | ABERTO |
 
 ## 7. Linha do tempo
 
-| Data/hora | Achado | Nivel | Fase da Kill Chain | Evento |
+| Data/hora | Achado | Nível | Fase da Kill Chain | Evento |
 |---|---|---|---|---|
-| 10/12/2026 01:52:00 | F-07 | Alto | Entrega (Delivery) | Inicio: Dispositivos nao inventariados na rede (3) |
-| 10/12/2026 01:58:00 | F-02 | Critico | Entrega (Delivery) | Inicio: Falha de segregacao: VLAN nao confiavel alcanca a rede interna |
-| 10/12/2026 01:59:00 | F-02 | Critico | Entrega (Delivery) | Ultima evidencia: Falha de segregacao: VLAN nao confiavel alcanca a rede interna |
-| 10/12/2026 02:10:00 | F-11 | Alto | Reconhecimento (Reconnaissance) | Inicio: Varredura de portas externa a partir de 203.0.113.66 |
-| 10/12/2026 02:11:24 | F-08 | Alto | Entrega (Delivery) | Inicio: Servico RDP exposto a internet em 172.16.50.20 (JUMP-RDP-01) |
-| 10/12/2026 02:11:45 | F-11 | Alto | Reconhecimento (Reconnaissance) | Ultima evidencia: Varredura de portas externa a partir de 203.0.113.66 |
-| 10/12/2026 02:15:15 | F-08 | Alto | Entrega (Delivery) | Ultima evidencia: Servico RDP exposto a internet em 172.16.50.20 (JUMP-RDP-01) |
-| 10/12/2026 02:20:00 | F-12 | Alto | Exploracao (Exploitation) | Inicio: Password spraying a partir de 203.0.113.66 |
-| 10/12/2026 02:27:00 | F-03 | Critico | Exploracao (Exploitation) | Inicio: Conta provavelmente comprometida por forca bruta: fernanda.lima |
-| 10/12/2026 02:27:00 | F-12 | Alto | Exploracao (Exploitation) | Ultima evidencia: Password spraying a partir de 203.0.113.66 |
-| 10/12/2026 02:31:40 | F-03 | Critico | Exploracao (Exploitation) | Ultima evidencia: Conta provavelmente comprometida por forca bruta: fernanda.lima |
-| 10/12/2026 02:31:40 | F-09 | Alto | Exploracao (Exploitation) | Inicio: Viagem impossivel na conta fernanda.lima |
-| 10/12/2026 02:31:40 | F-13 | Alto | Exploracao (Exploitation) | Inicio: Acessos fora do horario comercial (3) |
-| 10/12/2026 02:38:00 | F-04 | Critico | Acoes no objetivo (Actions on Objectives) | Inicio: Movimentacao lateral a partir de 10.10.200.14 |
-| 10/12/2026 02:43:00 | F-04 | Critico | Acoes no objetivo (Actions on Objectives) | Ultima evidencia: Movimentacao lateral a partir de 10.10.200.14 |
-| 10/12/2026 02:55:00 | F-05 | Critico | Instalacao (Installation) | Inicio: Escalonamento de privilegio suspeito |
-| 10/12/2026 03:05:00 | F-14 | Alto | Exploracao (Exploitation) | Inicio: Conflito IP x MAC em 10.10.30.15 (WS-FIN-005) (possivel ARP spoofing) |
-| 10/12/2026 03:06:00 | F-14 | Alto | Exploracao (Exploitation) | Ultima evidencia: Conflito IP x MAC em 10.10.30.15 (WS-FIN-005) (possivel ARP spoofing) |
-| 10/12/2026 03:13:00 | F-01 | Critico | Acoes no objetivo (Actions on Objectives) | Inicio: Possivel exfiltracao de dados: 2.29 GB para 203.0.113.66 |
-| 10/12/2026 03:35:00 | F-01 | Critico | Acoes no objetivo (Actions on Objectives) | Ultima evidencia: Possivel exfiltracao de dados: 2.29 GB para 203.0.113.66 |
-| 10/12/2026 03:50:00 | F-06 | Critico | Acoes no objetivo (Actions on Objectives) | Inicio: Limpeza/desativacao de trilha de auditoria |
-| 10/12/2026 08:24:34 | F-09 | Alto | Exploracao (Exploitation) | Ultima evidencia: Viagem impossivel na conta fernanda.lima |
-| 10/12/2026 09:09:08 | F-10 | Alto | Exploracao (Exploitation) | Inicio: Viagem impossivel na conta roberto.nogueira |
-| 10/12/2026 09:40:01 | F-07 | Alto | Entrega (Delivery) | Ultima evidencia: Dispositivos nao inventariados na rede (3) |
-| 10/12/2026 09:40:01 | F-10 | Alto | Exploracao (Exploitation) | Ultima evidencia: Viagem impossivel na conta roberto.nogueira |
-| 10/12/2026 22:10:00 | F-13 | Alto | Exploracao (Exploitation) | Ultima evidencia: Acessos fora do horario comercial (3) |
+| 10/12/2026 01:52:00 | F-07 | Alto | Entrega (Delivery) | Início: Dispositivos não inventariados na rede (3) |
+| 10/12/2026 01:58:00 | F-02 | Crítico | Entrega (Delivery) | Início: Falha de segregação: VLAN não confiável alcança a rede interna |
+| 10/12/2026 01:59:00 | F-02 | Crítico | Entrega (Delivery) | Última evidência: Falha de segregação: VLAN não confiável alcança a rede interna |
+| 10/12/2026 02:10:00 | F-11 | Alto | Reconhecimento (Reconnaissance) | Início: Varredura de portas externa a partir de 203.0.113.66 |
+| 10/12/2026 02:11:24 | F-08 | Alto | Entrega (Delivery) | Início: Serviço RDP exposto a internet em 172.16.50.20 (JUMP-RDP-01) |
+| 10/12/2026 02:11:45 | F-11 | Alto | Reconhecimento (Reconnaissance) | Última evidência: Varredura de portas externa a partir de 203.0.113.66 |
+| 10/12/2026 02:15:15 | F-08 | Alto | Entrega (Delivery) | Última evidência: Serviço RDP exposto a internet em 172.16.50.20 (JUMP-RDP-01) |
+| 10/12/2026 02:20:00 | F-12 | Alto | Exploração (Exploitation) | Início: Password spraying a partir de 203.0.113.66 |
+| 10/12/2026 02:27:00 | F-03 | Crítico | Exploração (Exploitation) | Início: Conta provavelmente comprometida por força bruta: fernanda.lima |
+| 10/12/2026 02:27:00 | F-12 | Alto | Exploração (Exploitation) | Última evidência: Password spraying a partir de 203.0.113.66 |
+| 10/12/2026 02:31:40 | F-03 | Crítico | Exploração (Exploitation) | Última evidência: Conta provavelmente comprometida por força bruta: fernanda.lima |
+| 10/12/2026 02:31:40 | F-09 | Alto | Exploração (Exploitation) | Início: Viagem impossível na conta fernanda.lima |
+| 10/12/2026 02:31:40 | F-13 | Alto | Exploração (Exploitation) | Início: Acessos fora do horário comercial (3) |
+| 10/12/2026 02:38:00 | F-04 | Crítico | Ações no objetivo (Actions on Objectives) | Início: Movimentação lateral a partir de 10.10.200.14 |
+| 10/12/2026 02:43:00 | F-04 | Crítico | Ações no objetivo (Actions on Objectives) | Última evidência: Movimentação lateral a partir de 10.10.200.14 |
+| 10/12/2026 02:55:00 | F-05 | Crítico | Instalação (Installation) | Início: Escalonamento de privilégio suspeito |
+| 10/12/2026 03:05:00 | F-14 | Alto | Exploração (Exploitation) | Início: Conflito IP x MAC em 10.10.30.15 (WS-FIN-005) (possível ARP spoofing) |
+| 10/12/2026 03:06:00 | F-14 | Alto | Exploração (Exploitation) | Última evidência: Conflito IP x MAC em 10.10.30.15 (WS-FIN-005) (possível ARP spoofing) |
+| 10/12/2026 03:13:00 | F-01 | Crítico | Ações no objetivo (Actions on Objectives) | Início: Possível exfiltração de dados: 2.29 GB para 203.0.113.66 |
+| 10/12/2026 03:35:00 | F-01 | Crítico | Ações no objetivo (Actions on Objectives) | Última evidência: Possível exfiltração de dados: 2.29 GB para 203.0.113.66 |
+| 10/12/2026 03:50:00 | F-06 | Crítico | Ações no objetivo (Actions on Objectives) | Início: Limpeza/desativação de trilha de auditoria |
+| 10/12/2026 08:24:34 | F-09 | Alto | Exploração (Exploitation) | Última evidência: Viagem impossível na conta fernanda.lima |
+| 10/12/2026 09:09:08 | F-10 | Alto | Exploração (Exploitation) | Início: Viagem impossível na conta roberto.nogueira |
+| 10/12/2026 09:40:01 | F-07 | Alto | Entrega (Delivery) | Última evidência: Dispositivos não inventariados na rede (3) |
+| 10/12/2026 09:40:01 | F-10 | Alto | Exploração (Exploitation) | Última evidência: Viagem impossível na conta roberto.nogueira |
+| 10/12/2026 22:10:00 | F-13 | Alto | Exploração (Exploitation) | Última evidência: Acessos fora do horário comercial (3) |
 
-## 8. Atividade por usuario
+## 8. Atividade por usuário
 
-| Usuario | ID | Logins OK | Falhas | Fora do horario | IPs | MACs | Locais | Achados |
+| Usuário | ID | Logins OK | Falhas | Fora do horário | IPs | MACs | Locais | Achados |
 |---|---|---:|---:|---:|---|---|---|---:|
 | fernanda.lima | u-1001 | 2 | 14 | 1 | 10.10.20.11, 203.0.113.66 | 02:1a:2b:14:00:0b, 02:77:aa:00:66:01 | Amsterdam (VPS/hosting)/NL, Curitiba (sede - rede interna)/BR | 6 |
 | svc-backup | u-9001 | 1 | 0 | 1 | 10.10.200.14 | - | Curitiba (sede - rede interna)/BR | 3 |
@@ -663,9 +663,9 @@ O IP 10.10.30.15 foi observado com 2 enderecos MAC distintos: 02:1a:2b:1e:00:0f,
 | paula.correia | u-1018 | 1 | 0 | 0 | 198.51.100.23 | - | Sao Paulo/BR | 0 |
 | sabrina.lopes | u-1020 | 1 | 0 | 0 | 10.10.30.18 | 02:1a:2b:1e:00:12 | Curitiba (sede - rede interna)/BR | 0 |
 
-## 9. Visao de rede
+## 9. Visão de rede
 
-- Conexoes permitidas: 118 | bloqueadas: 44
+- Conexões permitidas: 118 | bloqueadas: 44
 - Protocolos: TCP (285)
 - Portas de destino mais acessadas: 443 (216), 445 (24), 3389 (18), 1433 (7), 8080 (5), 23 (4), 22 (2), 110 (1), 143 (1), 21 (1)
 - Origens mais bloqueadas: 203.0.113.66 (15), 10.10.200.14 (2), 10.10.30.15 (1), 10.10.99.23 (1), 192.0.2.100 (1), 192.0.2.101 (1), 192.0.2.102 (1), 192.0.2.103 (1), 192.0.2.104 (1), 192.0.2.105 (1)
@@ -676,25 +676,25 @@ O IP 10.10.30.15 foi observado com 2 enderecos MAC distintos: 02:1a:2b:1e:00:0f,
 | Controle | Achados |
 |---|---|
 | A.8.16 Atividades de monitoramento | F-03, F-04, F-06, F-09, F-10, F-11, F-13 |
-| A.8.20 Seguranca de redes | F-02, F-04, F-07, F-08, F-11, F-12, F-14 |
-| A.5.17 Informacoes de autenticacao | F-03, F-09, F-10, F-12 |
-| A.8.22 Segregacao de redes | F-02, F-04, F-08, F-14 |
-| A.8.5 Autenticacao segura | F-03, F-09, F-10, F-12 |
+| A.8.20 Segurança de redes | F-02, F-04, F-07, F-08, F-11, F-12, F-14 |
+| A.5.17 Informações de autenticação | F-03, F-09, F-10, F-12 |
+| A.8.22 Segregação de redes | F-02, F-04, F-08, F-14 |
+| A.8.5 Autenticação segura | F-03, F-09, F-10, F-12 |
 | A.8.15 Registro de logs | F-06, F-15 |
 | A.8.2 Direitos de acesso privilegiado | F-05, F-13 |
-| A.8.21 Seguranca dos servicos de rede | F-02, F-08 |
-| A.5.14 Transferencia de informacoes | F-01 |
+| A.8.21 Segurança dos serviços de rede | F-02, F-08 |
+| A.5.14 Transferência de informações | F-01 |
 | A.5.15 Controle de acesso | F-13 |
 | A.5.18 Direitos de acesso | F-05 |
-| A.5.24 Planejamento da gestao de incidentes | F-01 |
-| A.5.28 Coleta de evidencias | F-06 |
-| A.5.9 Inventario de ativos | F-14 |
-| A.5.9 Inventario de informacoes e outros ativos associados | F-07 |
-| A.8.1 Dispositivos endpoint do usuario | F-07 |
-| A.8.12 Prevencao de vazamento de dados | F-01 |
-| A.8.17 Sincronizacao do relogio | F-15 |
-| A.8.32 Gestao de mudancas | F-05 |
-| A.8.8 Gestao de vulnerabilidades tecnicas | F-11 |
+| A.5.24 Planejamento da gestão de incidentes | F-01 |
+| A.5.28 Coleta de evidências | F-06 |
+| A.5.9 Inventário de ativos | F-14 |
+| A.5.9 Inventário de informações e outros ativos associados | F-07 |
+| A.8.1 Dispositivos endpoint do usuário | F-07 |
+| A.8.12 Prevenção de vazamento de dados | F-01 |
+| A.8.17 Sincronização do relógio | F-15 |
+| A.8.32 Gestão de mudancas | F-05 |
+| A.8.8 Gestão de vulnerabilidades técnicas | F-11 |
 
 ---
-Evidencias completas: exportacoes `records.csv` (planilha) e `records.ndjson` (ECS, para SIEM).
+Evidências completas: exportações `records.csv` (planilha) e `records.ndjson` (ECS, para SIEM).

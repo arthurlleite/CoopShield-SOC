@@ -40,22 +40,22 @@ public final class PrivilegeChangeDetector implements Detector {
                         + (r.message() != null ? ": " + r.message() : "") + ")")
                 .collect(Collectors.joining("; "));
         return List.of(FindingBuilder.of(ID)
-                .title(suspicious ? "Escalonamento de privilegio suspeito" : "Alteracoes de privilegio no periodo")
-                .category("Gestao de identidades e privilegios")
-                .description(changes.size() + " alteracao(oes) de privilegio/conta: " + detail + "."
-                        + (suspicious ? " Ao menos uma foi feita por conta de servico ou fora do horario, sem "
-                        + "evidencia de mudanca aprovada." : ""))
+                .title(suspicious ? "Escalonamento de privilégio suspeito" : "Alterações de privilégio no período")
+                .category("Gestão de identidades e privilégios")
+                .description(changes.size() + " alteração(oes) de privilégio/conta: " + detail + "."
+                        + (suspicious ? " Ao menos uma foi feita por conta de serviço ou fora do horário, sem "
+                        + "evidência de mudança aprovada." : ""))
                 .likelihood(suspicious ? 4 : 2)
                 .impact(5)
                 .mitre("T1098 Account Manipulation", "Persistence / Privilege Escalation")
-                .killChain("Instalacao (Installation)")
+                .killChain("Instalação (Installation)")
                 .iso("A.8.2 Direitos de acesso privilegiado", "A.5.18 Direitos de acesso",
-                        "A.8.32 Gestao de mudancas")
+                        "A.8.32 Gestão de mudancas")
                 .nist("PR.AA-05", "DE.CM-03")
-                .recommendation("Reverter concessoes sem chamado aprovado, exigir fluxo de aprovacao (IGA/PAM) "
-                        + "para grupos privilegiados, impedir login interativo de contas de servico e fazer "
-                        + "recertificacao periodica de acessos.")
-                .falsePositives("Concessao legitima vinculada a GMUD/chamado aprovado.")
+                .recommendation("Reverter concessões sem chamado aprovado, exigir fluxo de aprovação (IGA/PAM) "
+                        + "para grupos privilegiados, impedir login interativo de contas de serviço e fazer "
+                        + "recertificação periódica de acessos.")
+                .falsePositives("Concessão legítima vinculada a GMUD/chamado aprovado.")
                 .evidence(changes)
                 .build());
     }

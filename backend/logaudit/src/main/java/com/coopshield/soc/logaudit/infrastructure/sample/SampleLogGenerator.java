@@ -133,7 +133,7 @@ public final class SampleLogGenerator {
     }
 
     private String inventoryCsv() {
-        StringBuilder sb = new StringBuilder("# Exportacao sintetica da CMDB - cooperativa ficticia\n");
+        StringBuilder sb = new StringBuilder("# Exportação sintética da CMDB - cooperativa fictícia\n");
         sb.append("asset_id,hostname,mac,ip,vlan,owner,criticality\n");
         for (Asset a : assets) {
             String mac = a.host().equals("VPN-GW-01") ? VPN_INSIDE_MAC : a.mac();
@@ -268,9 +268,9 @@ public final class SampleLogGenerator {
         // 7) Conta de servico usada interativamente e escalonamento de privilegio.
         User svc = new User("svc-backup", "u-9001", asset("BKP-01"), false, null);
         authJson(at(2, 52), "authentication", "user-login", "success", "dc-01", svc, VPN_CLIENT_IP, null, null,
-                "Logon RemoteInteractive (tipo 10) de conta de servico", null);
+                "Logon RemoteInteractive (tipo 10) de conta de serviço", null);
         authJson(at(2, 55), "identity", "privilege-grant", "success", "dc-01", svc, VPN_CLIENT_IP, null, null,
-                "Usuario adicionado ao grupo 'Domain Admins' (EventID 4728)", COMPROMISED_USER);
+                "Usuário adicionado ao grupo 'Domain Admins' (EventID 4728)", COMPROMISED_USER);
 
         // 8) Dispositivo plantado passa a responder pelo IP de uma estacao do financeiro (ARP spoofing).
         Asset finWs = asset("WS-FIN-005");
@@ -332,8 +332,8 @@ public final class SampleLogGenerator {
     private void vpnLogin(ZonedDateTime t, User u, String ip, boolean failure, String mac, String host,
                           int priorFailures) {
         authJson(t, "vpn", "user-login", failure ? "failure" : "success", "vpn-gw-01", u, ip, mac, host,
-                failure ? "Falha de autenticacao na VPN SSL" : "Sessao VPN estabelecida"
-                        + (priorFailures > 0 ? " apos " + priorFailures + " falhas" : ""), null);
+                failure ? "Falha de autenticação na VPN SSL" : "Sessão VPN estabelecida"
+                        + (priorFailures > 0 ? " após " + priorFailures + " falhas" : ""), null);
     }
 
     private void authJson(ZonedDateTime t, String module, String action, String outcome, String observer, User u,

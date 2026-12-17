@@ -53,23 +53,23 @@ public final class ImpossibleTravelDetector implements Detector {
                     continue;
                 }
                 findings.add(FindingBuilder.of(ID)
-                        .title("Viagem impossivel na conta " + user)
+                        .title("Viagem impossível na conta " + user)
                         .category("Credenciais e acesso")
                         .description(String.format(Locale.ROOT,
                                 "Login de '%s' em %s (%s) e, %d min depois, em %s (%s): %.0f km, o que exigiria "
                                         + "%.0f km/h (limite %.0f km/h). Indica credencial usada por terceiro ou "
-                                        + "sessao sequestrada.",
+                                        + "sessão sequestrada.",
                                 user, previous.geo().label(), previous.sourceIp(), minutes, current.geo().label(),
                                 current.sourceIp(), km, speed, context.settings().impossibleTravelKmh()))
                         .likelihood(4)
                         .impact(4)
                         .mitre("T1078 Valid Accounts", "Initial Access")
-                        .killChain("Exploracao (Exploitation)")
-                        .iso("A.8.16 Atividades de monitoramento", "A.8.5 Autenticacao segura",
-                                "A.5.17 Informacoes de autenticacao")
+                        .killChain("Exploração (Exploitation)")
+                        .iso("A.8.16 Atividades de monitoramento", "A.8.5 Autenticação segura",
+                                "A.5.17 Informações de autenticação")
                         .nist("DE.AE-02", "DE.CM-01", "PR.AA-03")
-                        .recommendation("Confirmar com o usuario por canal independente, revogar sessoes e tokens, "
-                                + "redefinir credenciais e aplicar acesso condicional por geolocalizacao.")
+                        .recommendation("Confirmar com o usuário por canal independente, revogar sessões e tokens, "
+                                + "redefinir credenciais e aplicar acesso condicional por geolocalização.")
                         .falsePositives("Uso de VPN pessoal/proxy, ou base GeoIP imprecisa para o provedor.")
                         .evidence(List.of(previous, current))
                         .build());

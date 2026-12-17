@@ -11,7 +11,7 @@ public final class Ipv4 {
     private Ipv4() {
     }
 
-    /** Converte "a.b.c.d" em inteiro sem sinal, ou vazio se invalido. */
+    /** Converte "a.b.c.d" em inteiro sem sinal, ou vazio se inválido. */
     public static Optional<Long> toLong(String ip) {
         if (ip == null) {
             return Optional.empty();

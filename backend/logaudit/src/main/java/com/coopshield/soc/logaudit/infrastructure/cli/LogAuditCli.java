@@ -83,7 +83,7 @@ public final class LogAuditCli {
                 .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         LogAuditAnalyzer analyzer = new LogAuditAnalyzer(AnalysisSettings.defaults(), new SyntheticGeoIpResolver());
         LogAuditReport report = analyzer.analyze(new MultiFormatLogReader(mapper).read(sources),
-                "Auditoria de logs - " + (sample ? "conjunto sintetico " + date : input.getFileName()),
+                "Auditoria de logs - " + (sample ? "conjunto sintético " + date : input.getFileName()),
                 generatedBy, "CLI", generatedAt != null ? generatedAt : Instant.now());
         List<Path> files = new ReportBundleWriter(mapper).write(report, output);
 

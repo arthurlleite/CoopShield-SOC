@@ -87,7 +87,7 @@ public class LogAuditController {
             @AuthenticationPrincipal AuthenticatedPrincipal principal) {
         LocalDate day = date == null ? SampleLogGenerator.DEFAULT_DATE : date;
         LogAuditReport report = service.generate(SampleLogGenerator.generate(day),
-                "Auditoria de logs - conjunto sintetico " + day, principal.username(),
+                "Auditoria de logs - conjunto sintético " + day, principal.username(),
                 LogAuditService.TRIGGER_SAMPLE);
         return ResponseEntity.status(HttpStatus.CREATED).body(LogAuditSummaryResponse.from(report));
     }

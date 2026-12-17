@@ -31,7 +31,7 @@ public final class Characters {
             "synthetic-it-admin-01", "IT_ADMIN", "synthetic-it-hq");
 
     public static final Character PATRICIA_GOMES = new Character(
-            "patricia-gomes", "Patricia Gomes (Auditora)",
+            "patricia-gomes", "Patrícia Gomes (Auditora)",
             "synthetic-auditor-01", "AUDITOR", "synthetic-audit-hq");
 
     private static final List<Character> ALL = List.of(

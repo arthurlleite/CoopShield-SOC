@@ -18,7 +18,7 @@ final class Timestamps {
         try {
             return OffsetDateTime.parse(value).toInstant();
         } catch (DateTimeParseException | NullPointerException e) {
-            throw new LineParseException("timestamp invalido ou sem fuso horario");
+            throw new LineParseException("timestamp inválido ou sem fuso horário");
         }
     }
 }

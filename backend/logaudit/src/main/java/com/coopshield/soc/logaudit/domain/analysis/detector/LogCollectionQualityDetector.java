@@ -33,20 +33,20 @@ public final class LogCollectionQualityDetector implements Detector {
                 .limit(10).collect(Collectors.joining("; "));
         int total = context.dataset().sources().stream().mapToInt(SourceSummary::totalLines).sum();
         return List.of(FindingBuilder.of(ID)
-                .title("Registros de log ilegiveis ou incompletos (" + errors.size() + ")")
+                .title("Registros de log ilegíveis ou incompletos (" + errors.size() + ")")
                 .category("Integridade de logs")
-                .description(errors.size() + " de " + total + " linhas nao puderam ser interpretadas: " + where
-                        + ". Linhas truncadas ou fora do padrao criam pontos cegos e podem indicar falha no "
-                        + "coletor ou adulteracao.")
+                .description(errors.size() + " de " + total + " linhas não puderam ser interpretadas: " + where
+                        + ". Linhas truncadas ou fora do padrão criam pontos cegos e podem indicar falha no "
+                        + "coletor ou adulteração.")
                 .likelihood(2)
                 .impact(2)
                 .mitre("T1562.006 Impair Defenses: Indicator Blocking", "Defense Evasion")
                 .killChain("Transversal (monitoramento)")
-                .iso("A.8.15 Registro de logs", "A.8.17 Sincronizacao do relogio")
+                .iso("A.8.15 Registro de logs", "A.8.17 Sincronização do relógio")
                 .nist("PR.PS-04", "DE.CM-09")
                 .recommendation("Padronizar o formato no coletor (syslog RFC 5424/JSON), monitorar a taxa de "
                         + "parsing como KRI e alertar quando uma fonte parar de enviar logs.")
-                .falsePositives("Mudanca de versao do equipamento alterando o formato do log.")
+                .falsePositives("Mudança de versão do equipamento alterando o formato do log.")
                 .asset(errors.getFirst().sourceName())
                 .build());
     }

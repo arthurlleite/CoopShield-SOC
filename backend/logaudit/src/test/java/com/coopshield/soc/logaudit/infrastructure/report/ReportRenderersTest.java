@@ -85,7 +85,7 @@ class ReportRenderersTest {
         assertThat(first.has("@timestamp")).isTrue();
         assertThat(first.get("labels.audit_report_id").asText()).isEqualTo(report.reportId());
         String markdown = Files.readString(dir.resolve("report.md"));
-        assertThat(markdown).contains("## 6. Plano de acao (5W2H)").contains("F-01");
+        assertThat(markdown).contains("## 6. Plano de ação (5W2H)").contains("F-01");
         JsonNode json = mapper.readTree(dir.resolve("report.json").toFile());
         assertThat(json.get("findings").get(0).get("riskScore").asInt()).isPositive();
         assertThat(json.get("records").get(0).has("success")).isFalse();

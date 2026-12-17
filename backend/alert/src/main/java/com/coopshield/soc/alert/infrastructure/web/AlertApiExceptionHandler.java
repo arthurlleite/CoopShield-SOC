@@ -35,7 +35,7 @@ public class AlertApiExceptionHandler {
     @ExceptionHandler(ConcurrentAlertUpdateException.class)
     public ResponseEntity<AlertApiError> concurrentUpdate() {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(AlertApiError.of("concurrent_update",
-                "O alerta foi alterado por outra requisicao; recarregue e tente novamente."));
+                "O alerta foi alterado por outra requisição; recarregue e tente novamente."));
     }
 
     @ExceptionHandler(InvalidAlertCommandException.class)
@@ -49,12 +49,12 @@ public class AlertApiExceptionHandler {
                 .map(fieldError -> fieldError.getField() + " " + fieldError.getDefaultMessage())
                 .toList();
         return ResponseEntity.badRequest().body(new AlertApiError("invalid_request",
-                "A requisicao nao passou na validacao.", violations));
+                "A requisição não passou na validação.", violations));
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<AlertApiError> unreadable() {
         return ResponseEntity.badRequest().body(AlertApiError.of("invalid_request",
-                "Corpo ou parametro da requisicao invalido."));
+                "Corpo ou parâmetro da requisição inválido."));
     }
 }

@@ -36,15 +36,15 @@ final class EcsJsonLineParser {
         try {
             node = mapper.readTree(line);
         } catch (JsonProcessingException e) {
-            throw new LineParseException("JSON invalido");
+            throw new LineParseException("JSON inválido");
         }
         if (node == null || !node.isObject()) {
-            throw new LineParseException("JSON nao e um objeto");
+            throw new LineParseException("JSON não é um objeto");
         }
         String timestamp = text(node, "@timestamp");
         String action = text(node, "event.action");
         if (timestamp == null || action == null) {
-            throw new LineParseException("campos obrigatorios ausentes (@timestamp/event.action)");
+            throw new LineParseException("campos obrigatórios ausentes (@timestamp/event.action)");
         }
         String module = text(node, "event.module");
         LogSourceType type = module != null && FLOW_MODULES.contains(module.toLowerCase(Locale.ROOT))

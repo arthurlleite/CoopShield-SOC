@@ -148,7 +148,7 @@ final class IncidentTestDoubles {
                 throw new UnknownPlaybookStepException(playbookId + "/" + stepId);
             }
             return new SimulatedPlaybookStep(playbookId, "Conta", stepId, "Bloquear conta (simulado)", "CONTAINMENT",
-                    "BLOCK_ACCOUNT", true, "[SIMULADO] Bloqueio temporario. Nenhuma acao real foi executada.");
+                    "BLOCK_ACCOUNT", true, "[SIMULADO] Bloqueio temporário. Nenhuma ação real foi executada.");
         }
     }
 

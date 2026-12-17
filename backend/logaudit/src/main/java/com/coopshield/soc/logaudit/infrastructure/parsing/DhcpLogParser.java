@@ -51,7 +51,7 @@ final class DhcpLogParser {
                     .message("DHCPDISCOVER via " + discover.group(5))
                     .build();
         }
-        throw new LineParseException("mensagem dhcpd nao suportada");
+        throw new LineParseException("mensagem dhcpd não suportada");
     }
 
     private static LogRecord.Builder base(String ts, String host, String sourceName, int lineNumber) {

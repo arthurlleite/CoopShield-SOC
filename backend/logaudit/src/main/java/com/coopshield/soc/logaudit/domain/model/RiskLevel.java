@@ -8,9 +8,9 @@ package com.coopshield.soc.logaudit.domain.model;
  */
 public enum RiskLevel {
     LOW("Baixo"),
-    MEDIUM("Medio"),
+    MEDIUM("Médio"),
     HIGH("Alto"),
-    CRITICAL("Critico");
+    CRITICAL("Crítico");
 
     private final String label;
 

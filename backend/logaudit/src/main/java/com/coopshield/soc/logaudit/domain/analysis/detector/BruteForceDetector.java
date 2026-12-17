@@ -57,31 +57,31 @@ public final class BruteForceDetector implements Detector {
                     .distinct().collect(Collectors.joining(", "));
             long minutes = Math.max(1, Duration.between(burst.getFirst().timestamp(), lastFailure.timestamp())
                     .toMinutes());
-            String description = burst.size() + " falhas de autenticacao da conta '" + user + "' em " + minutes
+            String description = burst.size() + " falhas de autenticação da conta '" + user + "' em " + minutes
                     + " min, a partir de " + ips + "."
                     + success.map(s -> " Em seguida houve LOGIN BEM-SUCEDIDO a partir de " + s.sourceIp()
                             + (s.geo() != null ? " (" + s.geo().label() + ")" : "")
                             + ": a conta deve ser tratada como comprometida.").orElse(" Nenhum sucesso subsequente.");
             findings.add(FindingBuilder.of(ID)
                     .title(success.isPresent()
-                            ? "Conta provavelmente comprometida por forca bruta: " + user
-                            : "Tentativa de forca bruta contra a conta " + user)
+                            ? "Conta provavelmente comprometida por força bruta: " + user
+                            : "Tentativa de força bruta contra a conta " + user)
                     .category("Credenciais e acesso")
                     .description(description)
                     .likelihood(success.isPresent() ? 5 : 4)
                     .impact(success.isPresent() ? 4 : 3)
                     .mitre(success.isPresent() ? "T1110.001 Password Guessing + T1078 Valid Accounts"
                             : "T1110.001 Password Guessing", "Credential Access")
-                    .killChain("Exploracao (Exploitation)")
-                    .iso("A.5.17 Informacoes de autenticacao", "A.8.5 Autenticacao segura",
+                    .killChain("Exploração (Exploitation)")
+                    .iso("A.5.17 Informações de autenticação", "A.8.5 Autenticação segura",
                             "A.8.16 Atividades de monitoramento")
                     .nist("PR.AA-03", "DE.CM-01", "RS.MI-01")
                     .recommendation(success.isPresent()
-                            ? "Revogar sessoes ativas, redefinir a senha, exigir MFA resistente a phishing (FIDO2) e "
-                                    + "investigar todas as acoes da conta apos o login suspeito."
+                            ? "Revogar sessões ativas, redefinir a senha, exigir MFA resistente a phishing (FIDO2) e "
+                                    + "investigar todas as ações da conta após o login suspeito."
                             : "Aplicar bloqueio progressivo por conta e por origem, exigir MFA e bloquear a origem "
-                                    + "no perimetro.")
-                    .falsePositives("Usuario que esqueceu a senha apos troca recente; aplicativo com senha antiga "
+                                    + "no perímetro.")
+                    .falsePositives("Usuário que esqueceu a senha após troca recente; aplicativo com senha antiga "
                             + "em cache tentando reconectar.")
                     .evidence(evidence)
                     .build());

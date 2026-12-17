@@ -14,24 +14,24 @@ export const SCENARIOS: ScenarioResponse[] = [
   {
     id: 'account-compromised',
     name: 'Conta possivelmente comprometida',
-    description: 'Varias falhas de login seguidas de sucesso, em dispositivo desconhecido - jornada de referencia da Fase 0.',
+    description: 'Várias falhas de login seguidas de sucesso, em dispositivo desconhecido - jornada de referência da Fase 0.',
     defaultEventCount: 6,
   },
-  { id: 'privilege-abuse', name: 'Abuso de privilegio', description: 'Acoes de exportacao/consulta fora do padrao esperado para o perfil do ator.', defaultEventCount: 3 },
-  { id: 'mass-query', name: 'Consulta massiva', description: 'Grande volume de consultas a registros ficticios em curto intervalo.', defaultEventCount: 20 },
-  { id: 'atypical-export', name: 'Exportacao atipica', description: 'Exportacao de dados ficticios em volume ou padrao fora do esperado.', defaultEventCount: 3 },
-  { id: 'pii-exposed', name: 'Dado sensivel exposto', description: 'Deteccao de dado classificado como sensivel em texto puro (violacao de politica).', defaultEventCount: 2 },
-  { id: 'admin-change', name: 'Alteracao administrativa', description: 'Criacao de conta ou alteracao de permissao de usuario ficticio.', defaultEventCount: 2 },
+  { id: 'privilege-abuse', name: 'Abuso de privilégio', description: 'Ações de exportação/consulta fora do padrão esperado para o perfil do ator.', defaultEventCount: 3 },
+  { id: 'mass-query', name: 'Consulta massiva', description: 'Grande volume de consultas a registros fictícios em curto intervalo.', defaultEventCount: 20 },
+  { id: 'atypical-export', name: 'Exportação atípica', description: 'Exportação de dados fictícios em volume ou padrão fora do esperado.', defaultEventCount: 3 },
+  { id: 'pii-exposed', name: 'Dado sensível exposto', description: 'Detecção de dado classificado como sensível em texto puro (violação de política).', defaultEventCount: 2 },
+  { id: 'admin-change', name: 'Alteração administrativa', description: 'Criação de conta ou alteração de permissão de usuário fictício.', defaultEventCount: 2 },
   { id: 'api-anomaly', name: 'Anomalia de API', description: 'Pico de respostas de erro (401/403/5xx) em endpoint monitorado.', defaultEventCount: 8 },
-  { id: 'atypical-auth', name: 'Autenticacao atipica', description: 'Login em horario ou regiao fora do padrao habitual do ator.', defaultEventCount: 2 },
-  { id: 'unknown-device', name: 'Dispositivo desconhecido', description: 'Login bem-sucedido a partir de um dispositivo nao reconhecido na linha de base.', defaultEventCount: 2 },
+  { id: 'atypical-auth', name: 'Autenticação atípica', description: 'Login em horário ou região fora do padrão habitual do ator.', defaultEventCount: 2 },
+  { id: 'unknown-device', name: 'Dispositivo desconhecido', description: 'Login bem-sucedido a partir de um dispositivo não reconhecido na linha de base.', defaultEventCount: 2 },
   {
     id: 'failures-then-success',
     name: 'Falhas seguidas de sucesso',
     description: 'Tentativas de login falhas seguidas de sucesso, em dispositivo conhecido (sem troca de dispositivo).',
     defaultEventCount: 4,
   },
-  { id: 'unauthorized-endpoint', name: 'Endpoint nao autorizado', description: 'Tentativas de acesso negadas a um recurso fora do perfil do ator.', defaultEventCount: 2 },
+  { id: 'unauthorized-endpoint', name: 'Endpoint não autorizado', description: 'Tentativas de acesso negadas a um recurso fora do perfil do ator.', defaultEventCount: 2 },
 ];
 
 export interface DemoCharacter extends CharacterResponse {
@@ -51,7 +51,7 @@ export const CHARACTERS: DemoCharacter[] = [
     userId: 'synthetic-branch-manager-01',
   },
   { id: 'marina-souza', displayName: 'Marina Souza (Administradora de TI)', role: 'IT_ADMIN', unit: 'synthetic-it-hq', userId: 'synthetic-it-admin-01' },
-  { id: 'patricia-gomes', displayName: 'Patricia Gomes (Auditora)', role: 'AUDITOR', unit: 'synthetic-audit-hq', userId: 'synthetic-auditor-01' },
+  { id: 'patricia-gomes', displayName: 'Patrícia Gomes (Auditora)', role: 'AUDITOR', unit: 'synthetic-audit-hq', userId: 'synthetic-auditor-01' },
 ];
 
 export const toCharacterResponse = ({ id, displayName, role, unit }: DemoCharacter): CharacterResponse => ({ id, displayName, role, unit });
@@ -84,14 +84,14 @@ export const PLAYBOOKS = playbooksJson as unknown as PlaybookResponse[];
 
 /** PlaybookActionType.simulatedEffect (null = checklist manual). */
 export const SIMULATED_EFFECT: Record<string, string | null> = {
-  BLOCK_ACCOUNT: 'Bloqueio temporario da conta sintetica',
-  REVOKE_SESSIONS: 'Revogacao de todas as sessoes e tokens ativos da conta sintetica',
-  FORCE_CREDENTIAL_RESET: 'Redefinicao obrigatoria de credenciais no proximo acesso',
-  ISOLATE_DEVICE: 'Isolamento de rede do dispositivo sintetico',
-  REVOKE_PRIVILEGES: 'Revogacao das permissoes elevadas concedidas',
-  SUSPEND_DATA_EXPORT: 'Suspensao das exportacoes de dados da conta sintetica',
-  BLOCK_NETWORK_SOURCE: 'Bloqueio da origem de rede (hash de IP) no perimetro',
-  COLLECT_EVIDENCE: 'Coleta e preservacao de evidencias com cadeia de custodia',
-  NOTIFY_STAKEHOLDERS: 'Notificacao das partes interessadas (gestao, DPO, juridico)',
+  BLOCK_ACCOUNT: 'Bloqueio temporário da conta sintética',
+  REVOKE_SESSIONS: 'Revogação de todas as sessões e tokens ativos da conta sintética',
+  FORCE_CREDENTIAL_RESET: 'Redefinição obrigatória de credenciais no próximo acesso',
+  ISOLATE_DEVICE: 'Isolamento de rede do dispositivo sintético',
+  REVOKE_PRIVILEGES: 'Revogação das permissões elevadas concedidas',
+  SUSPEND_DATA_EXPORT: 'Suspensão das exportações de dados da conta sintética',
+  BLOCK_NETWORK_SOURCE: 'Bloqueio da origem de rede (hash de IP) no perímetro',
+  COLLECT_EVIDENCE: 'Coleta e preservação de evidências com cadeia de custódia',
+  NOTIFY_STAKEHOLDERS: 'Notificação das partes interessadas (gestão, DPO, jurídico)',
   MANUAL_CHECKLIST: null,
 };

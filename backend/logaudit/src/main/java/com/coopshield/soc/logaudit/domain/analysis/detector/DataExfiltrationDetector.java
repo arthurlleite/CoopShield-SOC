@@ -46,24 +46,24 @@ public final class DataExfiltrationDetector implements Detector {
             String dst = first.destinationIp();
             boolean offHours = flows.stream().anyMatch(r -> context.isOffHours(r.timestamp()));
             findings.add(FindingBuilder.of(ID)
-                    .title("Possivel exfiltracao de dados: " + humanBytes(total) + " para " + dst)
+                    .title("Possível exfiltração de dados: " + humanBytes(total) + " para " + dst)
                     .category("Vazamento de dados")
                     .description("O host " + context.describeIp(src) + " enviou " + humanBytes(total) + " em "
                             + flows.size() + " fluxo(s) para o destino externo " + dst
                             + context.geoOf(dst).map(g -> " (" + g.label() + ")").orElse("")
-                            + (offHours ? ", fora do horario comercial" : "") + ". Limite configurado: "
+                            + (offHours ? ", fora do horário comercial" : "") + ". Limite configurado: "
                             + humanBytes(context.settings().exfiltrationBytes()) + ". Havendo dado pessoal, avaliar "
-                            + "comunicacao a ANPD (LGPD art. 48) e ao regulador.")
+                            + "comunicação a ANPD (LGPD art. 48) e ao regulador.")
                     .likelihood(offHours ? 5 : 4)
                     .impact(context.impactOf(List.of(src), 5))
                     .mitre("T1048 Exfiltration Over Alternative Protocol", "Exfiltration")
-                    .killChain("Acoes no objetivo (Actions on Objectives)")
-                    .iso("A.8.12 Prevencao de vazamento de dados", "A.5.14 Transferencia de informacoes",
-                            "A.5.24 Planejamento da gestao de incidentes")
+                    .killChain("Ações no objetivo (Actions on Objectives)")
+                    .iso("A.8.12 Prevenção de vazamento de dados", "A.5.14 Transferência de informações",
+                            "A.5.24 Planejamento da gestão de incidentes")
                     .nist("DE.CM-01", "PR.DS-02", "RS.CO-02")
-                    .recommendation("Bloquear o destino, preservar evidencias, acionar o plano de resposta a "
+                    .recommendation("Bloquear o destino, preservar evidências, acionar o plano de resposta a "
                             + "incidentes, implantar DLP/egress filtering e alertas de volume por host.")
-                    .falsePositives("Backup em nuvem ou replicacao legitima para provedor contratado - manter lista "
+                    .falsePositives("Backup em nuvem ou replicação legítima para provedor contratado - manter lista "
                             + "de destinos autorizados.")
                     .evidence(flows)
                     .build());

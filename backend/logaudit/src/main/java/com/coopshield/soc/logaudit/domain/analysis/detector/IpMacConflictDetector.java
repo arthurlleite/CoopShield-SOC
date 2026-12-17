@@ -48,27 +48,27 @@ public final class IpMacConflictDetector implements Detector {
             if (macs.size() < 2) {
                 return;
             }
-            String expected = registered.map(a -> " O inventario registra " + a.mac() + " (" + a.hostname() + ").")
+            String expected = registered.map(a -> " O inventário registra " + a.mac() + " (" + a.hostname() + ").")
                     .orElse("");
             List<LogRecord> divergent = registered
                     .map(a -> records.stream().filter(r -> !r.sourceMac().equalsIgnoreCase(a.mac())).toList())
                     .orElse(records);
             findings.add(FindingBuilder.of(ID)
-                    .title("Conflito IP x MAC em " + context.describeIp(ip) + " (possivel ARP spoofing)")
-                    .category("Seguranca de rede e perimetro")
-                    .description("O IP " + ip + " foi observado com " + macs.size() + " enderecos MAC distintos: "
+                    .title("Conflito IP x MAC em " + context.describeIp(ip) + " (possível ARP spoofing)")
+                    .category("Segurança de rede e perímetro")
+                    .description("O IP " + ip + " foi observado com " + macs.size() + " endereços MAC distintos: "
                             + String.join(", ", macs) + "." + expected
-                            + " Um host respondendo pelo IP de outro permite interceptar trafego (MITM).")
+                            + " Um host respondendo pelo IP de outro permite interceptar tráfego (MITM).")
                     .likelihood(4)
                     .impact(context.impactOf(List.of(ip), 4))
                     .mitre("T1557.002 Adversary-in-the-Middle: ARP Cache Poisoning",
                             "Credential Access / Collection")
-                    .killChain("Exploracao (Exploitation)")
-                    .iso("A.8.20 Seguranca de redes", "A.8.22 Segregacao de redes", "A.5.9 Inventario de ativos")
+                    .killChain("Exploração (Exploitation)")
+                    .iso("A.8.20 Segurança de redes", "A.8.22 Segregação de redes", "A.5.9 Inventário de ativos")
                     .nist("DE.CM-01", "PR.IR-01")
                     .recommendation("Habilitar DHCP snooping + Dynamic ARP Inspection e port security nos switches, "
-                            + "localizar a porta fisica do MAC divergente e isola-la.")
-                    .falsePositives("Troca de placa de rede sem atualizacao do inventario; cluster com IP virtual "
+                            + "localizar a porta física do MAC divergente e isola-la.")
+                    .falsePositives("Troca de placa de rede sem atualização do inventário; cluster com IP virtual "
                             + "(VRRP/HSRP).")
                     .evidence(divergent.isEmpty() ? records : divergent)
                     .build());

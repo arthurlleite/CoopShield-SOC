@@ -53,20 +53,20 @@ public final class UnknownDeviceDetector implements Detector {
         boolean authenticated = unknown.values().stream().flatMap(List::stream)
                 .anyMatch(r -> AnalysisContext.LOGIN.equals(r.action()) && r.isSuccess());
         return List.of(FindingBuilder.of(ID)
-                .title("Dispositivos nao inventariados na rede (" + unknown.size() + ")")
-                .category("Gestao de ativos")
-                .description(unknown.size() + " endereco(s) MAC sem registro no inventario: " + detail + "."
+                .title("Dispositivos não inventariados na rede (" + unknown.size() + ")")
+                .category("Gestão de ativos")
+                .description(unknown.size() + " endereço(s) MAC sem registro no inventário: " + detail + "."
                         + (authenticated ? " Ao menos um deles AUTENTICOU com sucesso em conta corporativa." : ""))
                 .likelihood(authenticated ? 4 : 3)
                 .impact(4)
                 .mitre("T1200 Hardware Additions", "Initial Access")
                 .killChain("Entrega (Delivery)")
-                .iso("A.5.9 Inventario de informacoes e outros ativos associados",
-                        "A.8.1 Dispositivos endpoint do usuario", "A.8.20 Seguranca de redes")
+                .iso("A.5.9 Inventário de informações e outros ativos associados",
+                        "A.8.1 Dispositivos endpoint do usuário", "A.8.20 Segurança de redes")
                 .nist("ID.AM-01", "DE.CM-01")
-                .recommendation("Implantar NAC/802.1X para bloquear dispositivos nao registrados, conciliar o "
-                        + "inventario (CMDB) com o DHCP semanalmente e verificar fisicamente os dispositivos.")
-                .falsePositives("Equipamento novo ainda nao cadastrado; MAC aleatorio (privacidade) de celulares "
+                .recommendation("Implantar NAC/802.1X para bloquear dispositivos não registrados, conciliar o "
+                        + "inventário (CMDB) com o DHCP semanalmente e verificar fisicamente os dispositivos.")
+                .falsePositives("Equipamento novo ainda não cadastrado; MAC aleatório (privacidade) de celulares "
                         + "na rede de convidados.")
                 .evidence(unknown.values().stream().flatMap(List::stream).toList())
                 .build());

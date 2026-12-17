@@ -1,4 +1,4 @@
-# Exportacao sintetica da CMDB - cooperativa ficticia
+# Exportação sintética da CMDB - cooperativa fictícia
 asset_id,hostname,mac,ip,vlan,owner,criticality
 AST-001,DC-01,02:1a:2b:0a:00:0a,10.10.10.10,10,Infraestrutura,5
 AST-002,FS-FIN-01,02:1a:2b:0a:00:14,10.10.10.20,10,Financeiro,5

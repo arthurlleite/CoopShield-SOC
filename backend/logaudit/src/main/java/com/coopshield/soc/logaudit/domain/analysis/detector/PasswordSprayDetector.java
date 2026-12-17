@@ -44,20 +44,20 @@ public final class PasswordSprayDetector implements Detector {
             findings.add(FindingBuilder.of(ID)
                     .title("Password spraying a partir de " + ip)
                     .category("Credenciais e acesso")
-                    .description("A origem " + ip + geo + " falhou a autenticacao contra " + users
+                    .description("A origem " + ip + geo + " falhou a autenticação contra " + users
                             + " contas distintas dentro de " + context.settings().sprayWindow().toMinutes()
-                            + " min - padrao classico de spraying (uma senha comum testada em muitas contas).")
+                            + " min - padrão clássico de spraying (uma senha comum testada em muitas contas).")
                     .likelihood(4)
                     .impact(3)
                     .mitre("T1110.003 Password Spraying", "Credential Access")
-                    .killChain("Exploracao (Exploitation)")
-                    .iso("A.5.17 Informacoes de autenticacao", "A.8.5 Autenticacao segura",
-                            "A.8.20 Seguranca de redes")
+                    .killChain("Exploração (Exploitation)")
+                    .iso("A.5.17 Informações de autenticação", "A.8.5 Autenticação segura",
+                            "A.8.20 Segurança de redes")
                     .nist("PR.AA-03", "DE.CM-01", "DE.AE-02")
-                    .recommendation("Bloquear a origem no perimetro/WAF, aplicar limite de tentativas por IP, "
+                    .recommendation("Bloquear a origem no perímetro/WAF, aplicar limite de tentativas por IP, "
                             + "exigir MFA em todos os acessos externos e proibir senhas comuns (lista de senhas "
                             + "vazadas).")
-                    .falsePositives("Proxy/NAT corporativo concentrando varios usuarios legitimos atras do mesmo IP.")
+                    .falsePositives("Proxy/NAT corporativo concentrando vários usuários legitimos atras do mesmo IP.")
                     .evidence(window)
                     .build());
         });

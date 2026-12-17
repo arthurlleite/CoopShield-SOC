@@ -84,7 +84,7 @@ public class DataProtectionController {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<DataProtectionErrorResponse> unreadableBody() {
         return noStore(HttpStatus.BAD_REQUEST).body(new DataProtectionErrorResponse("invalid_request",
-                "Corpo da requisicao ausente ou invalido.", null));
+                "Corpo da requisição ausente ou invalido.", null));
     }
 
     private static ResponseEntity<DataProtectionErrorResponse> denial(DetokenizationResult result) {
@@ -107,12 +107,12 @@ public class DataProtectionController {
     private static String messageFor(DetokenizationDenialReason reason) {
         return switch (reason) {
             case ROLE_NOT_ALLOWED -> "Acesso negado para o perfil atual.";
-            case INVALID_JUSTIFICATION -> "Justificativa obrigatoria, com o tamanho minimo exigido pela politica (padrao: 20 caracteres).";
+            case INVALID_JUSTIFICATION -> "Justificativa obrigatória, com o tamanho mínimo exigido pela política (padrão: 20 caracteres).";
             case INVALID_TOKEN -> "Token em formato invalido.";
             case INVALID_CORRELATION_ID -> "correlationId deve ser um UUID.";
-            case RATE_LIMITED -> "Limite de solicitacoes de destokenizacao atingido; tente mais tarde.";
-            case TOKEN_NOT_FOUND -> "Token nao encontrado.";
-            case INTEGRITY_FAILURE -> "Nao foi possivel recuperar o valor protegido.";
+            case RATE_LIMITED -> "Limite de solicitações de destokenização atingido; tente mais tarde.";
+            case TOKEN_NOT_FOUND -> "Token não encontrado.";
+            case INTEGRITY_FAILURE -> "Não foi possível recuperar o valor protegido.";
         };
     }
 

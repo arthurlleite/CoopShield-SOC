@@ -35,8 +35,8 @@ public record SimulatedStepResult(
 
     public static SimulatedStepResult of(Playbook playbook, PlaybookStep step) {
         String outcome = step.automated()
-                ? "[SIMULADO] " + step.actionType().simulatedEffect() + ". Nenhuma acao real foi executada em"
-                        + " contas, sessoes, dispositivos ou sistemas."
+                ? "[SIMULADO] " + step.actionType().simulatedEffect() + ". Nenhuma ação real foi executada em"
+                        + " contas, sessões, dispositivos ou sistemas."
                 : "[CHECKLIST] Item manual registrado como concluido pelo analista: " + step.title() + ".";
         return new SimulatedStepResult(playbook.id(), playbook.name(), step.id(), step.title(), step.phase(),
                 step.actionType(), step.automated(), true, outcome);

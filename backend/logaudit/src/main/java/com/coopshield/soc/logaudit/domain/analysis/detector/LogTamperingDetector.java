@@ -31,20 +31,20 @@ public final class LogTamperingDetector implements Detector {
         }
         LogRecord first = events.getFirst();
         return List.of(FindingBuilder.of(ID)
-                .title("Limpeza/desativacao de trilha de auditoria")
+                .title("Limpeza/desativação de trilha de auditoria")
                 .category("Integridade de logs")
-                .description(events.size() + " evento(s) de limpeza ou desativacao de logs, o primeiro por '"
+                .description(events.size() + " evento(s) de limpeza ou desativação de logs, o primeiro por '"
                         + first.userName() + "' em " + first.observerHost()
-                        + ". Apagar a trilha de auditoria e tipico da fase final de um ataque.")
+                        + ". Apagar a trilha de auditoria e típico da fase final de um ataque.")
                 .likelihood(5)
                 .impact(4)
                 .mitre("T1070.001 Indicator Removal: Clear Windows Event Logs", "Defense Evasion")
-                .killChain("Acoes no objetivo (Actions on Objectives)")
-                .iso("A.8.15 Registro de logs", "A.8.16 Atividades de monitoramento", "A.5.28 Coleta de evidencias")
+                .killChain("Ações no objetivo (Actions on Objectives)")
+                .iso("A.8.15 Registro de logs", "A.8.16 Atividades de monitoramento", "A.5.28 Coleta de evidências")
                 .nist("PR.PS-04", "DE.CM-09")
-                .recommendation("Enviar logs em tempo real para repositorio imutavel (WORM/SIEM), restringir o "
-                        + "direito de limpar logs, preservar evidencias e abrir incidente.")
-                .falsePositives("Rotacao de logs automatizada mal configurada (confirmar origem da acao).")
+                .recommendation("Enviar logs em tempo real para repositório imutável (WORM/SIEM), restringir o "
+                        + "direito de limpar logs, preservar evidências e abrir incidente.")
+                .falsePositives("Rotação de logs automatizada mal configurada (confirmar origem da ação).")
                 .evidence(events)
                 .build());
     }

@@ -46,23 +46,23 @@ public final class ExposedRemoteServiceDetector implements Detector {
             long sources = records.stream().map(LogRecord::sourceIp).distinct().count();
             String transport = first.transport() == null ? "" : first.transport().toUpperCase(Locale.ROOT) + " ";
             findings.add(FindingBuilder.of(ID)
-                    .title("Servico " + serviceName(port) + " exposto a internet em " + context.describeIp(dst))
-                    .category("Seguranca de rede e perimetro")
-                    .description(records.size() + " conexoes " + transport + "aceitas de " + sources
+                    .title("Serviço " + serviceName(port) + " exposto a internet em " + context.describeIp(dst))
+                    .category("Segurança de rede e perímetro")
+                    .description(records.size() + " conexões " + transport + "aceitas de " + sources
                             + " origem(ns) externa(s) para " + context.describeIp(dst) + " porta " + port + " ("
-                            + serviceName(port) + "). Servicos de administracao remota expostos sao um dos "
+                            + serviceName(port) + "). Serviços de administração remota expostos são um dos "
                             + "principais vetores de ransomware.")
                     .likelihood(4)
                     .impact(context.impactOf(List.of(dst), 4))
                     .mitre("T1133 External Remote Services", "Initial Access")
                     .killChain("Entrega (Delivery)")
-                    .iso("A.8.20 Seguranca de redes", "A.8.21 Seguranca dos servicos de rede",
-                            "A.8.22 Segregacao de redes")
+                    .iso("A.8.20 Segurança de redes", "A.8.21 Segurança dos serviços de rede",
+                            "A.8.22 Segregação de redes")
                     .nist("PR.IR-01", "PR.PS-01", "ID.RA-01")
-                    .recommendation("Remover a regra de publicacao direta; acesso administrativo somente via VPN "
-                            + "com MFA/ZTNA e bastion com PAM (gravacao de sessao). Recertificar regras de firewall "
+                    .recommendation("Remover a regra de públicação direta; acesso administrativo somente via VPN "
+                            + "com MFA/ZTNA e bastion com PAM (gravação de sessão). Recertificar regras de firewall "
                             + "periodicamente.")
-                    .falsePositives("Nenhum aceitavel para administracao remota direta pela internet.")
+                    .falsePositives("Nenhum aceitável para administração remota direta pela internet.")
                     .asset(dst + ":" + port)
                     .evidence(records)
                     .build());

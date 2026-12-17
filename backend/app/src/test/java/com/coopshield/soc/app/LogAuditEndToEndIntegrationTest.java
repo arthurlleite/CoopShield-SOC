@@ -73,7 +73,7 @@ class LogAuditEndToEndIntegrationTest extends AbstractIntegrationTest {
                 new HttpEntity<>(auditor), String.class);
         assertThat(html.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(html.getHeaders().getFirst("Content-Security-Policy")).contains("default-src 'none'");
-        assertThat(html.getBody()).contains("Plano de acao 5W2H").contains("fernanda.lima");
+        assertThat(html.getBody()).contains("Plano de ação 5W2H").contains("fernanda.lima");
 
         ResponseEntity<String> csv = restTemplate.exchange(url(BASE + "/" + id + "/records.csv"), HttpMethod.GET,
                 new HttpEntity<>(auditor), String.class);

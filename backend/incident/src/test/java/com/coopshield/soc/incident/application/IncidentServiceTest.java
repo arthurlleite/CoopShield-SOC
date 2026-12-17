@@ -231,7 +231,7 @@ class IncidentServiceTest {
 
         assertThat(updated.playbookExecutions()).singleElement().satisfies(execution -> {
             assertThat(execution.simulated()).isTrue();
-            assertThat(execution.outcome()).contains("Nenhuma acao real");
+            assertThat(execution.outcome()).contains("Nenhuma ação real");
             assertThat(execution.executedBy()).isEqualTo("ana");
         });
         assertThat(audit.events).last().satisfies(event -> {

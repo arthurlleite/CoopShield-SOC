@@ -17,7 +17,7 @@ class SimulatedStepResultTest {
 
         assertThat(result.simulated()).isTrue();
         assertThat(result.automated()).isTrue();
-        assertThat(result.outcome()).startsWith("[SIMULADO]").contains("Nenhuma acao real foi executada");
+        assertThat(result.outcome()).startsWith("[SIMULADO]").contains("Nenhuma ação real foi executada");
         assertThat(result.phase()).isEqualTo(ResponsePhase.CONTAINMENT);
     }
 

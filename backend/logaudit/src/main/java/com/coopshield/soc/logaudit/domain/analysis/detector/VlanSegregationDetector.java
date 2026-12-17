@@ -40,21 +40,21 @@ public final class VlanSegregationDetector implements Detector {
                 .distinct().collect(Collectors.joining(", "));
         List<String> dsts = violations.stream().map(LogRecord::destinationIp).distinct().toList();
         return List.of(FindingBuilder.of(ID)
-                .title("Falha de segregacao: VLAN nao confiavel alcanca a rede interna")
-                .category("Seguranca de rede e perimetro")
-                .description(violations.size() + " conexao(oes) permitida(s) a partir da(s) VLAN(s) "
+                .title("Falha de segregação: VLAN não confiável alcança a rede interna")
+                .category("Segurança de rede e perímetro")
+                .description(violations.size() + " conexão(oes) permitida(s) a partir da(s) VLAN(s) "
                         + context.settings().untrustedVlans() + " para " + targets
                         + ". A rede de convidados nunca deveria alcancar servidores internos.")
                 .likelihood(4)
                 .impact(context.impactOf(dsts, 4))
                 .mitre("T1599 Network Boundary Bridging", "Defense Evasion")
                 .killChain("Entrega (Delivery)")
-                .iso("A.8.22 Segregacao de redes", "A.8.20 Seguranca de redes",
-                        "A.8.21 Seguranca dos servicos de rede")
+                .iso("A.8.22 Segregação de redes", "A.8.20 Segurança de redes",
+                        "A.8.21 Segurança dos serviços de rede")
                 .nist("PR.IR-01", "PR.PS-01")
-                .recommendation("Corrigir a ACL inter-VLAN (negar por padrao a partir da VLAN de convidados), "
-                        + "revisar regras com auditoria de firewall e validar com teste de segmentacao.")
-                .falsePositives("Servico explicitamente publicado para convidados (ex.: portal captive) - deve "
+                .recommendation("Corrigir a ACL inter-VLAN (negar por padrão a partir da VLAN de convidados), "
+                        + "revisar regras com auditoria de firewall e validar com teste de segmentação.")
+                .falsePositives("Serviço explicitamente publicado para convidados (ex.: portal captive) - deve "
                         + "estar documentado.")
                 .evidence(violations)
                 .build());

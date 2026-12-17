@@ -19,16 +19,16 @@ final class AssetInventoryCsvParser {
     Asset parse(String line) {
         String[] cols = line.split(",", -1);
         if (cols.length != 7) {
-            throw new LineParseException("inventario: esperado 7 colunas (" + HEADER + ")");
+            throw new LineParseException("inventário: esperado 7 colunas (" + HEADER + ")");
         }
         int criticality;
         try {
             criticality = Integer.parseInt(cols[6].trim());
         } catch (NumberFormatException e) {
-            throw new LineParseException("inventario: criticidade nao numerica");
+            throw new LineParseException("inventário: criticidade não numérica");
         }
         if (criticality < 1 || criticality > 5) {
-            throw new LineParseException("inventario: criticidade fora de 1-5");
+            throw new LineParseException("inventário: criticidade fora de 1-5");
         }
         Integer vlan = cols[4].isBlank() ? null : Integer.valueOf(cols[4].trim());
         return new Asset(cols[0].trim(), cols[1].trim(), blankToNull(cols[2]) == null ? null

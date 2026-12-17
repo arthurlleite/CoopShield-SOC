@@ -27,20 +27,20 @@ public final class MarkdownReportRenderer {
         String tz = r.timezone();
         StringBuilder sb = new StringBuilder();
         sb.append("# ").append(md(r.title())).append("\n\n");
-        sb.append("> Relatorio gerado automaticamente pelo CoopShield SOC. Dados sinteticos - ambiente educacional.\n\n");
+        sb.append("> Relatório gerado automaticamente pelo CoopShield SOC. Dados sintéticos - ambiente educacional.\n\n");
         sb.append("| Campo | Valor |\n|---|---|\n");
-        sb.append("| ID do relatorio | `").append(r.reportId()).append("` |\n");
+        sb.append("| ID do relatório | `").append(r.reportId()).append("` |\n");
         sb.append("| Gerado em | ").append(dateTime(r.generatedAt(), tz)).append(" (").append(tz).append(") |\n");
         sb.append("| Gerado por | ").append(md(r.generatedBy())).append(" (gatilho: ").append(r.trigger()).append(") |\n");
-        sb.append("| Periodo | ").append(dateTime(r.periodStart(), tz)).append(" a ")
+        sb.append("| Período | ").append(dateTime(r.periodStart(), tz)).append(" a ")
                 .append(dateTime(r.periodEnd(), tz)).append(" |\n");
         sb.append("| Volume | ").append(r.totalLines()).append(" linhas, ").append(r.parsedRecords())
-                .append(" eventos, ").append(r.parseErrors()).append(" ilegiveis, ")
-                .append(r.assetsInInventory()).append(" ativos no inventario |\n");
+                .append(" eventos, ").append(r.parseErrors()).append(" ilegíveis, ")
+                .append(r.assetsInInventory()).append(" ativos no inventário |\n");
         sb.append("| **Risco global** | **").append(r.overallRiskLevel().label().toUpperCase()).append(" (")
                 .append(r.overallRiskScore()).append("/100)** |\n\n");
 
-        sb.append("## 1. Sumario executivo\n\n");
+        sb.append("## 1. Sumário executivo\n\n");
         r.executiveSummary().forEach(p -> sb.append(p).append("\n\n"));
 
         sb.append("## 2. Escopo e fontes\n\n| Fonte | Formato detectado | Linhas | Eventos | Erros |\n|---|---|---:|---:|---:|\n");
@@ -73,23 +73,23 @@ public final class MarkdownReportRenderer {
         for (AuditFinding f : r.findings()) {
             sb.append("### ").append(f.id()).append(" - ").append(md(f.title())).append("\n\n");
             sb.append("| | |\n|---|---|\n");
-            sb.append("| Nivel | **").append(f.riskLevel().label()).append("** (P").append(f.likelihood()).append(" x I")
+            sb.append("| Nível | **").append(f.riskLevel().label()).append("** (P").append(f.likelihood()).append(" x I")
                     .append(f.impact()).append(" = ").append(f.riskScore()).append("/25) |\n");
             sb.append("| Categoria | ").append(md(f.category())).append(" |\n");
             sb.append("| MITRE ATT&CK | ").append(md(f.mitreTechnique())).append(" - ").append(md(f.mitreTactic())).append(" |\n");
             sb.append("| Cyber Kill Chain | ").append(md(f.killChainPhase())).append(" |\n");
             sb.append("| ISO/IEC 27001:2022 | ").append(md(String.join("; ", f.isoControls()))).append(" |\n");
             sb.append("| NIST CSF 2.0 | ").append(md(String.join(", ", f.nistCsf()))).append(" |\n");
-            sb.append("| Usuarios | ").append(md(join(f.affectedUsers()))).append(" |\n");
+            sb.append("| Usuários | ").append(md(join(f.affectedUsers()))).append(" |\n");
             sb.append("| IPs | ").append(md(join(f.affectedIps()))).append(" |\n");
             sb.append("| Ativos / MACs | ").append(md(join(f.affectedAssets()))).append(" |\n");
             sb.append("| Janela | ").append(dateTime(f.firstSeen(), tz)).append(" a ").append(dateTime(f.lastSeen(), tz)).append(" |\n\n");
             sb.append(md(f.description())).append("\n\n");
-            sb.append("**Recomendacao:** ").append(md(f.recommendation())).append("\n\n");
-            sb.append("**Possiveis falsos positivos:** ").append(md(f.falsePositiveNotes())).append("\n\n");
+            sb.append("**Recomendação:** ").append(md(f.recommendation())).append("\n\n");
+            sb.append("**Possíveis falsos positivos:** ").append(md(f.falsePositiveNotes())).append("\n\n");
             if (!f.evidence().isEmpty()) {
-                sb.append("<details><summary>Evidencias (").append(f.evidence().size()).append(" de ")
-                        .append(f.evidenceCount()).append(")</summary>\n\n| Referencia | Data/hora | Evento |\n|---|---|---|\n");
+                sb.append("<details><summary>Evidências (").append(f.evidence().size()).append(" de ")
+                        .append(f.evidenceCount()).append(")</summary>\n\n| Referência | Data/hora | Evento |\n|---|---|---|\n");
                 for (Evidence e : f.evidence()) {
                     sb.append("| `").append(e.reference()).append("` | ").append(dateTime(e.timestamp(), tz))
                             .append(" | `").append(md(e.summary())).append("` |\n");
@@ -98,7 +98,7 @@ public final class MarkdownReportRenderer {
             }
         }
 
-        sb.append("## 6. Plano de acao (5W2H)\n\n| ID | Achado | Prioridade | O que | Quem | Ate quando | Como | Quanto | Status |\n|---|---|---|---|---|---|---|---|---|\n");
+        sb.append("## 6. Plano de ação (5W2H)\n\n| ID | Achado | Prioridade | O que | Quem | Até quando | Como | Quanto | Status |\n|---|---|---|---|---|---|---|---|---|\n");
         for (ActionItem a : r.actionPlan()) {
             sb.append("| ").append(a.id()).append(" | ").append(a.findingId()).append(" | ").append(a.priority().label())
                     .append(" | ").append(md(a.what())).append(" | ").append(md(a.who())).append(" | ")
@@ -106,14 +106,14 @@ public final class MarkdownReportRenderer {
                     .append(" | ").append(a.status()).append(" |\n");
         }
 
-        sb.append("\n## 7. Linha do tempo\n\n| Data/hora | Achado | Nivel | Fase da Kill Chain | Evento |\n|---|---|---|---|---|\n");
+        sb.append("\n## 7. Linha do tempo\n\n| Data/hora | Achado | Nível | Fase da Kill Chain | Evento |\n|---|---|---|---|---|\n");
         for (TimelineEntry t : r.timeline()) {
             sb.append("| ").append(dateTime(t.timestamp(), tz)).append(" | ").append(t.findingId()).append(" | ")
                     .append(t.level().label()).append(" | ").append(md(t.killChainPhase())).append(" | ")
                     .append(md(t.summary())).append(" |\n");
         }
 
-        sb.append("\n## 8. Atividade por usuario\n\n| Usuario | ID | Logins OK | Falhas | Fora do horario | IPs | MACs | Locais | Achados |\n|---|---|---:|---:|---:|---|---|---|---:|\n");
+        sb.append("\n## 8. Atividade por usuário\n\n| Usuário | ID | Logins OK | Falhas | Fora do horário | IPs | MACs | Locais | Achados |\n|---|---|---:|---:|---:|---|---|---|---:|\n");
         for (UserActivity u : r.userActivity()) {
             sb.append("| ").append(md(u.userName())).append(" | ").append(md(u.userId())).append(" | ")
                     .append(u.successfulLogins()).append(" | ").append(u.failedLogins()).append(" | ")
@@ -122,8 +122,8 @@ public final class MarkdownReportRenderer {
                     .append(u.findingCount()).append(" |\n");
         }
 
-        sb.append("\n## 9. Visao de rede\n\n");
-        sb.append("- Conexoes permitidas: ").append(r.networkSummary().allowedConnections())
+        sb.append("\n## 9. Visão de rede\n\n");
+        sb.append("- Conexões permitidas: ").append(r.networkSummary().allowedConnections())
                 .append(" | bloqueadas: ").append(r.networkSummary().deniedConnections()).append('\n');
         sb.append("- Protocolos: ").append(counts(r.networkSummary().transports())).append('\n');
         sb.append("- Portas de destino mais acessadas: ").append(counts(r.networkSummary().topDestinationPorts())).append('\n');
@@ -134,7 +134,7 @@ public final class MarkdownReportRenderer {
         for (ControlCoverage c : r.controlCoverage()) {
             sb.append("| ").append(md(c.control())).append(" | ").append(String.join(", ", c.findingIds())).append(" |\n");
         }
-        sb.append("\n---\nEvidencias completas: exportacoes `records.csv` (planilha) e `records.ndjson` (ECS, para SIEM).\n");
+        sb.append("\n---\nEvidências completas: exportações `records.csv` (planilha) e `records.ndjson` (ECS, para SIEM).\n");
         return sb.toString();
     }
 

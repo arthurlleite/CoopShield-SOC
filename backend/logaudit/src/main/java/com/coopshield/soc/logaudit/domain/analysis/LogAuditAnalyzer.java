@@ -184,10 +184,10 @@ public final class LogAuditAnalyzer {
                 continue;
             }
             entries.add(new TimelineEntry(f.firstSeen(), f.id(), f.riskLevel(), f.killChainPhase(),
-                    "Inicio: " + f.title()));
+                    "Início: " + f.title()));
             if (f.lastSeen() != null && f.lastSeen().isAfter(f.firstSeen())) {
                 entries.add(new TimelineEntry(f.lastSeen(), f.id(), f.riskLevel(), f.killChainPhase(),
-                        "Ultima evidencia: " + f.title()));
+                        "Última evidência: " + f.title()));
             }
         }
         entries.sort(Comparator.comparing(TimelineEntry::timestamp).thenComparing(TimelineEntry::findingId));
@@ -281,21 +281,21 @@ public final class LogAuditAnalyzer {
                 : DATE_TIME.format(periodStart.atZone(settings.timezone())) + " a "
                         + DATE_TIME.format(periodEnd.atZone(settings.timezone())) + " (" + settings.timezone() + ")";
         paragraphs.add("Foram auditadas " + context.dataset().sources().size() + " fontes de log (" + totalLines
-                + " linhas, " + context.records().size() + " eventos normalizados) do periodo " + period
-                + ", confrontadas com um inventario de " + context.dataset().assets().size() + " ativos.");
+                + " linhas, " + context.records().size() + " eventos normalizados) do período " + period
+                + ", confrontadas com um inventário de " + context.dataset().assets().size() + " ativos.");
         if (findings.isEmpty()) {
             paragraphs.add("Nenhum achado de risco foi identificado pelos " + detectors.size()
-                    + " detectores executados. Nivel de risco global: Baixo (0/100).");
+                    + " detectores executados. Nível de risco global: Baixo (0/100).");
             return paragraphs;
         }
         Map<RiskLevel, Long> byLevel = findings.stream()
                 .collect(Collectors.groupingBy(AuditFinding::riskLevel, () -> new java.util.EnumMap<>(RiskLevel.class),
                         Collectors.counting()));
-        paragraphs.add("Nivel de risco global: " + overallLevel.label().toUpperCase() + " (" + overallScore
+        paragraphs.add("Nível de risco global: " + overallLevel.label().toUpperCase() + " (" + overallScore
                 + "/100). Foram identificados " + findings.size() + " achados: "
-                + byLevel.getOrDefault(RiskLevel.CRITICAL, 0L) + " criticos, "
+                + byLevel.getOrDefault(RiskLevel.CRITICAL, 0L) + " críticos, "
                 + byLevel.getOrDefault(RiskLevel.HIGH, 0L) + " altos, "
-                + byLevel.getOrDefault(RiskLevel.MEDIUM, 0L) + " medios e "
+                + byLevel.getOrDefault(RiskLevel.MEDIUM, 0L) + " médios e "
                 + byLevel.getOrDefault(RiskLevel.LOW, 0L) + " baixos.");
         String top = findings.stream().limit(3)
                 .map(f -> f.id() + " - " + f.title() + " (" + f.riskLevel().label() + ")")
@@ -305,16 +305,16 @@ public final class LogAuditAnalyzer {
                 .collect(Collectors.toCollection(TreeSet::new));
         if (phases.size() >= 3) {
             paragraphs.add("Os achados cobrem " + phases.size() + " fases da Cyber Kill Chain ("
-                    + String.join(", ", phases) + "), o que sugere uma intrusao encadeada e nao eventos isolados: "
-                    + "recomenda-se tratar o conjunto como incidente de seguranca.");
+                    + String.join(", ", phases) + "), o que sugere uma intrusão encadeada e não eventos isolados: "
+                    + "recomenda-se tratar o conjunto como incidente de segurança.");
         }
         long redKris = kris.stream().filter(k -> k.status() == KriStatus.RED).count();
-        paragraphs.add(redKris + " de " + kris.size() + " indicadores-chave de risco (KRIs) estao em vermelho. "
-                + "O plano de acao anexo traz " + findings.size() + " itens 5W2H com prazos derivados do nivel de "
-                + "risco (critico 24h, alto 7 dias, medio 30 dias, baixo 90 dias).");
+        paragraphs.add(redKris + " de " + kris.size() + " indicadores-chave de risco (KRIs) estão em vermelho. "
+                + "O plano de ação anexo traz " + findings.size() + " itens 5W2H com prazos derivados do nível de "
+                + "risco (crítico 24h, alto 7 dias, médio 30 dias, baixo 90 dias).");
         Map<String, Long> categories = findings.stream()
                 .collect(Collectors.groupingBy(AuditFinding::category, LinkedHashMap::new, Collectors.counting()));
-        paragraphs.add("Distribuicao por categoria: " + categories.entrySet().stream()
+        paragraphs.add("Distribuição por categoria: " + categories.entrySet().stream()
                 .map(e -> e.getKey() + " (" + e.getValue() + ")").collect(Collectors.joining(", ")) + ".");
         return paragraphs;
     }

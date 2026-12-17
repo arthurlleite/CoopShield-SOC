@@ -360,21 +360,21 @@ export function riskFactors(severity: string, tactic: string, observed: number, 
   const excess = observed - threshold;
   const volume =
     threshold <= 0 || excess <= 0
-      ? { name: 'VOLUME_EXCEEDANCE', points: 0, detail: `Valor observado (${observed}) nao excedeu o limite (${threshold})` }
+      ? { name: 'VOLUME_EXCEEDANCE', points: 0, detail: `Valor observado (${observed}) não excedeu o limite (${threshold})` }
       : (() => {
           const points = Math.min(15, excess * 3);
           return { name: 'VOLUME_EXCEEDANCE', points, detail: `Valor observado (${observed}) excedeu o limite (${threshold}) em ${excess} (+${points}, limite de 15)` };
         })();
   const recurrence =
     priorMatches <= 0
-      ? { name: 'ACTOR_RECURRENCE', points: 0, detail: 'Nenhuma outra correspondencia deste ator nas ultimas 24h' }
+      ? { name: 'ACTOR_RECURRENCE', points: 0, detail: 'Nenhuma outra correspondência deste ator nas últimas 24h' }
       : (() => {
           const points = Math.min(15, priorMatches * 5);
-          return { name: 'ACTOR_RECURRENCE', points, detail: `${priorMatches} outra(s) correspondencia(s) deste ator nas ultimas 24h (+${points}, limite de 15)` };
+          return { name: 'ACTOR_RECURRENCE', points, detail: `${priorMatches} outra(s) correspondência(s) deste ator nas últimas 24h (+${points}, limite de 15)` };
         })();
   return [
     { name: 'SEVERITY', points: sev, detail: `Severidade da regra acionada: ${severity} (+${sev})` },
-    { name: 'MITRE_TACTIC', points: tac, detail: `Tatica MITRE ATT&CK mapeada: ${tactic} (+${tac})` },
+    { name: 'MITRE_TACTIC', points: tac, detail: `Tática MITRE ATT&CK mapeada: ${tactic} (+${tac})` },
     volume,
     recurrence,
   ];
@@ -586,8 +586,8 @@ function applyAlertTransition(alert: Revealed<AlertResponse>, target: AlertStatu
 export function transitionAlert(state: DemoState, alertId: string, target: AlertStatus, reasonInput: string | undefined, actor: string, ctx: Ctx): { state: DemoState; alert: AlertResponse } {
   const current = state.alerts.find((a) => a.alertId === alertId && a.revealAt <= ctx.now);
   if (!current) throw demoError(ctx, 'not_found', 404);
-  if (!ALERT_STATUSES.includes(target)) throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'Corpo ou parametro da requisicao invalido.');
-  if ((reasonInput?.length ?? 0) > 1000) throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisicao nao passou na validacao.');
+  if (!ALERT_STATUSES.includes(target)) throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'Corpo ou parâmetro da requisição inválido.');
+  if ((reasonInput?.length ?? 0) > 1000) throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisição não passou na validação.');
   if (!canAlertTransitionManually(current.status, target)) {
     throw demoError(ctx, 'conflict', 409, 'illegal_transition', `Transition ${current.status} -> ${target} is not allowed`);
   }
@@ -604,7 +604,7 @@ const USERNAME_RE = /^[A-Za-z0-9._-]{3,64}$/;
 export function assignAlert(state: DemoState, alertId: string, assignee: string, ctx: Ctx): { state: DemoState; alert: AlertResponse } {
   const current = state.alerts.find((a) => a.alertId === alertId && a.revealAt <= ctx.now);
   if (!current) throw demoError(ctx, 'not_found', 404);
-  if (!USERNAME_RE.test(assignee)) throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisicao nao passou na validacao.');
+  if (!USERNAME_RE.test(assignee)) throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisição não passou na validação.');
   if (!isAlertActive(current.status)) throw demoError(ctx, 'conflict', 409, 'illegal_transition', `Alert in status ${current.status} cannot be reassigned`);
   const updated = { ...current, assignee, updatedAt: iso(ctx.now) };
   return { state: { ...state, alerts: state.alerts.map((a) => (a.alertId === alertId ? updated : a)) }, alert: strip(updated) };
@@ -627,8 +627,8 @@ export function recommendPlaybooks(ruleIds: string[], hintedPlaybookIds: string[
   return PLAYBOOKS.map((playbook) => {
     const matched = distinct.filter((r) => playbook.applicableRuleIds.includes(r));
     const hints = hintedPlaybookIds.filter((h) => h === playbook.playbookId).length;
-    const coverage = matched.length === 0 ? 'Nao cobre diretamente as regras acionadas' : `Cobre ${matched.length} regra(s) acionada(s): ${matched.join(', ')}`;
-    const hinted = hints === 0 ? 'nenhuma regra de deteccao o indica como playbook padrao' : `indicado como playbook padrao por ${hints} alerta(s)`;
+    const coverage = matched.length === 0 ? 'Não cobre diretamente as regras acionadas' : `Cobre ${matched.length} regra(s) acionada(s): ${matched.join(', ')}`;
+    const hinted = hints === 0 ? 'nenhuma regra de detecção o indica como playbook padrão' : `indicado como playbook padrão por ${hints} alerta(s)`;
     return { playbook, matched, hints, rationale: `${coverage}; ${hinted}.` };
   })
     .filter((r) => r.matched.length > 0 || r.hints > 0)
@@ -638,10 +638,10 @@ export function recommendPlaybooks(ruleIds: string[], hintedPlaybookIds: string[
 export function createIncident(state: DemoState, request: CreateIncidentRequest, actor: string, ctx: Ctx): { state: DemoState; incident: IncidentResponse } {
   const ids = request.alertIds ?? [];
   if (ids.length === 0 || ids.length > 50 || ids.some((id) => !UUID_RE.test(id))) {
-    throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisicao nao passou na validacao.');
+    throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisição não passou na validação.');
   }
   if ((request.title?.length ?? 0) > 200 || (request.assignee && !USERNAME_RE.test(request.assignee))) {
-    throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisicao nao passou na validacao.');
+    throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisição não passou na validação.');
   }
   const alerts = ids.map((id) => state.alerts.find((a) => a.alertId === id && a.revealAt <= ctx.now));
   if (alerts.some((a) => !a)) throw demoError(ctx, 'not_found', 404);
@@ -680,7 +680,7 @@ export function createIncident(state: DemoState, request: CreateIncidentRequest,
     ),
   ];
   const assignee = request.assignee?.trim() ? request.assignee.trim() : null;
-  if (assignee) timeline.push(entry(ctx, 'ASSIGNED', actor, now, `Responsavel definido: ${assignee}`));
+  if (assignee) timeline.push(entry(ctx, 'ASSIGNED', actor, now, `Responsável definido: ${assignee}`));
   const incident = withAllowedIncident({
     incidentId,
     title,
@@ -741,7 +741,7 @@ export function transitionIncident(
   const current = loadIncident(state, incidentId, ctx);
   const target = request.targetStatus;
   if (!INCIDENT_STATUSES.includes(target) || (request.reason?.length ?? 0) > 1000 || (request.resolutionSummary?.length ?? 0) > 4000) {
-    throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisicao nao passou na validacao.');
+    throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisição não passou na validação.');
   }
   if (target === 'CLOSED' && current.severity === 'CRITICAL' && role !== 'SOC_MANAGER') {
     throw demoError(ctx, 'forbidden', 403, 'closure_requires_manager', 'Encerrar incidente CRITICAL exige o perfil SOC_MANAGER.');
@@ -791,7 +791,7 @@ export function transitionIncident(
 
 export function addIncidentNote(state: DemoState, incidentId: string, text: string, actor: string, ctx: Ctx): { state: DemoState; incident: IncidentResponse } {
   const current = loadIncident(state, incidentId, ctx);
-  if (!text?.trim() || text.length > 4000) throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisicao nao passou na validacao.');
+  if (!text?.trim() || text.length > 4000) throw demoError(ctx, 'bad_request', 400, 'invalid_request', 'A requisição não passou na validação.');
   const updated = { ...current, updatedAt: iso(ctx.now), timeline: [...current.timeline, entry(ctx, 'NOTE', actor, ctx.now, text.trim())] };
   return { state: replaceIncident(state, updated), incident: withAllowedIncident(updated) };
 }
@@ -818,7 +818,7 @@ export function incidentRecommendations(incident: IncidentResponse): IncidentPla
 export function simulatedOutcome(actionType: string, stepTitle: string): string {
   const effect = SIMULATED_EFFECT[actionType];
   return effect
-    ? `[SIMULADO] ${effect}. Nenhuma acao real foi executada em contas, sessoes, dispositivos ou sistemas.`
+    ? `[SIMULADO] ${effect}. Nenhuma ação real foi executada em contas, sessões, dispositivos ou sistemas.`
     : `[CHECKLIST] Item manual registrado como concluido pelo analista: ${stepTitle}.`;
 }
 
@@ -930,12 +930,12 @@ export function detokenize(
   const deny = (reason: DetokenizationDenialReason) => {
     const statusByReason: Record<DetokenizationDenialReason, [ApiErrorKind, number, string]> = {
       ROLE_NOT_ALLOWED: ['forbidden', 403, 'Acesso negado para o perfil atual.'],
-      INVALID_JUSTIFICATION: ['bad_request', 400, 'Justificativa obrigatoria, com o tamanho minimo exigido pela politica (padrao: 20 caracteres).'],
-      INVALID_TOKEN: ['bad_request', 400, 'Token em formato invalido.'],
+      INVALID_JUSTIFICATION: ['bad_request', 400, 'Justificativa obrigatória, com o tamanho mínimo exigido pela política (padrão: 20 caracteres).'],
+      INVALID_TOKEN: ['bad_request', 400, 'Token em formato inválido.'],
       INVALID_CORRELATION_ID: ['bad_request', 400, 'correlationId deve ser um UUID.'],
-      RATE_LIMITED: ['rate_limited', 429, 'Limite de solicitacoes de destokenizacao atingido; tente mais tarde.'],
-      TOKEN_NOT_FOUND: ['not_found', 404, 'Token nao encontrado.'],
-      INTEGRITY_FAILURE: ['server', 500, 'Nao foi possivel recuperar o valor protegido.'],
+      RATE_LIMITED: ['rate_limited', 429, 'Limite de solicitações de destokenização atingido; tente mais tarde.'],
+      TOKEN_NOT_FOUND: ['not_found', 404, 'Token não encontrado.'],
+      INTEGRITY_FAILURE: ['server', 500, 'Não foi possível recuperar o valor protegido.'],
     };
     const [kind, status, message] = statusByReason[reason];
     return {

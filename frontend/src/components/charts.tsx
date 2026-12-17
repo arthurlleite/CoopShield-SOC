@@ -225,7 +225,7 @@ const LEVEL_SHAPES: Record<RiskLevel, (x: number, y: number) => string> = {
  */
 export function TimelineChart({ entries }: { entries: TimelineEntry[] }) {
   const tip = useTooltip();
-  const starts = entries.filter((e) => e.summary.startsWith('Inicio'));
+  const starts = entries.filter((e) => /^In[ií]cio\b/.test(e.summary));
   const phases = [...new Set(starts.map((e) => phaseShort(e.killChainPhase)))];
   const order = ['Reconhecimento', 'Entrega', 'Exploração', 'Instalação', 'Ações no objetivo', 'Transversal'];
   phases.sort((a, b) => order.indexOf(a) - order.indexOf(b));
@@ -275,7 +275,7 @@ export function TimelineChart({ entries }: { entries: TimelineEntry[] }) {
                               <strong>
                                 {e.findingId} · {formatShortTime(e.timestamp)}
                               </strong>
-                              {e.summary.replace(/^Inicio:\s*/, '')}
+                              {e.summary.replace(/^In[ií]cio:\s*/, '')}
                               <div className="faint small">
                                 <Icon name={LEVELS[e.level].icon} /> {LEVELS[e.level].label}
                               </div>

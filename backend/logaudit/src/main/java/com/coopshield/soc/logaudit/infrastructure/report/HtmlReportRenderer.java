@@ -64,8 +64,8 @@ public final class HtmlReportRenderer {
                 .append("<title>").append(html(r.title())).append("</title><style>").append(CSS).append("</style></head><body>");
 
         sb.append("<header><p>CoopShield SOC &middot; Auditoria automatizada de logs</p><h1>").append(html(r.title()))
-                .append("</h1><p>Dados sinteticos &mdash; ambiente educacional</p><div class=\"meta\">");
-        meta(sb, "Periodo", dateTime(r.periodStart(), tz) + " a " + dateTime(r.periodEnd(), tz));
+                .append("</h1><p>Dados sintéticos &mdash; ambiente educacional</p><div class=\"meta\">");
+        meta(sb, "Período", dateTime(r.periodStart(), tz) + " a " + dateTime(r.periodEnd(), tz));
         meta(sb, "Gerado em", dateTime(r.generatedAt(), tz) + " (" + tz + ")");
         meta(sb, "Gerado por", r.generatedBy() + " / " + r.trigger());
         meta(sb, "Volume", r.parsedRecords() + " eventos de " + r.totalLines() + " linhas");
@@ -73,7 +73,7 @@ public final class HtmlReportRenderer {
         sb.append("</div></header><main>");
 
         // Sumario executivo
-        sb.append("<section><h2>1. Sumario executivo</h2><div style=\"display:flex;gap:28px;align-items:center;flex-wrap:wrap\">")
+        sb.append("<section><h2>1. Sumário executivo</h2><div style=\"display:flex;gap:28px;align-items:center;flex-wrap:wrap\">")
                 .append("<div><div class=\"score\" style=\"color:").append(levelColor(r.overallRiskLevel())).append("\">")
                 .append(r.overallRiskScore()).append("<span style=\"font-size:18px\">/100</span></div>")
                 .append(pill(r.overallRiskLevel(), "Risco global " + r.overallRiskLevel().label())).append("</div><div style=\"flex:1;min-width:280px\">");
@@ -123,15 +123,15 @@ public final class HtmlReportRenderer {
             f.isoControls().forEach(c -> sb.append(tag("ISO " + c)));
             f.nistCsf().forEach(c -> sb.append(tag("NIST " + c)));
             sb.append("</div><p>").append(html(f.description())).append("</p>")
-                    .append("<p><b>Recomendacao:</b> ").append(html(f.recommendation())).append("</p>")
-                    .append("<p class=\"muted\"><b>Possiveis falsos positivos:</b> ").append(html(f.falsePositiveNotes())).append("</p>")
-                    .append("<table><tr><th>Usuarios</th><th>IPs</th><th>Ativos / MACs</th><th>Janela</th></tr><tr><td>")
+                    .append("<p><b>Recomendação:</b> ").append(html(f.recommendation())).append("</p>")
+                    .append("<p class=\"muted\"><b>Possíveis falsos positivos:</b> ").append(html(f.falsePositiveNotes())).append("</p>")
+                    .append("<table><tr><th>Usuários</th><th>IPs</th><th>Ativos / MACs</th><th>Janela</th></tr><tr><td>")
                     .append(html(join(f.affectedUsers()))).append("</td><td class=\"mono\">").append(html(join(f.affectedIps())))
                     .append("</td><td class=\"mono\">").append(html(join(f.affectedAssets()))).append("</td><td>")
                     .append(dateTime(f.firstSeen(), tz)).append("<br>").append(dateTime(f.lastSeen(), tz)).append("</td></tr></table>");
             if (!f.evidence().isEmpty()) {
-                sb.append("<details><summary>Evidencias (").append(f.evidence().size()).append(" de ").append(f.evidenceCount())
-                        .append(")</summary><table><tr><th>Referencia</th><th>Data/hora</th><th>Evento</th></tr>");
+                sb.append("<details><summary>Evidências (").append(f.evidence().size()).append(" de ").append(f.evidenceCount())
+                        .append(")</summary><table><tr><th>Referência</th><th>Data/hora</th><th>Evento</th></tr>");
                 for (Evidence e : f.evidence()) {
                     sb.append("<tr><td class=\"mono\">").append(html(e.reference())).append("</td><td>")
                             .append(dateTime(e.timestamp(), tz)).append("</td><td class=\"mono\">").append(html(e.summary()))
@@ -144,8 +144,8 @@ public final class HtmlReportRenderer {
         sb.append("</section>");
 
         // Plano de acao
-        sb.append("<section><h2>5. Plano de acao 5W2H</h2><table><tr><th>ID</th><th>Achado</th><th>Prioridade</th>")
-                .append("<th>O que</th><th>Quem</th><th>Ate quando</th><th>Como</th><th>Quanto</th><th>Status</th></tr>");
+        sb.append("<section><h2>5. Plano de ação 5W2H</h2><table><tr><th>ID</th><th>Achado</th><th>Prioridade</th>")
+                .append("<th>O que</th><th>Quem</th><th>Até quando</th><th>Como</th><th>Quanto</th><th>Status</th></tr>");
         for (ActionItem a : r.actionPlan()) {
             sb.append("<tr><td>").append(a.id()).append("</td><td>").append(a.findingId()).append("</td><td>")
                     .append(pill(a.priority(), a.priority().label())).append("</td><td>").append(html(a.what()))
@@ -157,7 +157,7 @@ public final class HtmlReportRenderer {
 
         // Linha do tempo
         sb.append("<section><h2>6. Linha do tempo (anatomia do ataque)</h2><table><tr><th>Data/hora</th><th>Achado</th>")
-                .append("<th>Nivel</th><th>Fase da Kill Chain</th><th>Evento</th></tr>");
+                .append("<th>Nível</th><th>Fase da Kill Chain</th><th>Evento</th></tr>");
         for (TimelineEntry t : r.timeline()) {
             sb.append("<tr><td>").append(dateTime(t.timestamp(), tz)).append("</td><td>").append(t.findingId())
                     .append("</td><td>").append(pill(t.level(), t.level().label())).append("</td><td>")
@@ -166,9 +166,9 @@ public final class HtmlReportRenderer {
         sb.append("</table></section>");
 
         // Usuarios
-        sb.append("<section><h2>7. Quem, quando, de onde: atividade por usuario</h2><table><tr><th>Usuario</th><th>ID</th>")
-                .append("<th>Logins OK</th><th>Falhas</th><th>Fora do horario</th><th>IPs</th><th>MACs</th><th>Locais</th>")
-                .append("<th>Primeiro / ultimo</th><th>Achados</th></tr>");
+        sb.append("<section><h2>7. Quem, quando, de onde: atividade por usuário</h2><table><tr><th>Usuário</th><th>ID</th>")
+                .append("<th>Logins OK</th><th>Falhas</th><th>Fora do horário</th><th>IPs</th><th>MACs</th><th>Locais</th>")
+                .append("<th>Primeiro / último</th><th>Achados</th></tr>");
         for (UserActivity u : r.userActivity()) {
             sb.append("<tr><td>").append(html(u.userName())).append("</td><td class=\"mono\">").append(html(u.userId()))
                     .append("</td><td class=\"n\">").append(u.successfulLogins()).append("</td><td class=\"n\">")
@@ -182,7 +182,7 @@ public final class HtmlReportRenderer {
 
         // Rede
         NetworkSummary n = r.networkSummary();
-        sb.append("<section><h2>8. Visao de rede (camadas 2 a 4)</h2><p>Conexoes permitidas: <b>").append(n.allowedConnections())
+        sb.append("<section><h2>8. Visão de rede (camadas 2 a 4)</h2><p>Conexões permitidas: <b>").append(n.allowedConnections())
                 .append("</b> &middot; bloqueadas: <b>").append(n.deniedConnections()).append("</b></p><div class=\"grid\">");
         countTable(sb, "Protocolos", n.transports());
         countTable(sb, "Portas de destino", n.topDestinationPorts());
@@ -204,8 +204,8 @@ public final class HtmlReportRenderer {
             sb.append("<tr><td>").append(html(c.control())).append("</td><td>").append(String.join(", ", c.findingIds()))
                     .append("</td></tr>");
         }
-        sb.append("</table></section></main><footer>CoopShield SOC &middot; relatorio gerado automaticamente &middot; ")
-                .append("evidencias completas em records.csv e records.ndjson (ECS)</footer></body></html>");
+        sb.append("</table></section></main><footer>CoopShield SOC &middot; relatório gerado automaticamente &middot; ")
+                .append("evidências completas em records.csv e records.ndjson (ECS)</footer></body></html>");
         return sb.toString();
     }
 

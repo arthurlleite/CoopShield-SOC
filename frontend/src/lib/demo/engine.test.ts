@@ -325,7 +325,7 @@ describe('incidentes', () => {
     const recs = recommendPlaybooks(['RULE-001', 'RULE-003', 'RULE-001'], ['playbook-conta-possivelmente-comprometida']);
     expect(recs[0].playbook.playbookId).toBe('playbook-conta-possivelmente-comprometida');
     expect(recs[0].rationale).toContain('Cobre 1 regra(s) acionada(s): RULE-001');
-    expect(recommendPlaybooks([], ['playbook-ameaca-interna'])[0].rationale).toContain('Nao cobre diretamente');
+    expect(recommendPlaybooks([], ['playbook-ameaca-interna'])[0].rationale).toContain('Não cobre diretamente');
     expect(recommendPlaybooks([], [])).toEqual([]);
   });
 
@@ -430,7 +430,7 @@ describe('incidentes', () => {
   });
 
   it('resultado simulado ou checklist', () => {
-    expect(simulatedOutcome('BLOCK_ACCOUNT', 'x')).toMatch(/^\[SIMULADO\] Bloqueio temporario/);
+    expect(simulatedOutcome('BLOCK_ACCOUNT', 'x')).toMatch(/^\[SIMULADO\] Bloqueio temporário/);
     expect(simulatedOutcome('MANUAL_CHECKLIST', 'Validar contexto')).toBe('[CHECKLIST] Item manual registrado como concluido pelo analista: Validar contexto.');
   });
 });

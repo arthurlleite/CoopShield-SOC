@@ -42,7 +42,7 @@ class PlaybookRecommenderTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).playbook().id()).isEqualTo("playbook-c");
         assertThat(result.get(0).matchedRuleIds()).isEmpty();
-        assertThat(result.get(0).rationale()).contains("Nao cobre");
+        assertThat(result.get(0).rationale()).contains("Não cobre");
     }
 
     @Test

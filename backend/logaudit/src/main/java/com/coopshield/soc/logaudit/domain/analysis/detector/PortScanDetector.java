@@ -62,14 +62,14 @@ public final class PortScanDetector implements Detector {
                     .mitre(external ? "T1595.001 Active Scanning: Scanning IP Blocks"
                             : "T1046 Network Service Discovery", external ? "Reconnaissance" : "Discovery")
                     .killChain("Reconhecimento (Reconnaissance)")
-                    .iso("A.8.20 Seguranca de redes", "A.8.16 Atividades de monitoramento",
-                            "A.8.8 Gestao de vulnerabilidades tecnicas")
+                    .iso("A.8.20 Segurança de redes", "A.8.16 Atividades de monitoramento",
+                            "A.8.8 Gestão de vulnerabilidades técnicas")
                     .nist("DE.CM-01", "ID.RA-01")
                     .recommendation(external
                             ? "Bloquear a origem (lista de bloqueio/IPS), revisar as regras que permitiram portas "
-                                    + "e reduzir a superficie exposta ao minimo necessario."
+                                    + "e reduzir a superficie exposta ao mínimo necessário."
                             : "Isolar o host de origem (EDR/NAC), verificar comprometimento e investigar a conta "
-                                    + "logada nele no horario da varredura.")
+                                    + "logada nele no horário da varredura.")
                     .falsePositives("Scanner de vulnerabilidades autorizado (janela de pentest) - manter lista de "
                             + "origens autorizadas.")
                     .evidence(window)

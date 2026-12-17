@@ -8,15 +8,15 @@ package com.coopshield.soc.playbook.domain;
  * (ver docs/adr/ADR-017-alertas-incidentes-playbooks.md).
  */
 public enum PlaybookActionType {
-    BLOCK_ACCOUNT("Bloqueio temporario da conta sintetica"),
-    REVOKE_SESSIONS("Revogacao de todas as sessoes e tokens ativos da conta sintetica"),
-    FORCE_CREDENTIAL_RESET("Redefinicao obrigatoria de credenciais no proximo acesso"),
-    ISOLATE_DEVICE("Isolamento de rede do dispositivo sintetico"),
-    REVOKE_PRIVILEGES("Revogacao das permissoes elevadas concedidas"),
-    SUSPEND_DATA_EXPORT("Suspensao das exportacoes de dados da conta sintetica"),
-    BLOCK_NETWORK_SOURCE("Bloqueio da origem de rede (hash de IP) no perimetro"),
-    COLLECT_EVIDENCE("Coleta e preservacao de evidencias com cadeia de custodia"),
-    NOTIFY_STAKEHOLDERS("Notificacao das partes interessadas (gestao, DPO, juridico)"),
+    BLOCK_ACCOUNT("Bloqueio temporário da conta sintética"),
+    REVOKE_SESSIONS("Revogação de todas as sessões e tokens ativos da conta sintética"),
+    FORCE_CREDENTIAL_RESET("Redefinição obrigatória de credenciais no próximo acesso"),
+    ISOLATE_DEVICE("Isolamento de rede do dispositivo sintético"),
+    REVOKE_PRIVILEGES("Revogação das permissões elevadas concedidas"),
+    SUSPEND_DATA_EXPORT("Suspensão das exportações de dados da conta sintética"),
+    BLOCK_NETWORK_SOURCE("Bloqueio da origem de rede (hash de IP) no perímetro"),
+    COLLECT_EVIDENCE("Coleta e preservação de evidências com cadeia de custódia"),
+    NOTIFY_STAKEHOLDERS("Notificação das partes interessadas (gestão, DPO, jurídico)"),
     MANUAL_CHECKLIST(null);
 
     private final String simulatedEffect;

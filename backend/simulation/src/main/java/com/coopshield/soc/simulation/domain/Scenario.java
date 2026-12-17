@@ -31,7 +31,7 @@ public enum Scenario implements ScenarioDefinition {
     },
 
     ACCOUNT_COMPROMISED("account-compromised", "Conta possivelmente comprometida",
-            "Varias falhas de login seguidas de sucesso, em dispositivo desconhecido - jornada de referencia da Fase 0.", 6) {
+            "Várias falhas de login seguidas de sucesso, em dispositivo desconhecido - jornada de referência da Fase 0.", 6) {
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {
             List<GeneratedEvent> events = new ArrayList<>();
@@ -47,8 +47,8 @@ public enum Scenario implements ScenarioDefinition {
         }
     },
 
-    PRIVILEGE_ABUSE("privilege-abuse", "Abuso de privilegio",
-            "Acoes de exportacao/consulta fora do padrao esperado para o perfil do ator.", 3) {
+    PRIVILEGE_ABUSE("privilege-abuse", "Abuso de privilégio",
+            "Ações de exportação/consulta fora do padrão esperado para o perfil do ator.", 3) {
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {
             List<GeneratedEvent> events = new ArrayList<>();
@@ -62,7 +62,7 @@ public enum Scenario implements ScenarioDefinition {
     },
 
     MASS_QUERY("mass-query", "Consulta massiva",
-            "Grande volume de consultas a registros ficticios em curto intervalo.", 20) {
+            "Grande volume de consultas a registros fictícios em curto intervalo.", 20) {
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {
             List<GeneratedEvent> events = new ArrayList<>();
@@ -74,8 +74,8 @@ public enum Scenario implements ScenarioDefinition {
         }
     },
 
-    ATYPICAL_EXPORT("atypical-export", "Exportacao atipica",
-            "Exportacao de dados ficticios em volume ou padrao fora do esperado.", 3) {
+    ATYPICAL_EXPORT("atypical-export", "Exportação atípica",
+            "Exportação de dados fictícios em volume ou padrão fora do esperado.", 3) {
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {
             List<GeneratedEvent> events = new ArrayList<>();
@@ -88,8 +88,8 @@ public enum Scenario implements ScenarioDefinition {
         }
     },
 
-    PII_EXPOSED("pii-exposed", "Dado sensivel exposto",
-            "Deteccao de dado classificado como sensivel em texto puro (violacao de politica).", 2) {
+    PII_EXPOSED("pii-exposed", "Dado sensível exposto",
+            "Detecção de dado classificado como sensível em texto puro (violação de política).", 2) {
         // Os valores sensiveis sao sinteticos e impossiveis de pertencer a alguem (e-mail em
         // example.com, cartao de teste documentado); o modulo dataprotection os tokeniza antes
         // da persistencia, o que este cenario demonstra ponta a ponta.
@@ -107,8 +107,8 @@ public enum Scenario implements ScenarioDefinition {
         }
     },
 
-    ADMIN_CHANGE("admin-change", "Alteracao administrativa",
-            "Criacao de conta ou alteracao de permissao de usuario ficticio.", 2) {
+    ADMIN_CHANGE("admin-change", "Alteração administrativa",
+            "Criação de conta ou alteração de permissão de usuário fictício.", 2) {
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {
             List<GeneratedEvent> events = new ArrayList<>();
@@ -138,8 +138,8 @@ public enum Scenario implements ScenarioDefinition {
         }
     },
 
-    ATYPICAL_AUTH("atypical-auth", "Autenticacao atipica",
-            "Login em horario ou regiao fora do padrao habitual do ator.", 2) {
+    ATYPICAL_AUTH("atypical-auth", "Autenticação atípica",
+            "Login em horário ou região fora do padrão habitual do ator.", 2) {
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {
             List<GeneratedEvent> events = new ArrayList<>();
@@ -154,7 +154,7 @@ public enum Scenario implements ScenarioDefinition {
     },
 
     UNKNOWN_DEVICE("unknown-device", "Dispositivo desconhecido",
-            "Login bem-sucedido a partir de um dispositivo nao reconhecido na linha de base.", 2) {
+            "Login bem-sucedido a partir de um dispositivo não reconhecido na linha de base.", 2) {
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {
             List<GeneratedEvent> events = new ArrayList<>();
@@ -183,7 +183,7 @@ public enum Scenario implements ScenarioDefinition {
         }
     },
 
-    UNAUTHORIZED_ENDPOINT("unauthorized-endpoint", "Endpoint nao autorizado",
+    UNAUTHORIZED_ENDPOINT("unauthorized-endpoint", "Endpoint não autorizado",
             "Tentativas de acesso negadas a um recurso fora do perfil do ator.", 2) {
         @Override
         public List<GeneratedEvent> generate(Character actor, int eventCount) {

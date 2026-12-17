@@ -38,7 +38,7 @@ final class FirewallLogParser {
     LogRecord parse(String line, String sourceName, int lineNumber) {
         Matcher m = LINE.matcher(line);
         if (!m.matches()) {
-            throw new LineParseException("cabecalho syslog/netfilter invalido");
+            throw new LineParseException("cabecalho syslog/netfilter inválido");
         }
         String tag = m.group(3).toUpperCase(Locale.ROOT);
         Map<String, String> fields = new HashMap<>();
@@ -55,15 +55,15 @@ final class FirewallLogParser {
         String dst = fields.get("DST");
         String proto = fields.get("PROTO");
         if (src == null || dst == null || proto == null || proto.isBlank()) {
-            throw new LineParseException("campos obrigatorios ausentes (SRC/DST/PROTO) - linha truncada?");
+            throw new LineParseException("campos obrigatórios ausentes (SRC/DST/PROTO) - linha truncada?");
         }
         if (!Ipv4.isValid(src) || !Ipv4.isValid(dst)) {
-            throw new LineParseException("endereco IP invalido");
+            throw new LineParseException("endereço IP inválido");
         }
         boolean allowed = tag.contains("ACCEPT") || tag.contains("ALLOW") || tag.contains("PASS");
         boolean denied = tag.contains("DROP") || tag.contains("BLOCK") || tag.contains("REJECT") || tag.contains("DENY");
         if (allowed == denied) {
-            throw new LineParseException("acao do firewall nao reconhecida no prefixo");
+            throw new LineParseException("ação do firewall não reconhecida no prefixo");
         }
         String in = fields.getOrDefault("IN", "");
         return LogRecord.builder()

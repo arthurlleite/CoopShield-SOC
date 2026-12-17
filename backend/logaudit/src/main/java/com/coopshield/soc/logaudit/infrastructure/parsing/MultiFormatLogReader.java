@@ -82,7 +82,7 @@ public final class MultiFormatLogReader implements LogDatasetReader {
                     record = dhcp.parse(line, name, lineNumber);
                     formats.merge("ISC dhcpd (syslog)", 1, Integer::sum);
                 } else {
-                    throw new LineParseException("formato nao reconhecido");
+                    throw new LineParseException("formato não reconhecido");
                 }
                 records.add(record);
                 parsed++;
@@ -116,10 +116,10 @@ public final class MultiFormatLogReader implements LogDatasetReader {
             } catch (LineParseException | NumberFormatException e) {
                 failed++;
                 errors.add(new ParseError(name, i + 1, e instanceof LineParseException ? e.getMessage()
-                        : "inventario: VLAN nao numerica", line.length()));
+                        : "inventário: VLAN não numérica", line.length()));
             }
         }
-        return new SourceSummary(name, "Inventario de ativos (CSV)", total, parsed, failed);
+        return new SourceSummary(name, "Inventário de ativos (CSV)", total, parsed, failed);
     }
 
     private static String firstMeaningfulLine(String[] lines) {

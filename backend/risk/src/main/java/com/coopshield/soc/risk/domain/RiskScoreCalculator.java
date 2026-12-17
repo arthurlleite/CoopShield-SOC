@@ -65,14 +65,14 @@ public final class RiskScoreCalculator {
     private RiskFactor mitreTacticFactor(String mitreTactic) {
         int points = MITRE_TACTIC_POINTS.getOrDefault(mitreTactic, DEFAULT_MITRE_TACTIC_POINTS);
         return new RiskFactor("MITRE_TACTIC", points,
-                "Tatica MITRE ATT&CK mapeada: " + mitreTactic + " (+" + points + ")");
+                "Tática MITRE ATT&CK mapeada: " + mitreTactic + " (+" + points + ")");
     }
 
     private RiskFactor volumeExceedanceFactor(int observedValue, int threshold) {
         int excess = observedValue - threshold;
         if (threshold <= 0 || excess <= 0) {
             return new RiskFactor("VOLUME_EXCEEDANCE", 0,
-                    "Valor observado (" + observedValue + ") nao excedeu o limite (" + threshold + ")");
+                    "Valor observado (" + observedValue + ") não excedeu o limite (" + threshold + ")");
         }
         int points = Math.min(MAX_VOLUME_BONUS, excess * VOLUME_POINTS_PER_UNIT);
         return new RiskFactor("VOLUME_EXCEEDANCE", points,
@@ -83,11 +83,11 @@ public final class RiskScoreCalculator {
     private RiskFactor actorRecurrenceFactor(int priorMatchCountForActor) {
         if (priorMatchCountForActor <= 0) {
             return new RiskFactor("ACTOR_RECURRENCE", 0,
-                    "Nenhuma outra correspondencia deste ator nas ultimas 24h");
+                    "Nenhuma outra correspondência deste ator nas últimas 24h");
         }
         int points = Math.min(MAX_RECURRENCE_BONUS, priorMatchCountForActor * RECURRENCE_POINTS_PER_PRIOR_MATCH);
         return new RiskFactor("ACTOR_RECURRENCE", points,
-                priorMatchCountForActor + " outra(s) correspondencia(s) deste ator nas ultimas 24h (+" + points
+                priorMatchCountForActor + " outra(s) correspondência(s) deste ator nas últimas 24h (+" + points
                         + ", limite de " + MAX_RECURRENCE_BONUS + ")");
     }
 }

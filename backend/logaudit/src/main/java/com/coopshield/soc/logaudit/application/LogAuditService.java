@@ -69,7 +69,7 @@ public class LogAuditService {
         }
         long total = sources.stream().mapToLong(s -> s.content().length()).sum();
         if (total == 0) {
-            throw new InvalidLogAuditRequestException("As fontes de log estao vazias");
+            throw new InvalidLogAuditRequestException("As fontes de log estão vazias");
         }
         if (total > maxTotalBytes) {
             throw new InvalidLogAuditRequestException("Volume acima do limite de " + maxTotalBytes

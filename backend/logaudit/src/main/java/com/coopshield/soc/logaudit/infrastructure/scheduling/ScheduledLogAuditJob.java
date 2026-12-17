@@ -77,7 +77,7 @@ public class ScheduledLogAuditJob {
         for (Path file : files) {
             sources.add(new LogSource(file.getFileName().toString(), Files.readString(file, StandardCharsets.UTF_8)));
         }
-        LogAuditReport report = service.generate(sources, "Auditoria periodica automatizada de logs",
+        LogAuditReport report = service.generate(sources, "Auditoria periódica automatizada de logs",
                 "scheduler", LogAuditService.TRIGGER_SCHEDULED);
         String folder = FOLDER.format(report.generatedAt()) + "-" + report.reportId().substring(0, 8);
         bundleWriter.write(report, outbox.resolve(folder));

@@ -26,7 +26,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 export const ROLE_PERSONA: Record<Role, string> = {
   SOC_ANALYST: 'Ana Beatriz',
   SOC_MANAGER: 'Carlos Eduardo',
-  AUDITOR: 'Patricia Gomes',
+  AUDITOR: 'Patrícia Gomes',
   EMPLOYEE: 'Fernanda Lima',
   BRANCH_MANAGER: 'Roberto Nogueira',
   IT_ADMIN: 'Marina Souza',
