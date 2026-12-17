@@ -29,16 +29,16 @@ priorização e o acompanhamento.
 
 | # | Controle | Teste | Evidência | Automatizado |
 |---|---|---|---|:-:|
-| T-01 | 8.5 Autenticação segura | Taxa de falhas e contas sob ataque dentro do apetite? | KRI-01, KRI-02, achados LA-001/002 | ✔ |
-| T-02 | 8.20 Segurança de redes | Algum serviço administrativo aceita conexão da internet? | KRI-04, achado LA-004 | ✔ |
-| T-03 | 5.9 Inventário | Todo MAC que recebeu IP via DHCP consta na CMDB? | KRI-05, achado LA-010 | ✔ |
-| T-04 | 8.22 Segregação | VLANs não confiáveis alcançam a rede interna? | Achado LA-011 | ✔ |
+| T-01 | 8.5 Autenticação segura | Taxa de falhas e contas sob ataque dentro do apetite? | KRI-01, KRI-02, achados LA-001/002 | Sim |
+| T-02 | 8.20 Segurança de redes | Algum serviço administrativo aceita conexão da internet? | KRI-04, achado LA-004 | Sim |
+| T-03 | 5.9 Inventário | Todo MAC que recebeu IP via DHCP consta na CMDB? | KRI-05, achado LA-010 | Sim |
+| T-04 | 8.22 Segregação | VLANs não confiáveis alcançam a rede interna? | Achado LA-011 | Sim |
 | T-05 | 8.2 / 5.18 Privilégios | Toda concessão de privilégio tem mudança aprovada? | Achado LA-007 × sistema de change | Parcial |
-| T-06 | 8.15 Registro de logs | Houve limpeza de logs ou perda de coleta? | Achados LA-008/014, KRI-09 | ✔ |
-| T-07 | 8.12 Vazamento | Algum fluxo de saída fora do baseline de volume? | KRI-07, achado LA-013 | ✔ |
+| T-06 | 8.15 Registro de logs | Houve limpeza de logs ou perda de coleta? | Achados LA-008/014, KRI-09 | Sim |
+| T-07 | 8.12 Vazamento | Algum fluxo de saída fora do baseline de volume? | KRI-07, achado LA-013 | Sim |
 | T-08 | 5.24 Incidentes | Achados críticos viraram incidente em até 24 h? | Plano de ação × registro de incidentes | Parcial |
-| T-09 | 8.13 Backup | Restauração testada no trimestre? | Relatório do teste | ✘ |
-| T-10 | 6.3 Conscientização | Campanha realizada e índice de clique medido? | Relatório da campanha | ✘ |
+| T-09 | 8.13 Backup | Restauração testada no trimestre? | Relatório do teste | Não |
+| T-10 | 6.3 Conscientização | Campanha realizada e índice de clique medido? | Relatório da campanha | Não |
 
 ## Papéis (RACI)
 

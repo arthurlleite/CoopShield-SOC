@@ -4,7 +4,7 @@ Os KRIs são calculados automaticamente a cada auditoria de logs pelo `KriCalcul
 (`backend/logaudit`). Cada indicador tem fórmula, fonte, limites e o controle da
 ISO/IEC 27001:2022 (Anexo A) que ele monitora.
 
-**Status:** 🟢 verde (dentro do apetite) · 🟠 âmbar (atenção) · 🔴 vermelho (fora do
+**Status:** Verde (dentro do apetite) · Âmbar (atenção) · Vermelho (fora do
 apetite, exige plano de ação).
 
 | ID | Indicador | Fórmula | Fonte | Âmbar | Vermelho | Sentido | Controle |
@@ -27,16 +27,16 @@ Calculados sobre os logs sintéticos de [`samples/log-audit/logs`](../../samples
 
 | ID | Valor | Status | Leitura |
 |---|---|:-:|---|
-| KRI-01 | 47,17 % | 🔴 | Quase metade dos logins falhou: ataque de credenciais em andamento |
-| KRI-02 | 11 contas | 🔴 | Spraying atingiu várias contas a partir do mesmo IP externo |
-| KRI-03 | 2 contas | 🔴 | Uma conta com força bruta seguida de sucesso e outra com viagem impossível |
-| KRI-04 | 1 serviço | 🔴 | RDP do jump server aceitando conexões da internet |
-| KRI-05 | 88 % | 🔴 | Dispositivos ativos na rede que não constam na CMDB |
-| KRI-06 | 3 logins | 🟠 | Acessos noturnos que precisam de justificativa |
-| KRI-07 | 2,29 GB | 🔴 | Grande volume do servidor de arquivos financeiro para IP externo |
-| KRI-08 | 27,16 % | 🟠 | Volume de bloqueios elevado por causa da varredura |
-| KRI-09 | 99,55 % | 🟢 | Duas linhas truncadas; coleta ainda dentro do limite |
-| KRI-10 | 14 achados | 🔴 | Exige tratamento como incidente |
+| KRI-01 | 47,17 % | Vermelho | Quase metade dos logins falhou: ataque de credenciais em andamento |
+| KRI-02 | 11 contas | Vermelho | Spraying atingiu várias contas a partir do mesmo IP externo |
+| KRI-03 | 2 contas | Vermelho | Uma conta com força bruta seguida de sucesso e outra com viagem impossível |
+| KRI-04 | 1 serviço | Vermelho | RDP do jump server aceitando conexões da internet |
+| KRI-05 | 88 % | Vermelho | Dispositivos ativos na rede que não constam na CMDB |
+| KRI-06 | 3 logins | Âmbar | Acessos noturnos que precisam de justificativa |
+| KRI-07 | 2,29 GB | Vermelho | Grande volume do servidor de arquivos financeiro para IP externo |
+| KRI-08 | 27,16 % | Âmbar | Volume de bloqueios elevado por causa da varredura |
+| KRI-09 | 99,55 % | Verde | Duas linhas truncadas; coleta ainda dentro do limite |
+| KRI-10 | 14 achados | Vermelho | Exige tratamento como incidente |
 
 ## Boas práticas aplicadas
 

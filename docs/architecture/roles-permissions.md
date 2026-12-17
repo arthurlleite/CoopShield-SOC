@@ -24,17 +24,17 @@ Autorização), junto ao código de autorização. A visão conceitual desta fas
 
 | Capacidade | SOC_ANALYST | SOC_MANAGER | EMPLOYEE | BRANCH_MANAGER | IT_ADMIN | AUDITOR |
 |---|---|---|---|---|---|---|
-| Visualizar dashboard SOC | ✔ | ✔ | ✘ | ✘ | ✘ | ✔ (somente leitura) |
-| Visualizar/gerenciar alertas | ✔ | ✔ | ✘ | ✘ | ✘ | ✘ |
-| Investigar/gerenciar incidentes | ✔ | ✔ | ✘ | ✘ | ✘ | ✘ |
-| Encerrar incidente | ✔ (exceto `CRITICAL`) | ✔ | ✘ | ✘ | ✘ | ✘ |
-| Visualizar regras de detecção | ✔ | ✔ | ✘ | ✘ | ✘ | ✔ |
-| Solicitar destokenização | ✔ (com justificativa) | ✔ (com justificativa) | ✘ | ✘ | ✘ | ✔ (com justificativa) |
-| Consultar trilha de auditoria | ✘ | ✔ | ✘ | ✘ | ✘ | ✔ |
-| Gerar/consultar auditoria automatizada de logs (`/api/v1/audit/log-audits`) | ✘ | ✔ | ✘ | ✘ | ✘ | ✔ |
-| Executar laboratório de simulação | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
-| Ações administrativas fictícias (contas/permissões) | ✘ | ✘ | ✘ | ✘ | ✔ | ✘ |
-| Operações fictícias de atendimento/unidade | ✘ | ✘ | ✔ | ✔ | ✘ | ✘ |
+| Visualizar dashboard SOC | Sim | Sim | Não | Não | Não | Sim (somente leitura) |
+| Visualizar/gerenciar alertas | Sim | Sim | Não | Não | Não | Não |
+| Investigar/gerenciar incidentes | Sim | Sim | Não | Não | Não | Não |
+| Encerrar incidente | Sim (exceto `CRITICAL`) | Sim | Não | Não | Não | Não |
+| Visualizar regras de detecção | Sim | Sim | Não | Não | Não | Sim |
+| Solicitar destokenização | Sim (com justificativa) | Sim (com justificativa) | Não | Não | Não | Sim (com justificativa) |
+| Consultar trilha de auditoria | Não | Sim | Não | Não | Não | Sim |
+| Gerar/consultar auditoria automatizada de logs (`/api/v1/audit/log-audits`) | Não | Sim | Não | Não | Não | Sim |
+| Executar laboratório de simulação | Sim | Sim | Sim | Sim | Sim | Sim |
+| Ações administrativas fictícias (contas/permissões) | Não | Não | Não | Não | Sim | Não |
+| Operações fictícias de atendimento/unidade | Não | Não | Sim | Sim | Não | Não |
 
 ## 3. Regras Gerais de Autorização
 
